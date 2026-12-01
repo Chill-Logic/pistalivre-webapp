@@ -208,6 +208,9 @@ export type MaintenanceReportInput = {
   files: File[];
   /** One of his open maintenance requests that this maintenance resolves. */
   maintenanceRequestId?: string;
+  /** Km and dashboard photo: required, unless it resolves a request (its own count). */
+  mileage?: number;
+  odometerPhoto?: File;
 };
 
 /** One photo or check the inspection asks for (by vehicle type). */

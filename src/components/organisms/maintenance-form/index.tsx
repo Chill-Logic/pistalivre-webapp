@@ -30,6 +30,7 @@ import {
   type MaintenanceFormValues,
 } from "./schema";
 import { LABEL_MAPS } from "@/constants/label-maps";
+import { toApiError } from "@/helpers/api-error";
 import { applyApiErrors } from "@/helpers/form";
 import { useSaveMaintenance } from "@/hooks/api/gestao/maintenances/useMaintenanceMutations";
 import { useMaintenanceProviders } from "@/hooks/api/gestao/maintenances/useMaintenanceProviders";
@@ -67,6 +68,10 @@ export function MaintenanceForm({
   const vehicles = useVehicleOptions();
   const providers = useMaintenanceProviders();
   const [files, setFiles] = useState<File[]>([]);
+  // Required on create, unless it resolves a request (its photo counts).
+  const needsOdometer = isNew && !context?.request;
+  const [odometer, setOdometer] = useState<File[]>([]);
+  const [odometerError, setOdometerError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const vehicleFixed = !isNew || Boolean(context?.vehicleId);
 
@@ -94,22 +99,37 @@ export function MaintenanceForm({
       checked ? [...services, code] : services.filter((c) => c !== code),
     );
 
-  const onSubmit = handleSubmit((values) => {
-    setFormError(null);
-    save.mutate(
-      {
-        input: toMaintenanceInput(values, isNew, context?.request?.id),
-        files: isNew ? files : [],
-      },
-      {
-        onSuccess: ({ saved }) => onSaved(saved),
-        onError: (error) =>
-          setFormError(
-            applyApiErrors(error, setError, MAINTENANCE_FORM_FIELDS),
-          ),
-      },
-    );
-  });
+  const onSubmit = handleSubmit(
+    (values) => {
+      setFormError(null);
+      if (needsOdometer && !odometer[0]) {
+        setOdometerError("Envie a foto do painel");
+        return;
+      }
+      setOdometerError(null);
+      save.mutate(
+        {
+          input: toMaintenanceInput(values, isNew, context?.request?.id),
+          files: isNew ? files : [],
+          odometerPhoto: needsOdometer ? odometer[0] : undefined,
+        },
+        {
+          onSuccess: ({ saved }) => onSaved(saved),
+          onError: (error) => {
+            const fields = toApiError(error).fields ?? {};
+            if (fields.odometerPhoto) setOdometerError(fields.odometerPhoto);
+            setFormError(
+              applyApiErrors(error, setError, MAINTENANCE_FORM_FIELDS),
+            );
+          },
+        },
+      );
+    },
+    () => {
+      // Say the photo too, in the same pass as the other fields.
+      if (needsOdometer && !odometer[0]) setOdometerError("Envie a foto do painel");
+    },
+  );
 
   return (
     <Card>
@@ -219,9 +239,9 @@ export function MaintenanceForm({
               </Col>
               <Col md={4}>
                 <FormField
-                  label="Quilometragem (km)"
+                  label="Km no painel"
                   inputMode="numeric"
-                  placeholder="Opcional"
+                  placeholder="Ex.: 19130"
                   {...register("mileage")}
                   error={errors.mileage?.message}
                 />
@@ -303,6 +323,29 @@ export function MaintenanceForm({
               {...register("description")}
               error={errors.description?.message}
             />
+            {needsOdometer && (
+              <Box className="space-y-1">
+                <FilePicker
+                  label="Foto do painel (hodômetro)"
+                  accept="image/*"
+                  multiple={false}
+                  files={odometer}
+                  onChange={(next) => {
+                    setOdometer(next);
+                    setOdometerError(null);
+                  }}
+                  disabled={save.isPending}
+                />
+                <Text size="xs" tone={odometerError ? "destructive" : "muted"}>
+                  {odometerError ?? "Obrigatória: uma foto em que dê para ler o km."}
+                </Text>
+              </Box>
+            )}
+            {isNew && context?.request && (
+              <Text size="xs" tone="muted">
+                A foto do painel vem do pedido de manutenção.
+              </Text>
+            )}
             {isNew && (
               <Box className="space-y-2">
                 <Text size="sm" weight="medium">

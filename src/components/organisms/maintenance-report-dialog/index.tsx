@@ -13,10 +13,12 @@ import {
   DialogTrigger,
 } from "@/components/atoms/dialog";
 import { Form } from "@/components/atoms/form";
+import { Col, Row } from "@/components/atoms/grid";
 import { Spinner } from "@/components/atoms/spinner";
 import { Text } from "@/components/atoms/text";
 import { DateField } from "@/components/molecules/date-field";
 import { FilePicker } from "@/components/molecules/file-picker";
+import { FormField } from "@/components/molecules/form-field";
 import { MoneyField } from "@/components/molecules/money-field";
 import { SelectField } from "@/components/molecules/select-field";
 import { TextareaField } from "@/components/molecules/textarea-field";
@@ -33,6 +35,8 @@ type Errors = {
   cost?: string;
   performedAt?: string;
   files?: string;
+  mileage?: string;
+  odometerPhoto?: string;
   form?: string;
 };
 
@@ -52,6 +56,10 @@ export function MaintenanceReportDialog({ rentalId }: { rentalId: string }) {
   const requests = usePortalMaintenanceRequests(rentalId);
   const openRequests = (requests.data ?? []).filter((r) => r.status === "OPEN");
   const [requestId, setRequestId] = useState(NO_REQUEST);
+  const [mileage, setMileage] = useState("");
+  const [odometer, setOdometer] = useState<File[]>([]);
+  // A request already has the km and the photo (they are copied in).
+  const fromRequest = requestId !== NO_REQUEST;
   const [errors, setErrors] = useState<Errors>({});
 
   const onOpenChange = (next: boolean) => {
@@ -62,6 +70,8 @@ export function MaintenanceReportDialog({ rentalId }: { rentalId: string }) {
     setCost(null);
     setPerformedAt(todayInBrasilia());
     setFiles([]);
+    setMileage("");
+    setOdometer([]);
     setErrors({});
     // One open request: it is most likely what he just paid for.
     setRequestId(openRequests.length === 1 ? openRequests[0].id : NO_REQUEST);
@@ -76,6 +86,10 @@ export function MaintenanceReportDialog({ rentalId }: { rentalId: string }) {
       next.performedAt = "A data não pode ser no futuro";
     }
     if (files.length === 0) next.files = "Anexe o recibo ou comprovante";
+    if (!fromRequest && !Number(mileage))
+      next.mileage = "Informe o km que está no painel";
+    if (!fromRequest && !odometer[0])
+      next.odometerPhoto = "Envie a foto do painel";
     setErrors(next);
     if (Object.keys(next).length || !cost) return;
 
@@ -85,7 +99,9 @@ export function MaintenanceReportDialog({ rentalId }: { rentalId: string }) {
         cost,
         performedAt: performedAt || undefined,
         files,
-        maintenanceRequestId: requestId === NO_REQUEST ? undefined : requestId,
+        maintenanceRequestId: fromRequest ? requestId : undefined,
+        mileage: fromRequest ? undefined : Number(mileage),
+        odometerPhoto: fromRequest ? undefined : odometer[0],
       },
       {
         onSuccess: () => setOpen(false),
@@ -96,12 +112,16 @@ export function MaintenanceReportDialog({ rentalId }: { rentalId: string }) {
             fields.description ||
             fields.cost ||
             fields.performedAt ||
-            fields.files;
+            fields.files ||
+            fields.mileage ||
+            fields.odometerPhoto;
           setErrors({
             description: fields.description,
             cost: fields.cost,
             performedAt: fields.performedAt,
             files: fields.files,
+            mileage: fields.mileage,
+            odometerPhoto: fields.odometerPhoto,
             form: placed ? undefined : apiError.message,
           });
         },
@@ -117,7 +137,7 @@ export function MaintenanceReportDialog({ rentalId }: { rentalId: string }) {
           Registrar
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent size="lg">
         <DialogTitle>Registrar manutenção</DialogTitle>
         <DialogDescription>
           Pagou um serviço no veículo do seu bolso? Registre com o recibo e
@@ -164,6 +184,52 @@ export function MaintenanceReportDialog({ rentalId }: { rentalId: string }) {
               ]}
               disabled={report.isPending}
             />
+          )}
+          {!fromRequest && (
+            <Row className="gap-y-4">
+              <Col md={4}>
+                <FormField
+                  label="Km no painel"
+                  inputMode="numeric"
+                  placeholder="Ex.: 19130"
+                  value={mileage}
+                  onChange={(event) => {
+                    setMileage(
+                      event.target.value.replace(/\D/g, "").slice(0, 7),
+                    );
+                    setErrors((current) => ({
+                      ...current,
+                      mileage: undefined,
+                    }));
+                  }}
+                  error={errors.mileage}
+                  disabled={report.isPending}
+                />
+              </Col>
+              <Col md={8} className="space-y-1">
+                <FilePicker
+                  label="Foto do painel (hodômetro)"
+                  accept="image/*"
+                  multiple={false}
+                  files={odometer}
+                  onChange={(next) => {
+                    setOdometer(next);
+                    setErrors((current) => ({
+                      ...current,
+                      odometerPhoto: undefined,
+                    }));
+                  }}
+                  disabled={report.isPending}
+                />
+                <Text
+                  size="xs"
+                  tone={errors.odometerPhoto ? "destructive" : "muted"}
+                >
+                  {errors.odometerPhoto ??
+                    "Obrigatória: uma foto em que dê para ler o km."}
+                </Text>
+              </Col>
+            </Row>
           )}
           <Box className="space-y-1">
             <FilePicker

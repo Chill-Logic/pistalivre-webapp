@@ -54,6 +54,8 @@ export const portalWritesService = {
     if (input.maintenanceRequestId) {
       body.append("maintenanceRequestId", input.maintenanceRequestId);
     }
+    if (input.mileage) body.append("mileage", String(input.mileage));
+    if (input.odometerPhoto) body.append("odometerPhoto", input.odometerPhoto);
     for (const file of input.files) body.append("files", file);
     const { data } = await http.post<{ id: string }>(
       `/me/rentals/${rentalId}/maintenances`,

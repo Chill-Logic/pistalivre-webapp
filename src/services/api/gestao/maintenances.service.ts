@@ -36,8 +36,20 @@ export const maintenancesService = {
     const { data } = await http.get<MaintenanceDetail>(`/maintenances/${id}`);
     return data;
   },
-  async create(input: MaintenanceInput) {
-    const { data } = await http.post<MaintenanceDetail>("/maintenances", input);
+  /**
+   * The dashboard photo is required (01/12/2026): it goes with the fields as
+   * multipart. Without it only a maintenance resolving a request is accepted
+   * (the request's photo counts).
+   */
+  async create(input: MaintenanceInput, odometerPhoto?: File) {
+    if (!odometerPhoto) {
+      const { data } = await http.post<MaintenanceDetail>("/maintenances", input);
+      return data;
+    }
+    const body = new FormData();
+    body.append("data", JSON.stringify(input));
+    body.append("odometerPhoto", odometerPhoto);
+    const { data } = await http.post<MaintenanceDetail>("/maintenances", body);
     return data;
   },
   /** Replaces everything but the vehicle, rental and who registered it. */

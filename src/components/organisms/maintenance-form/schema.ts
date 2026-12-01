@@ -14,10 +14,13 @@ export const maintenanceFormSchema = z.object({
   performedAt: z.string().min(1, "Informe a data da manutenção"),
   services: z.array(z.string()),
   serviceDetails: z.record(z.string(), z.string()),
+  // Required since 01/12/2026 (with the dashboard photo, on create).
   mileage: z
     .string()
+    .min(1, "Informe o km do painel")
     .regex(/^\d*$/, "Só números")
-    .refine((v) => v === "" || Number(v) <= 9_999_999, "Km inválido"),
+    .refine((v) => Number(v) > 0, "Informe o km do painel")
+    .refine((v) => Number(v) <= 9_999_999, "Km inválido"),
   cost: z.number().nullable(),
   provider: z.string().max(120),
   description: z.string().max(2000),

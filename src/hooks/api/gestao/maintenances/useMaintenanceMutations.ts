@@ -6,7 +6,12 @@ import { documentsService } from "@/services/api/gestao/documents.service";
 import { maintenancesService } from "@/services/api/gestao/maintenances.service";
 import type { MaintenanceDetail, MaintenanceInput } from "@/types/maintenance";
 
-type SaveVariables = { input: MaintenanceInput; files: File[] };
+type SaveVariables = {
+  input: MaintenanceInput;
+  files: File[];
+  /** Create: the dashboard photo (required unless it resolves a request). */
+  odometerPhoto?: File;
+};
 
 /**
  * Create (no id) or replace (id), then send the chosen attachments one per
@@ -16,10 +21,10 @@ type SaveVariables = { input: MaintenanceInput; files: File[] };
 export function useSaveMaintenance(id?: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ input, files }: SaveVariables) => {
+    mutationFn: async ({ input, files, odometerPhoto }: SaveVariables) => {
       const saved: MaintenanceDetail = id
         ? await maintenancesService.update(id, input)
-        : await maintenancesService.create(input);
+        : await maintenancesService.create(input, odometerPhoto);
       let failed = 0;
       for (const file of files) {
         try {
