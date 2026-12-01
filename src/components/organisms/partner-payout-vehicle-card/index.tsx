@@ -6,11 +6,18 @@ import { Skeleton } from "@/components/atoms/skeleton";
 import { Text } from "@/components/atoms/text";
 import { TextLink } from "@/components/molecules/text-link";
 import { routeTo } from "@/constants/routes";
-import type { PartnerPayoutRental, PartnerPayoutVehicle } from "@/types/partner-payout";
+import type {
+  PartnerPayoutRental,
+  PartnerPayoutVehicle,
+  PayoutPeriodKind,
+} from "@/types/partner-payout";
 import { formatCalendarDate, formatCurrency } from "@/utils/format";
 import { formatPlate } from "@/utils/plate";
 
 const days = (n: number) => `${n} ${n === 1 ? "dia" : "dias"}`;
+
+/** Periods that count in this month's payout (highlighted). */
+const COUNTED: ReadonlySet<PayoutPeriodKind> = new Set(["PAID", "LATE"]);
 
 /** What happened to the rental's days this month, in words. */
 function rentalDays(r: PartnerPayoutRental): string[] {
@@ -80,9 +87,26 @@ export function PartnerPayoutVehicleCard({
                   recebido {formatCurrency(r.received)}
                 </Text>
               </Box>
-              <Text size="xs" tone="muted">
-                {rentalDays(r).join(" · ")}
-              </Text>
+              {r.periods.length > 0 ? (
+                <List className="space-y-0.5">
+                  {r.periods.map((p) => (
+                    <ListItem key={`${p.kind}-${p.from}`}>
+                      <Text
+                        size="xs"
+                        tone={COUNTED.has(p.kind) ? "foreground" : "muted"}
+                        weight={COUNTED.has(p.kind) ? "medium" : "normal"}
+                        className="tabular-nums"
+                      >
+                        {p.text}
+                      </Text>
+                    </ListItem>
+                  ))}
+                </List>
+              ) : (
+                <Text size="xs" tone="muted">
+                  {rentalDays(r).join(" · ")}
+                </Text>
+              )}
             </ListItem>
           ))}
         </List>

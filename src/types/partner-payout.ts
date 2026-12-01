@@ -6,6 +6,25 @@ export type PayoutMaintenancePayer =
   | "CUSTOMER_PENDING"
   | "CUSTOMER_NOT_REIMBURSED";
 
+export type PayoutPeriodKind =
+  | "PAID"
+  | "LATE"
+  | "PAID_LATER"
+  | "UNPAID"
+  | "UPCOMING"
+  | "WAIVED"
+  | "DISCOUNT";
+
+/** Consecutive days in the same situation ("Pagos: 14/11 a 27/11 (14 dias)"). */
+export type PartnerPayoutPeriod = {
+  kind: PayoutPeriodKind;
+  from: string;
+  through: string;
+  days: number;
+  label: string;
+  text: string;
+};
+
 export type PartnerPayoutRental = {
   rentalId: string;
   code: string;
@@ -20,6 +39,7 @@ export type PartnerPayoutRental = {
   upcomingDays: number;
   received: number;
   value: number;
+  periods: PartnerPayoutPeriod[];
 };
 
 export type PartnerPayoutMaintenance = {
