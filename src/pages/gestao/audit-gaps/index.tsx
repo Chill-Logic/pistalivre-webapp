@@ -1,5 +1,5 @@
 import { MessageCircleQuestion } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Box } from "@/components/atoms/box";
 import {
   Card,
@@ -8,7 +8,9 @@ import {
   CardTitle,
 } from "@/components/atoms/card";
 import { Col, Row } from "@/components/atoms/grid";
+import { Text } from "@/components/atoms/text";
 import { DateField } from "@/components/molecules/date-field";
+import { SelectField } from "@/components/molecules/select-field";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { SkeletonRegion } from "@/components/molecules/skeleton-region";
 import { StatCard, StatCardSkeleton } from "@/components/molecules/stat-card";
@@ -19,21 +21,21 @@ import {
   BarListCard,
   BarListCardSkeleton,
 } from "@/components/organisms/bar-list-card";
-import { ListFooter } from "@/components/organisms/list-footer";
 import { QueryError } from "@/components/organisms/query-error";
-import { AI_GAP_REASON_LABELS, AI_GAP_TOOL } from "@/constants/integrations";
+import { AI_GAP_REASON_LABELS } from "@/constants/integrations";
 import { DESKTOP_MEDIA_QUERY } from "@/constants/layout";
-import {
-  useAiAudit,
-  useAiGaps,
-  useAiPermissions,
-} from "@/hooks/api/gestao/ai/useAi";
+import { useAiGaps, useAiPermissions } from "@/hooks/api/gestao/ai/useAi";
 import { useMediaQuery } from "@/hooks/ui/useMediaQuery";
 import { useUrlFilters } from "@/hooks/ui/useUrlFilters";
-import type { AiAuditFilters, AiGaps } from "@/types/ai";
+import type { AiGaps, AiGapStatus } from "@/types/ai";
 import { pluralize } from "@/utils/text";
 
-const KEYS = ["de", "ate"] as const;
+const KEYS = ["de", "ate", "situacao"] as const;
+const STATUS_OPTIONS: { value: AiGapStatus; label: string }[] = [
+  { value: "open", label: "Em aberto" },
+  { value: "resolved", label: "Resolvidas" },
+  { value: "all", label: "Todas" },
+];
 const REASONS = [
   "sem_ferramenta",
   "sem_permissao",
@@ -46,25 +48,11 @@ const REASONS = [
  * the tools refused for lack of permission — to know what to build or grant.
  */
 export function AuditGapsPage() {
-  const { values, page, pageSize, setFilter, setPage, setPageSize } =
-    useUrlFilters(KEYS);
+  const { values, setFilter } = useUrlFilters(KEYS);
   const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY);
-  const gaps = useAiGaps(values.de, values.ate);
-  const filters = useMemo<AiAuditFilters>(
-    () => ({
-      page,
-      pageSize,
-      channel: "",
-      userId: "",
-      clientId: "",
-      tool: AI_GAP_TOOL,
-      ok: "",
-      de: values.de,
-      ate: values.ate,
-    }),
-    [page, pageSize, values.de, values.ate],
-  );
-  const questions = useAiAudit(filters, isDesktop);
+  const status = (values.situacao || "open") as AiGapStatus;
+  const gaps = useAiGaps(values.de, values.ate, status);
+  const items = gaps.data?.questions.items;
   const [openId, setOpenId] = useState<string | null>(null);
   const permissions = useAiPermissions();
   const titles = new Map(
@@ -91,6 +79,14 @@ export function AuditGapsPage() {
             clearable
           />
         </Col>
+        <Col md={4} lg={3}>
+          <SelectField
+            label="Situação"
+            value={status}
+            options={STATUS_OPTIONS}
+            onChange={(v) => setFilter("situacao", v === "open" ? "" : v)}
+          />
+        </Col>
       </Row>
 
       {gaps.isError ? (
@@ -110,37 +106,38 @@ export function AuditGapsPage() {
           <CardTitle className="text-base">Perguntas sem resposta</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          {questions.isError ? (
-            <QueryError
-              error={questions.error}
-              onRetry={() => questions.refetch()}
-            />
-          ) : !questions.isPending && questions.total === 0 ? (
+          {gaps.isError ? (
+            <QueryError error={gaps.error} onRetry={() => gaps.refetch()} />
+          ) : !gaps.isPending && !items?.length ? (
             <EmptyState
               icon={MessageCircleQuestion}
-              title="Nenhuma pergunta sem resposta"
-              description="Quando a IA não tiver ferramenta, permissão ou dado para responder, a pergunta aparece aqui."
+              title={status === "resolved" ? "Nenhuma lacuna resolvida" : "Nenhuma pergunta sem resposta"}
+              description={
+                status === "resolved"
+                  ? "As lacunas marcadas como resolvidas aparecem aqui."
+                  : "Quando a IA não tiver ferramenta, permissão ou dado para responder, a pergunta aparece aqui."
+              }
             />
-          ) : questions.mode === "pages" ? (
+          ) : isDesktop ? (
             <AiGapTable
-              entries={questions.items}
-              isLoading={questions.isPending}
-              isRefreshing={questions.isRefreshing}
+              entries={items}
+              isLoading={gaps.isPending}
+              isRefreshing={gaps.isRefreshing}
               onOpen={setOpenId}
             />
           ) : (
             <AiGapList
-              entries={questions.items}
-              isLoading={questions.isPending}
-              isRefreshing={questions.isRefreshing}
+              entries={items}
+              isLoading={gaps.isPending}
+              isRefreshing={gaps.isRefreshing}
               onOpen={setOpenId}
             />
           )}
-          <ListFooter
-            result={questions}
-            onPageChange={setPage}
-            onPageSizeChange={setPageSize}
-          />
+          {(gaps.data?.questions.total ?? 0) > (items?.length ?? 0) && (
+            <Text size="xs" tone="muted">
+              Mostrando as {items?.length} mais recentes de {gaps.data?.questions.total}. Use o período para ver as outras.
+            </Text>
+          )}
         </CardContent>
       </Card>
       <AiAuditDetail
@@ -176,9 +173,10 @@ function GapsSummary({
       <Row className="gap-y-4">
         <Col span={6} lg={3}>
           <StatCard
-            label="Perguntas sem resposta"
-            value={gaps.questions.total}
+            label="Em aberto"
+            value={gaps.questions.open}
             tone="primary"
+            hint={`${pluralize(gaps.questions.resolved, "resolvida", "resolvidas")}`}
           />
         </Col>
         {REASONS.map((reason) => (

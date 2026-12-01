@@ -171,11 +171,18 @@ export const aiService = {
     });
     return data;
   },
-  async gaps(period: { de: string; ate: string }) {
+  async gaps(period: { de: string; ate: string; status: string }) {
     const { data } = await http.get<AiGaps>("/ai/audit/gaps", {
       params: toQueryParams(period),
     });
     return data;
+  },
+  /** Marks a reported question as handled (note optional). */
+  async resolveGap(id: string, note: string | null) {
+    await http.post(`/ai/audit/gaps/${id}/resolve`, { note });
+  },
+  async reopenGap(id: string) {
+    await http.delete(`/ai/audit/gaps/${id}/resolve`);
   },
   async auditEntry(id: string) {
     const { data } = await http.get<AiAuditEntry>(`/ai/audit/${id}`);

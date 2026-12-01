@@ -10,15 +10,16 @@ import {
 } from "@/components/atoms/table";
 import { Text } from "@/components/atoms/text";
 import { SkeletonRegion } from "@/components/molecules/skeleton-region";
-import { auditChannel, auditGap, auditWho } from "@/helpers/ai-audit";
-import type { AiAuditEntry } from "@/types/ai";
+import { AiGapResolveButton } from "@/components/organisms/ai-gap-resolve-button";
+import { gapChannel, gapReason, gapResolvedText, gapWho } from "@/helpers/ai-audit";
+import type { AiGapItem } from "@/types/ai";
 import { cn } from "@/utils/cn";
 import { formatDateTime } from "@/utils/format";
 
-const HEADERS = ["Quando", "Pergunta", "Motivo", "Quem", "Canal"];
+const HEADERS = ["Quando", "Pergunta", "Motivo", "Quem", "Canal", ""];
 
 type AiGapTableProps = {
-  entries: AiAuditEntry[] | undefined;
+  entries: AiGapItem[] | undefined;
   isLoading: boolean;
   isRefreshing: boolean;
   onOpen: (id: string) => void;
@@ -57,7 +58,7 @@ export function AiGapTable({
                 <TableCell>
                   <Skeleton shape="pill" className="h-5 w-24" />
                 </TableCell>
-                {["w-32", "w-20"].map((w) => (
+                {["w-32", "w-20", "w-20"].map((w) => (
                   <TableCell key={w}>
                     <Skeleton shape="text" className={w} />
                   </TableCell>
@@ -79,16 +80,15 @@ export function AiGapTable({
     >
       {head}
       <TableBody>
-        {entries?.map((entry) => {
-          const gap = auditGap(entry);
+        {entries?.map((gap) => {
           return (
             <TableRow
-              key={entry.id}
+              key={gap.id}
               className="cursor-pointer"
-              onClick={() => onOpen(entry.id)}
+              onClick={() => onOpen(gap.id)}
             >
               <TableCell className="whitespace-nowrap tabular-nums">
-                {formatDateTime(entry.createdAt)}
+                {formatDateTime(gap.createdAt)}
               </TableCell>
               <TableCell>
                 <Text weight="medium" className="line-clamp-2">
@@ -99,12 +99,22 @@ export function AiGapTable({
                     {gap.detail}
                   </Text>
                 )}
+                {gap.resolution && (
+                  <Text size="xs" tone="muted" className="line-clamp-2">
+                    {gapResolvedText(gap.resolution)}
+                  </Text>
+                )}
               </TableCell>
               <TableCell>
-                <Badge variant="outline">{gap.reason}</Badge>
+                <Badge variant={gap.resolution ? "success" : "outline"}>
+                  {gap.resolution ? "Resolvida" : gapReason(gap)}
+                </Badge>
               </TableCell>
-              <TableCell>{auditWho(entry)}</TableCell>
-              <TableCell>{auditChannel(entry)}</TableCell>
+              <TableCell>{gapWho(gap)}</TableCell>
+              <TableCell>{gapChannel(gap)}</TableCell>
+              <TableCell className="text-right">
+                <AiGapResolveButton gap={gap} />
+              </TableCell>
             </TableRow>
           );
         })}

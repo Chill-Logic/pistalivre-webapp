@@ -168,13 +168,27 @@ export function useRotateServiceSecret() {
 }
 
 /** Lacunas: unanswered questions by reason and the refused tools, in a period. */
-export function useAiGaps(de: string, ate: string) {
+export function useAiGaps(de: string, ate: string, status = "open") {
   const query = useQuery({
-    queryKey: queryKeys.ai.gaps(de, ate),
-    queryFn: () => aiService.gaps({ de, ate }),
+    queryKey: queryKeys.ai.gaps(de, ate, status),
+    queryFn: () => aiService.gaps({ de, ate, status }),
     placeholderData: keepPreviousData,
   });
   return { ...query, isRefreshing: query.isFetching && !query.isPending };
+}
+
+/** Resolve (with an optional note) or reopen a gap; the lists refresh. */
+export function useSetGapResolved() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, resolved, note }: { id: string; resolved: boolean; note?: string | null }) =>
+      resolved ? aiService.resolveGap(id, note ?? null) : aiService.reopenGap(id),
+    onSuccess: (_, { resolved }) => {
+      void queryClient.invalidateQueries({ queryKey: [...queryKeys.ai.all, "gaps"] });
+      toast.success(resolved ? "Lacuna resolvida" : "Lacuna reaberta");
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  });
 }
 
 /** The audit: pages on the desktop, 10 by 10 on the phone. */

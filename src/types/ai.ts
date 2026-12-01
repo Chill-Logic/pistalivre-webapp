@@ -182,10 +182,36 @@ export type AiAuditEntry = {
 };
 
 /** GET /ai/audit/gaps (admin): what went unanswered. */
+export type AiGapStatus = "open" | "resolved" | "all";
+
+/** null = open. */
+export type AiGapResolution = {
+  resolvedAt: string;
+  resolvedByName: string | null;
+  note: string | null;
+};
+
+export type AiGapItem = {
+  id: string;
+  createdAt: string;
+  channel: AiAuditChannel;
+  userName: string | null;
+  clientName: string | null;
+  question: string;
+  reason: string;
+  detail: string | null;
+  resolution: AiGapResolution | null;
+};
+
 export type AiGaps = {
   questions: {
+    /** Of the chosen status. */
     total: number;
+    open: number;
+    resolved: number;
     byReason: { reason: string; count: number }[];
+    /** Newest first, up to 100. */
+    items: AiGapItem[];
   };
   denied: { tool: string; count: number; people: string[]; lastAt: string }[];
 };

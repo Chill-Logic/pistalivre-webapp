@@ -3,7 +3,8 @@ import {
   AI_AUDIT_METHOD_LABELS,
   AI_GAP_REASON_LABELS,
 } from "@/constants/integrations";
-import type { AiAuditEntry } from "@/types/ai";
+import type { AiAuditEntry, AiGapItem, AiGapResolution } from "@/types/ai";
+import { formatDateTime } from "@/utils/format";
 
 /** "Ferramenta: Buscar locações" / "Token renovado" / "Pergunta sem resposta". */
 export function auditEvent(
@@ -45,4 +46,24 @@ export function auditWho(entry: AiAuditEntry) {
       .filter(Boolean)
       .join(" · ") || "—"
   );
+}
+
+/** A Lacunas row (GET /ai/audit/gaps item): the reason in Portuguese. */
+export function gapReason(gap: AiGapItem) {
+  return AI_GAP_REASON_LABELS[gap.reason] ?? gap.reason;
+}
+
+export function gapChannel(gap: AiGapItem) {
+  return AI_AUDIT_CHANNEL_LABELS[gap.channel] ?? gap.channel;
+}
+
+/** "Ana · Claude" / "Ana · chat do sistema". */
+export function gapWho(gap: AiGapItem) {
+  const app = gap.clientName ?? (gap.channel === "chat" ? "chat do sistema" : null);
+  return [gap.userName, app].filter(Boolean).join(" · ") || "—";
+}
+
+/** "Resolvida em 30/11/2026 14:02 por Jhonathan — feito na 1.64.0". */
+export function gapResolvedText(resolution: AiGapResolution) {
+  return `Resolvida em ${formatDateTime(resolution.resolvedAt)}${resolution.resolvedByName ? ` por ${resolution.resolvedByName}` : ""}${resolution.note ? ` — ${resolution.note}` : ""}`;
 }

@@ -198,8 +198,8 @@ export const queryKeys = {
     audit: () => [...queryKeys.ai.all, "audit"] as const,
     auditEntry: (id: string) =>
       [...queryKeys.ai.all, "audit-entry", id] as const,
-    gaps: (de: string, ate: string) =>
-      [...queryKeys.ai.all, "gaps", de, ate] as const,
+    gaps: (de: string, ate: string, status = "open") =>
+      [...queryKeys.ai.all, "gaps", de, ate, status] as const,
   },
   whatsapp: {
     all: ["whatsapp"] as const,
