@@ -235,7 +235,12 @@ export function RentalDetailPage() {
                 }}
               />
             }
-            maintenances={<RelatedMaintenances rentalId={rental.data.id} />}
+            maintenances={
+              <RelatedMaintenances
+                rentalId={rental.data.id}
+                requestVehicleId={rental.data.vehicle.id}
+              />
+            }
             inspections={
               <RelatedInspections
                 rentalId={rental.data.id}

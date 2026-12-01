@@ -29,7 +29,10 @@ export function searchTargetPath(item: SearchResultItem): string | null {
     case "customer":
       return routeTo.customer(id);
     case "vehicle":
-      return routeTo.vehicle(id);
+      // A maintenance request opens its vehicle, pointing at the request.
+      return item.type === "maintenanceRequest"
+        ? `${routeTo.vehicle(id)}?pedido=${item.id}`
+        : routeTo.vehicle(id);
     case "maintenance":
       return routeTo.maintenance(id);
     case "inspection":

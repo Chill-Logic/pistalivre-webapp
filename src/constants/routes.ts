@@ -231,6 +231,9 @@ export const routeTo = {
       ? `${ROUTES.maintenances}/nova?${query}`
       : `${ROUTES.maintenances}/nova`;
   },
+  /** "Virou manutenção": the new one comes filled from the request (and closes it). */
+  newMaintenanceFromRequest: (requestId: string) =>
+    `${ROUTES.maintenances}/nova?pedido=${requestId}`,
   inspection: (id: string) => `${ROUTES.inspections}/${id}`,
   /** Of a vehicle; from a rental (`?locacao=`) the renter can be the author. */
   newInspection: (vehicleId: string, rentalId?: string) => {

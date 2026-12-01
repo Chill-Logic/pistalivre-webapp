@@ -38,8 +38,14 @@ const ORIGINS: CustomerDebtOrigin[] = [
 ];
 
 type PassOnCostDialogProps = {
-  /** The cost of ours being passed on — one of them. */
-  source: { maintenanceId: string } | { expenseId: string };
+  /**
+   * The cost of ours being passed on — one of them. A maintenance request
+   * (with its maintenance, when it became one) is closed by the debt.
+   */
+  source:
+    | { maintenanceId: string }
+    | { expenseId: string }
+    | { maintenanceRequestId: string; maintenanceId?: string };
   /** Pre-filled from the source; all editable. */
   defaults: {
     amount: number | null;

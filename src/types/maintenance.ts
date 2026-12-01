@@ -80,4 +80,6 @@ export type MaintenanceInput = {
   cost: number | null;
   provider: string | null;
   description: string | null;
+  /** Create only: the maintenance request it resolves (closed, km and photos copied). */
+  maintenanceRequestId?: string;
 };

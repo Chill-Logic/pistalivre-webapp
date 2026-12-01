@@ -2,6 +2,7 @@ import type { LeadFilters } from "@/types/crm";
 import type { CustomerFilters } from "@/types/customer";
 import type { InspectionFilters } from "@/types/inspection";
 import type { MaintenanceFilters } from "@/types/maintenance";
+import type { MaintenanceRequestFilters } from "@/types/maintenance-request";
 import type { NoteOwner } from "@/types/note";
 import type { MaintenanceAnalysisFilters } from "@/types/maintenance-analysis";
 import type { RentalFilters } from "@/types/rental";
@@ -90,6 +91,11 @@ export const queryKeys = {
       [...queryKeys.maintenances.all, "analysis", filters] as const,
     analysisGroup: (filters: MaintenanceAnalysisFilters, key: string) =>
       [...queryKeys.maintenances.all, "analysis", filters, key] as const,
+    /** "Pedidos de manutenção": under the maintenances (a link changes both). */
+    requests: (filters: MaintenanceRequestFilters) =>
+      [...queryKeys.maintenances.all, "requests", filters] as const,
+    request: (id: string) =>
+      [...queryKeys.maintenances.all, "request", id] as const,
   },
   inspections: {
     all: ["inspections"] as const,
@@ -142,6 +148,8 @@ export const queryKeys = {
     invoices: () => [...queryKeys.portal.all, "invoices"] as const,
     wallet: () => [...queryKeys.portal.all, "wallet"] as const,
     reimbursements: () => [...queryKeys.portal.all, "reimbursements"] as const,
+    maintenanceRequests: (rentalId: string) =>
+      [...queryKeys.portal.all, "maintenance-requests", rentalId] as const,
   },
   /** The partner's own area (app.parceiro, partner Bearer). */
   partnerArea: {

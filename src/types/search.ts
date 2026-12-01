@@ -5,6 +5,7 @@ export type SearchEntityType =
   | "customer"
   | "vehicle"
   | "maintenance"
+  | "maintenanceRequest"
   | "customerDebt"
   | "receipt"
   | "lead"

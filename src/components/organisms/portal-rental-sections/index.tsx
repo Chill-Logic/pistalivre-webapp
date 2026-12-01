@@ -1,4 +1,4 @@
-import { ClipboardCheck } from "lucide-react";
+import { ClipboardCheck, ClipboardList } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Alert } from "@/components/atoms/alert";
 import { Box } from "@/components/atoms/box";
@@ -12,6 +12,7 @@ import { InvoiceItem } from "@/components/molecules/invoice-item";
 import { PortalChargeItem } from "@/components/molecules/portal-charge-item";
 import { PortalInspectionItem } from "@/components/molecules/portal-inspection-item";
 import { PortalMaintenanceItem } from "@/components/molecules/portal-maintenance-item";
+import { PortalMaintenanceRequestItem } from "@/components/molecules/portal-maintenance-request-item";
 import { ReimbursementItem } from "@/components/molecules/reimbursement-item";
 import {
   DocumentsCard,
@@ -24,10 +25,15 @@ import {
 } from "@/components/organisms/list-card";
 import { MaintenanceAttachDialog } from "@/components/organisms/maintenance-attach-dialog";
 import { MaintenanceReportDialog } from "@/components/organisms/maintenance-report-dialog";
+import { MaintenanceRequestDialog } from "@/components/organisms/maintenance-request-dialog";
 import { PortalInspectionDelete } from "@/components/organisms/portal-inspection-delete";
 import { ReimbursementRequestDialog } from "@/components/organisms/reimbursement-request-dialog";
 import { routeTo } from "@/constants/routes";
 import { rentalStageNotice } from "@/helpers/portal";
+import {
+  usePortalMaintenanceRequests,
+  useRequestMaintenance,
+} from "@/hooks/api/cliente/rentals/usePortalMaintenanceRequests";
 import type { PortalRentalSections as Sections } from "@/types/portal";
 
 /**
@@ -47,6 +53,10 @@ export function PortalRentalSections({
 }) {
   const canWrite = !readOnly && sections.operationalVisible && !sections.closed;
   const notice = rentalStageNotice(sections);
+  // The staff's "ver como cliente" has no customer Bearer: no requests there.
+  const requests = usePortalMaintenanceRequests(rentalId, !readOnly && sections.operationalVisible);
+  const askMaintenance = useRequestMaintenance(rentalId);
+  const requestItems = requests.data ?? [];
 
   return (
     <EmptySectionsProvider>
@@ -163,6 +173,35 @@ export function PortalRentalSections({
                       )
                     }
                   />
+                ))}
+              </ListCard>
+              <ListCard
+                title="Pedidos de manutenção"
+                empty={
+                  canWrite
+                    ? "Viu que o veículo precisa de algo (óleo, relação, pneu)? Peça aqui: a equipe é avisada."
+                    : "Nenhum pedido de manutenção."
+                }
+                isEmpty={requestItems.length === 0}
+                actions={
+                  canWrite && (
+                    <MaintenanceRequestDialog
+                      title="Pedir manutenção"
+                      description="Conte o que o veículo precisa. O km e a foto do painel são obrigatórios."
+                      isPending={askMaintenance.isPending}
+                      onSubmit={(values) => askMaintenance.mutateAsync(values)}
+                      trigger={
+                        <Button variant="outline" size="sm">
+                          <ClipboardList />
+                          Pedir manutenção
+                        </Button>
+                      }
+                    />
+                  )
+                }
+              >
+                {requestItems.map((request) => (
+                  <PortalMaintenanceRequestItem key={request.id} request={request} />
                 ))}
               </ListCard>
               <ListCard

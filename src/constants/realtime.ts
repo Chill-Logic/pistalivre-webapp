@@ -41,6 +41,16 @@ export const REALTIME_INVALIDATIONS: Record<
     queryKeys.finance.all,
     queryKeys.portal.all,
   ],
+  "maintenance_request.created": [
+    queryKeys.maintenances.all,
+    queryKeys.documents.all,
+    queryKeys.portal.all,
+  ],
+  "maintenance_request.updated": [
+    queryKeys.maintenances.all,
+    queryKeys.documents.all,
+    queryKeys.portal.all,
+  ],
   "reimbursement.created": [
     queryKeys.reimbursements.all,
     queryKeys.rentals.all,

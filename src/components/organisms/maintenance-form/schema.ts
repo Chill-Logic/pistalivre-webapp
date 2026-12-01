@@ -41,6 +41,8 @@ export type MaintenanceFormContext = {
   vehicleId?: string;
   vehicleLabel?: string;
   rentalId?: string;
+  /** "Virou manutenção": the request fills what it knows and is closed on save. */
+  request?: { id: string; description: string; services: string[]; mileage: number };
 };
 
 export function maintenanceFormDefaults(
@@ -68,12 +70,12 @@ export function maintenanceFormDefaults(
     rentalId: context.rentalId ?? "",
     type: "CORRECTIVE" as MaintenanceType,
     performedAt: todayInBrasilia(),
-    services: [],
+    services: context.request?.services ?? [],
     serviceDetails: {},
-    mileage: "",
+    mileage: context.request ? String(context.request.mileage) : "",
     cost: null,
     provider: "",
-    description: "",
+    description: context.request?.description ?? "",
   };
 }
 
@@ -81,6 +83,7 @@ export function maintenanceFormDefaults(
 export function toMaintenanceInput(
   values: MaintenanceFormValues,
   isNew: boolean,
+  maintenanceRequestId?: string,
 ): MaintenanceInput {
   const serviceDetails = Object.fromEntries(
     values.services
@@ -99,5 +102,6 @@ export function toMaintenanceInput(
     cost: values.cost,
     provider: values.provider.trim() || null,
     description: values.description.trim() || null,
+    ...(isNew && maintenanceRequestId ? { maintenanceRequestId } : {}),
   };
 }

@@ -97,7 +97,10 @@ export function MaintenanceForm({
   const onSubmit = handleSubmit((values) => {
     setFormError(null);
     save.mutate(
-      { input: toMaintenanceInput(values, isNew), files: isNew ? files : [] },
+      {
+        input: toMaintenanceInput(values, isNew, context?.request?.id),
+        files: isNew ? files : [],
+      },
       {
         onSuccess: ({ saved }) => onSaved(saved),
         onError: (error) =>

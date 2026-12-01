@@ -8,6 +8,7 @@ import { ViewToggle } from "@/components/molecules/view-toggle";
 import { MaintenanceFilters } from "@/components/organisms/maintenance-filters";
 import { MaintenanceList } from "@/components/organisms/maintenance-list";
 import { MaintenanceTable } from "@/components/organisms/maintenance-table";
+import { OpenMaintenanceRequestsCard } from "@/components/organisms/open-maintenance-requests-card";
 import { ListFooter } from "@/components/organisms/list-footer";
 import { QueryError } from "@/components/organisms/query-error";
 import { useMaintenanceList } from "@/hooks/api/gestao/maintenances/useMaintenances";
@@ -42,6 +43,7 @@ export function MaintenancesPage() {
           </>
         }
       />
+      <OpenMaintenanceRequestsCard />
       <MaintenanceFilters
         filters={filters}
         onSearch={setSearch}

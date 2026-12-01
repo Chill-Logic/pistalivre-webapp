@@ -2,6 +2,10 @@ import { appendInspectionFields } from "@/helpers/inspection";
 import { http } from "@/services/http/client";
 import type { DocumentFile } from "@/types/document";
 import type {
+  PortalMaintenanceRequest,
+  PortalMaintenanceRequestInput,
+} from "@/types/maintenance-request";
+import type {
   InspectionRequirements,
   InspectionSubmitInput,
   MaintenanceReportInput,
@@ -72,6 +76,25 @@ export const portalWritesService = {
       body,
     );
     return data;
+  },
+  /** "Pedir manutenção": km and the dashboard photo are required. */
+  async requestMaintenance(rentalId: string, input: PortalMaintenanceRequestInput) {
+    const body = new FormData();
+    body.append("description", input.description);
+    body.append("mileage", String(input.mileage));
+    body.append("odometerPhoto", input.odometerPhoto);
+    for (const photo of input.photos) body.append("photos", photo);
+    const { data } = await http.post<{ id: string }>(
+      `/me/rentals/${rentalId}/maintenance-requests`,
+      body,
+    );
+    return data;
+  },
+  async maintenanceRequests(rentalId: string) {
+    const { data } = await http.get<{ items: PortalMaintenanceRequest[] }>(
+      `/me/rentals/${rentalId}/maintenance-requests`,
+    );
+    return data.items;
   },
   async inspectionRequirements(rentalId: string) {
     const { data } = await http.get<InspectionRequirements>(
