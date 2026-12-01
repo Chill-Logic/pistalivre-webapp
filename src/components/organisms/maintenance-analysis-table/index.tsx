@@ -165,7 +165,7 @@ export function MaintenanceAnalysisTable({
           <ListItem key={row.key}>
             <Button
               variant="outline"
-              className="h-auto w-full flex-col items-stretch gap-2 whitespace-normal bg-card p-3 text-left font-normal"
+              className="h-auto w-full flex-col items-stretch gap-2 whitespace-normal bg-card p-3 text-left font-normal md:h-auto"
               onClick={() => onOpen(row)}
             >
               <Text inline className="flex items-start justify-between gap-3">

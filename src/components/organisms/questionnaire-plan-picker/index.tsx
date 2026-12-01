@@ -58,7 +58,7 @@ export function QuestionnairePlanPicker({
                 aria-pressed={active}
                 onClick={() => setSelected(plan.id)}
                 className={cn(
-                  "h-auto w-full flex-col items-stretch gap-0 whitespace-normal p-4 text-left font-normal",
+                  "h-auto w-full flex-col items-stretch gap-0 whitespace-normal p-4 text-left font-normal md:h-auto",
                   active && "border-primary bg-primary/5 ring-1 ring-primary",
                 )}
               >

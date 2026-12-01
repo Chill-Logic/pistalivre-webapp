@@ -38,7 +38,8 @@ export function MaintenanceCandidateOption({
       disabled={disabled}
       onClick={onSelect}
       className={cn(
-        "h-auto w-full justify-start gap-3 whitespace-normal px-3 py-2.5 text-left font-normal",
+        // md:h-auto too: the button's own md:h-9 would clip the rows on desktop.
+        "h-auto w-full justify-start gap-3 whitespace-normal px-3 py-2.5 text-left font-normal md:h-auto",
         selected && "border-foreground bg-accent",
       )}
     >
