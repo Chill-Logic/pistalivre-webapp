@@ -74,6 +74,11 @@ export function StaffReimbursementCard({
         </Box>
 
         <Text className="break-words">{reimbursement.reason}</Text>
+        {reimbursement.mileage != null && (
+          <Text size="sm" tone="muted" className="tabular-nums">
+            Km no painel: {reimbursement.mileage.toLocaleString("pt-BR")}
+          </Text>
+        )}
 
         {maintenance ? (
           <Text size="xs" tone="muted" className="break-words">

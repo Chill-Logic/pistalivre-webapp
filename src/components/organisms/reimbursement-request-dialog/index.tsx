@@ -17,6 +17,7 @@ import { Col, Row } from "@/components/atoms/grid";
 import { Spinner } from "@/components/atoms/spinner";
 import { Text } from "@/components/atoms/text";
 import { FilePicker } from "@/components/molecules/file-picker";
+import { FormField } from "@/components/molecules/form-field";
 import { MoneyField } from "@/components/molecules/money-field";
 import { SelectField } from "@/components/molecules/select-field";
 import { TextareaField } from "@/components/molecules/textarea-field";
@@ -46,6 +47,8 @@ type Errors = {
   walletMethodId?: string;
   amount?: string;
   reason?: string;
+  mileage?: string;
+  odometerPhoto?: string;
   form?: string;
 };
 
@@ -75,6 +78,8 @@ export function ReimbursementRequestDialog({
   const [amount, setAmount] = useState<number | null>(null);
   const [reason, setReason] = useState("");
   const [receipts, setReceipts] = useState<File[]>([]);
+  const [mileage, setMileage] = useState("");
+  const [odometer, setOdometer] = useState<File[]>([]);
   const [errors, setErrors] = useState<Errors>({});
 
   const effectiveRental = rentalId ?? pickedRental;
@@ -89,6 +94,8 @@ export function ReimbursementRequestDialog({
     setAmount(null);
     setReason(defaultReason);
     setReceipts([]);
+    setMileage("");
+    setOdometer([]);
     setErrors({});
   };
 
@@ -99,6 +106,8 @@ export function ReimbursementRequestDialog({
     if (!walletMethodId) next.walletMethodId = "Escolha a chave pix";
     if (!locked && (!amount || amount <= 0)) next.amount = "Informe o valor";
     if (!reason.trim()) next.reason = "Explique o motivo do reembolso";
+    if (!Number(mileage)) next.mileage = "Informe o km que está no painel";
+    if (!odometer[0]) next.odometerPhoto = "Envie a foto do painel";
     setErrors(next);
     if (Object.keys(next).length) return;
 
@@ -109,6 +118,8 @@ export function ReimbursementRequestDialog({
         reason: reason.trim(),
         amount: locked ? undefined : (amount ?? undefined),
         maintenanceId,
+        mileage: Number(mileage),
+        odometerPhoto: odometer[0],
         receipts,
       },
       {
@@ -120,12 +131,16 @@ export function ReimbursementRequestDialog({
             fields.rentalId ||
             fields.walletMethodId ||
             fields.amount ||
-            fields.reason;
+            fields.reason ||
+            fields.mileage ||
+            fields.odometerPhoto;
           setErrors({
             rentalId: fields.rentalId,
             walletMethodId: fields.walletMethodId,
             amount: fields.amount,
             reason: fields.reason,
+            mileage: fields.mileage,
+            odometerPhoto: fields.odometerPhoto,
             form: placed ? undefined : apiError.message,
           });
         },
@@ -233,6 +248,38 @@ export function ReimbursementRequestDialog({
               error={errors.reason}
               disabled={request.isPending}
             />
+            <Row className="gap-y-4">
+              <Col md={4}>
+                <FormField
+                  label="Km no painel"
+                  inputMode="numeric"
+                  placeholder="Ex.: 19130"
+                  value={mileage}
+                  onChange={(event) =>
+                    setMileage(event.target.value.replace(/\D/g, "").slice(0, 7))
+                  }
+                  error={errors.mileage}
+                  disabled={request.isPending}
+                />
+              </Col>
+              <Col md={8} className="space-y-1">
+                <FilePicker
+                  label="Foto do painel (hodômetro)"
+                  accept="image/*"
+                  multiple={false}
+                  files={odometer}
+                  onChange={setOdometer}
+                  disabled={request.isPending}
+                />
+                <Text
+                  size="xs"
+                  tone={errors.odometerPhoto ? "destructive" : "muted"}
+                >
+                  {errors.odometerPhoto ??
+                    "Obrigatória: uma foto em que dê para ler o km."}
+                </Text>
+              </Col>
+            </Row>
             <Box className="space-y-1">
               <FilePicker
                 label="Anexar recibo"

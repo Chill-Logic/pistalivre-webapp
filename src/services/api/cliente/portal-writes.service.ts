@@ -13,13 +13,26 @@ import type {
  * and inspections. Files go as multipart; a maintenance or an inspection is
  * one event, so all its files go in the same request.
  */
+/** Multipart: the dashboard photo goes with the request (both required). */
+function toReimbursementForm(input: ReimbursementRequestInput) {
+  const body = new FormData();
+  body.append("rentalId", input.rentalId);
+  body.append("walletMethodId", input.walletMethodId);
+  body.append("reason", input.reason);
+  if (input.amount !== undefined) body.append("amount", String(input.amount));
+  if (input.maintenanceId) body.append("maintenanceId", input.maintenanceId);
+  body.append("mileage", String(input.mileage));
+  body.append("odometerPhoto", input.odometerPhoto);
+  return body;
+}
+
 export const portalWritesService = {
   async requestReimbursement(input: ReimbursementRequestInput) {
     const { data } = await http.post<{
       id: string;
       status: string;
       amount: number;
-    }>("/me/reimbursements", input);
+    }>("/me/reimbursements", toReimbursementForm(input));
     return data;
   },
   /** One file per request, only while the request is pending. */

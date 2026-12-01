@@ -191,6 +191,9 @@ export type ReimbursementRequestInput = {
   reason: string;
   amount?: number;
   maintenanceId?: string;
+  /** Km on the dashboard — required (with the photo) since 30/11/2026. */
+  mileage: number;
+  odometerPhoto: File;
 };
 
 /** What the renter can attach files to (GET /me/document-categories). */

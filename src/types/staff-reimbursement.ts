@@ -7,6 +7,8 @@ export type StaffReimbursement = {
   status: ReimbursementStatus;
   amount: number;
   reason: string;
+  /** Km on the dashboard (null = request from before the rule). */
+  mileage?: number | null;
   /** What the staff told the customer (rejection reason, notes). */
   staffNote: string | null;
   customer: { id: string; name: string };
