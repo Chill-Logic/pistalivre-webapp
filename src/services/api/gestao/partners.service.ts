@@ -2,6 +2,7 @@ import type {
   PartnerSimulation,
   PartnerSimulationInput,
 } from "@/types/partner-simulation";
+import type { PartnerPayoutStatement } from "@/types/partner-payout";
 import { rethrowBlobError } from "@/helpers/api-error";
 import { toQueryParams } from "@/helpers/query-params";
 import { http } from "@/services/http/client";
@@ -77,6 +78,15 @@ export const partnersService = {
   async getContract(id: string) {
     const { data } = await http.get<PartnerContractDetail>(
       `/partner-contracts/${id}`,
+    );
+    return data;
+  },
+  /** The payout of one calendar month ("YYYY-MM"), computed by the server. */
+  async payout(id: string, month: string) {
+    const [year, value] = month.split("-").map(Number);
+    const { data } = await http.get<PartnerPayoutStatement>(
+      `/partner-contracts/${id}/payout`,
+      { params: { year, month: value } },
     );
     return data;
   },

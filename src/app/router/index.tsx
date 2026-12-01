@@ -116,6 +116,7 @@ import {
   PartnerEditPage,
   PartnerContractPage,
   PartnerContractDocumentPage,
+  PartnerContractPayoutPage,
   PartnerHomePage,
   PartnerLoginPage,
   PartnerProfilePage,
@@ -273,6 +274,10 @@ const gestaoRoutes: RouteObject[] = [
       {
         path: ROUTES.partnerContractDocument,
         element: <PartnerContractDocumentPage />,
+      },
+      {
+        path: ROUTES.partnerContractPayout,
+        element: <PartnerContractPayoutPage />,
       },
       { path: ROUTES.partnerDetail, element: <PartnerDetailPage /> },
       { path: ROUTES.partnerEdit, element: <PartnerEditPage /> },

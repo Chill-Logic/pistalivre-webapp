@@ -121,6 +121,7 @@ export const ROUTES = {
   partnerContractNew: `${GESTAO}/parceiros/:id/contratos/novo`,
   partnerContractEdit: `${GESTAO}/parceiros/contratos/:id/editar`,
   partnerContractDocument: `${GESTAO}/parceiros/contratos/:id/documento`,
+  partnerContractPayout: `${GESTAO}/parceiros/contratos/:id/repasse`,
   /** POC: landing editor (pistalivrelocacoes.com.br), draft only. */
   landingEditor: `${GESTAO}/site`,
   landingPreview: `${GESTAO}/site/previa`,
@@ -206,6 +207,9 @@ export const routeTo = {
     `${ROUTES.partners}/contratos/${id}/editar`,
   partnerContractDocument: (id: string) =>
     `${ROUTES.partners}/contratos/${id}/documento`,
+  /** The payout statement of a month ("YYYY-MM"; none = this month). */
+  partnerContractPayout: (id: string, month?: string) =>
+    `${ROUTES.partners}/contratos/${id}/repasse${month ? `?mes=${month}` : ""}`,
   editPlan: (id: string) => `${ROUTES.plans}/${id}/editar`,
   user: (id: string) => `${ROUTES.users}/${id}`,
   editUser: (id: string) => `${ROUTES.users}/${id}/editar`,

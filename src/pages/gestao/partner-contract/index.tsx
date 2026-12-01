@@ -1,4 +1,4 @@
-import { FileText, Pencil } from "lucide-react";
+import { Calculator, FileText, Pencil } from "lucide-react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Box } from "@/components/atoms/box";
 import { Button } from "@/components/atoms/button";
@@ -56,19 +56,29 @@ export function PartnerContractPage() {
           to={data ? routeTo.partner(data.partner.id) : ROUTES.partners}
           label={data?.partner.name ?? "Parceiros"}
         />
-        {data?.status === "DRAFT" && (
-          <Box className="flex gap-2">
-            <Button asChild variant="ghost" size="sm">
-              <Link to={routeTo.editPartnerContract(data.id)}>
-                <Pencil />
-                Editar
+        {data && (
+          <Box className="flex flex-wrap justify-end gap-2">
+            <Button asChild variant="outline" size="sm">
+              <Link to={routeTo.partnerContractPayout(data.id)}>
+                <Calculator />
+                Calcular repasse
               </Link>
             </Button>
-            <PartnerContractDeleteButton
-              contractId={data.id}
-              code={data.code}
-              partnerId={data.partner.id}
-            />
+            {data.status === "DRAFT" && (
+              <>
+                <Button asChild variant="ghost" size="sm">
+                  <Link to={routeTo.editPartnerContract(data.id)}>
+                    <Pencil />
+                    Editar
+                  </Link>
+                </Button>
+                <PartnerContractDeleteButton
+                  contractId={data.id}
+                  code={data.code}
+                  partnerId={data.partner.id}
+                />
+              </>
+            )}
           </Box>
         )}
       </Box>

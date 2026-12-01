@@ -433,6 +433,10 @@ export const PartnerContractPage = lazyPage(
   () => import("@/pages/gestao/partner-contract"),
   "PartnerContractPage",
 );
+export const PartnerContractPayoutPage = lazyPage(
+  () => import("@/pages/gestao/partner-contract-payout"),
+  "PartnerContractPayoutPage",
+);
 export const PartnerContractDocumentPage = lazyPage(
   () => import("@/pages/gestao/partner-contract-document"),
   "PartnerContractDocumentPage",
