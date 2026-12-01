@@ -14,6 +14,10 @@ export function useReportMaintenance(rentalId: string) {
       queryClient.invalidateQueries({
         queryKey: queryKeys.portal.rentalSections(rentalId),
       });
+      // It may have closed one of his maintenance requests.
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.portal.maintenanceRequests(rentalId),
+      });
       toast.success(
         "Manutenção registrada. Agora você pode pedir o reembolso.",
       );

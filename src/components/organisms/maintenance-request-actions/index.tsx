@@ -43,7 +43,8 @@ import { formatCalendarDate, formatCurrency } from "@/utils/format";
  */
 export function MaintenanceRequestActions({ request }: { request: MaintenanceRequest }) {
   if (request.status === "DISMISSED") return <ReopenButton request={request} />;
-  const canCharge = !request.customerDebt;
+  // Paid by the customer: he charges us (refund), never the reverse.
+  const canCharge = !request.customerDebt && !request.maintenance?.paidByCustomer;
   return (
     <>
       {!request.maintenance && (

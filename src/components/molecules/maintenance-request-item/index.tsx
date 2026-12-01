@@ -5,9 +5,10 @@ import { Skeleton } from "@/components/atoms/skeleton";
 import { Text } from "@/components/atoms/text";
 import { DocumentItem } from "@/components/molecules/document-item";
 import { MaintenanceRequestStatusBadge } from "@/components/molecules/maintenance-request-status-badge";
+import { ReimbursementStatusBadge } from "@/components/molecules/reimbursement-status-badge";
 import { TextLink } from "@/components/molecules/text-link";
 import { LABEL_MAPS } from "@/constants/label-maps";
-import { routeTo } from "@/constants/routes";
+import { ROUTES, routeTo } from "@/constants/routes";
 import { useFileActions } from "@/hooks/api/comum/files/useFileActions";
 import { useLabels } from "@/hooks/ui/useLabels";
 import type { MaintenanceRequest } from "@/types/maintenance-request";
@@ -117,11 +118,34 @@ export function MaintenanceRequestItem({
                 {request.maintenance.cost != null && ` (${formatCurrency(request.maintenance.cost)})`}
               </TextLink>
             )}
+            {request.maintenance?.paidByCustomer && " · paga pelo cliente"}
             {request.maintenance && request.customerDebt && " · "}
             {request.customerDebt &&
               `Cobrado do cliente: ${formatCurrency(request.customerDebt.amount)}`}
             {request.resolvedByName && ` · por ${request.resolvedByName}`}
           </Text>
+        )}
+        {request.maintenance?.paidByCustomer && (
+          <Box className="flex flex-wrap items-center gap-2">
+            <Text size="xs" tone="muted">
+              Pago pelo cliente: ele cobra de nós.
+            </Text>
+            {request.maintenance.reimbursement ? (
+              <>
+                <TextLink
+                  to={`${ROUTES.reimbursements}?pedido=${request.maintenance.reimbursement.id}`}
+                  className="text-xs font-normal"
+                >
+                  Reembolso de {formatCurrency(request.maintenance.reimbursement.amount)}
+                </TextLink>
+                <ReimbursementStatusBadge status={request.maintenance.reimbursement.status} />
+              </>
+            ) : (
+              <Text size="xs" tone="muted">
+                Ainda sem pedido de reembolso.
+              </Text>
+            )}
+          </Box>
         )}
         {request.status === "DISMISSED" && (
           <Text size="xs" tone="muted" className="break-words">

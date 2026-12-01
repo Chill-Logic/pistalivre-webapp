@@ -1,4 +1,5 @@
 import type { DocumentFile } from "@/types/document";
+import type { ReimbursementStatus } from "@/types/portal";
 
 export type MaintenanceRequestStatus = "OPEN" | "DONE" | "DISMISSED";
 /** CUSTOMER = portal; STAFF = the screen; ASSISTANT = the Livrinho (chat, MCP, WhatsApp). */
@@ -24,7 +25,15 @@ export type MaintenanceRequest = {
   resolvedAt: string | null;
   /** The dismissal reason. */
   resolutionNote: string | null;
-  maintenance: { id: string; performedAt: string; cost: number | null } | null;
+  maintenance: {
+    id: string;
+    performedAt: string;
+    cost: number | null;
+    /** The customer paid it: he charges us (refund), not the reverse. */
+    paidByCustomer: boolean;
+    /** His refund for it (latest), if he asked. */
+    reimbursement: { id: string; status: ReimbursementStatus; amount: number } | null;
+  } | null;
   customerDebt: { id: string; amount: number } | null;
   /** The dashboard photo first. */
   documents: DocumentFile[];
@@ -55,7 +64,11 @@ export type PortalMaintenanceRequest = {
   createdAt: string;
   resolvedAt: string | null;
   resolutionNote: string | null;
-  becameMaintenance: { performedAt: string } | null;
+  becameMaintenance: {
+    performedAt: string;
+    paidByCustomer: boolean;
+    reimbursementStatus: ReimbursementStatus | null;
+  } | null;
   documents: DocumentFile[];
 };
 

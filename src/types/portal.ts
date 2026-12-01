@@ -206,6 +206,8 @@ export type MaintenanceReportInput = {
   /** yyyy-mm-dd; the API defaults to today. */
   performedAt?: string;
   files: File[];
+  /** One of his open maintenance requests that this maintenance resolves. */
+  maintenanceRequestId?: string;
 };
 
 /** One photo or check the inspection asks for (by vehicle type). */

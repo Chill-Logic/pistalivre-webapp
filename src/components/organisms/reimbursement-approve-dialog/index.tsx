@@ -31,6 +31,7 @@ import { SelectField } from "@/components/molecules/select-field";
 import { TextareaField } from "@/components/molecules/textarea-field";
 import { LABEL_MAPS } from "@/constants/label-maps";
 import { toApiError } from "@/helpers/api-error";
+import { useMaintenanceRequests } from "@/hooks/api/gestao/maintenance-requests/useMaintenanceRequests";
 import { useApproveReimbursement } from "@/hooks/api/gestao/reimbursements/useApproveReimbursement";
 import { useReimbursementMaintenanceCandidates } from "@/hooks/api/gestao/reimbursements/useReimbursementMaintenanceCandidates";
 import { useMaintenanceProviders } from "@/hooks/api/gestao/maintenances/useMaintenanceProviders";
@@ -45,6 +46,9 @@ import { todayInBrasilia } from "@/utils/date";
 import { formatCurrency } from "@/utils/format";
 
 type Mode = ReimbursementApprovalLink["mode"];
+
+/** Radix Select reserves "": "not a request" travels as this sentinel. */
+const NO_REQUEST = "__none__";
 
 const MODE_OPTIONS: { value: Mode; label: string }[] = [
   { value: "EXISTING", label: "Já registrada" },
@@ -114,6 +118,17 @@ export function ReimbursementApproveDialog({
   const list = candidates.data?.candidates ?? [];
   const suggested = list.find((c) => c.match === "exact") ?? list.find((c) => c.match);
   const vehicleFixed = Boolean(reimbursement.vehicle);
+  // Open maintenance requests of the rental: the customer may be paying one.
+  const requests = useMaintenanceRequests(
+    { rentalId: reimbursement.rental?.id, status: "OPEN" },
+    open && Boolean(reimbursement.rental),
+  );
+  const openRequests = requests.data?.items ?? [];
+  const [requestId, setRequestId] = useState<string | null>(null);
+  if (open && requests.data && requestId === null) {
+    // One open request: most likely the one he paid for (they can change it).
+    setRequestId(openRequests.length === 1 ? openRequests[0].id : NO_REQUEST);
+  }
 
   // The likely maintenance is picked for the person (they can change it).
   if (open && !modeTouched && suggested && maintenanceId === null) {
@@ -135,6 +150,7 @@ export function ReimbursementApproveDialog({
     setPaidAmount(reimbursement.amount);
     setPaidNote("");
     setErrors({});
+    setRequestId(null);
   };
 
   const patch = (next: Partial<NewMaintenance>) => {
@@ -196,6 +212,8 @@ export function ReimbursementApproveDialog({
           alreadyPaid && paidAmount
             ? { paidAt, paidAmount, note: paidNote.trim() || null }
             : null,
+        maintenanceRequestId:
+          mode !== "NONE" && requestId && requestId !== NO_REQUEST ? requestId : undefined,
       },
       {
         onSuccess: () => setOpen(false),
@@ -413,6 +431,27 @@ export function ReimbursementApproveDialog({
               error={errors.reason}
               disabled={approve.isPending}
             />
+          )}
+
+          {mode !== "NONE" && openRequests.length > 0 && (
+            <Box className="space-y-1">
+              <SelectField
+                label="Resolve o pedido de manutenção?"
+                value={requestId ?? NO_REQUEST}
+                onChange={setRequestId}
+                options={[
+                  ...openRequests.map((r) => ({
+                    value: r.id,
+                    label: `Sim: ${r.description.length > 70 ? `${r.description.slice(0, 69)}…` : r.description}`,
+                  })),
+                  { value: NO_REQUEST, label: "Não, é outra coisa" },
+                ]}
+                disabled={approve.isPending}
+              />
+              <Text size="xs" tone="muted">
+                O cliente pagou o que pediu: o pedido fecha junto, ligado a esta manutenção.
+              </Text>
+            </Box>
           )}
 
           <Box className="space-y-4 border-t pt-4">

@@ -11,6 +11,8 @@ type ApproveVariables = {
   link: ReimbursementApprovalLink;
   /** "Já paguei por fora": records the payment right after approving. */
   paid: MarkReimbursementPaidInput | null;
+  /** The open maintenance request the customer paid for: closes with the approval. */
+  maintenanceRequestId?: string;
 };
 
 /**
@@ -21,8 +23,8 @@ type ApproveVariables = {
 export function useApproveReimbursement(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ link, paid }: ApproveVariables) => {
-      const approved = await reimbursementsService.approve(id, link);
+    mutationFn: async ({ link, paid, maintenanceRequestId }: ApproveVariables) => {
+      const approved = await reimbursementsService.approve(id, link, maintenanceRequestId);
       let paidFailed = false;
       if (paid) {
         try {

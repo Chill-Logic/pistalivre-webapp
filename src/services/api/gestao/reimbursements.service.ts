@@ -24,10 +24,11 @@ export const reimbursementsService = {
     );
     return data;
   },
-  async approve(id: string, link: ReimbursementApprovalLink) {
+  /** `maintenanceRequestId`: the open request the customer paid for (closes with it). */
+  async approve(id: string, link: ReimbursementApprovalLink, maintenanceRequestId?: string) {
     const { data } = await http.post<ApproveReimbursementResult>(
       `/reimbursements/${id}/approve`,
-      { link },
+      { link, ...(maintenanceRequestId ? { maintenanceRequestId } : {}) },
     );
     return data;
   },

@@ -2,6 +2,7 @@ import { Box } from "@/components/atoms/box";
 import { Text } from "@/components/atoms/text";
 import { AttachmentList } from "@/components/molecules/attachment-list";
 import { MaintenanceRequestStatusBadge } from "@/components/molecules/maintenance-request-status-badge";
+import { ReimbursementStatusBadge } from "@/components/molecules/reimbursement-status-badge";
 import type { PortalMaintenanceRequest } from "@/types/maintenance-request";
 import { formatCalendarDate, formatDate, formatMileage } from "@/utils/format";
 
@@ -23,9 +24,24 @@ export function PortalMaintenanceRequestItem({ request }: { request: PortalMaint
         </Box>
       </Box>
       {request.becameMaintenance && (
-        <Text size="xs" tone="muted">
-          Feita em {formatCalendarDate(request.becameMaintenance.performedAt)}.
-        </Text>
+        <Box className="flex flex-wrap items-center gap-2">
+          <Text size="xs" tone="muted">
+            {request.becameMaintenance.paidByCustomer
+              ? `Você pagou a manutenção de ${formatCalendarDate(request.becameMaintenance.performedAt)}.`
+              : `Feita em ${formatCalendarDate(request.becameMaintenance.performedAt)}.`}
+            {request.becameMaintenance.paidByCustomer &&
+              !request.becameMaintenance.reimbursementStatus &&
+              " Peça o reembolso em Manutenções."}
+          </Text>
+          {request.becameMaintenance.reimbursementStatus && (
+            <Box className="flex items-center gap-1">
+              <Text size="xs" tone="muted">
+                Reembolso:
+              </Text>
+              <ReimbursementStatusBadge status={request.becameMaintenance.reimbursementStatus} />
+            </Box>
+          )}
+        </Box>
       )}
       {request.status === "DISMISSED" && request.resolutionNote && (
         <Text size="xs" tone="muted" className="break-words">

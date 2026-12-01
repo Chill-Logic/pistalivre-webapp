@@ -18,10 +18,15 @@ import { Text } from "@/components/atoms/text";
 import { DateField } from "@/components/molecules/date-field";
 import { FilePicker } from "@/components/molecules/file-picker";
 import { MoneyField } from "@/components/molecules/money-field";
+import { SelectField } from "@/components/molecules/select-field";
 import { TextareaField } from "@/components/molecules/textarea-field";
 import { toApiError } from "@/helpers/api-error";
+import { usePortalMaintenanceRequests } from "@/hooks/api/cliente/rentals/usePortalMaintenanceRequests";
 import { useReportMaintenance } from "@/hooks/api/cliente/rentals/useReportMaintenance";
 import { todayInBrasilia } from "@/utils/date";
+
+/** Radix Select reserves "": "not a request" travels as this sentinel. */
+const NO_REQUEST = "__none__";
 
 type Errors = {
   description?: string;
@@ -43,6 +48,10 @@ export function MaintenanceReportDialog({ rentalId }: { rentalId: string }) {
   const [cost, setCost] = useState<number | null>(null);
   const [performedAt, setPerformedAt] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+  // His open requests: "esta manutenção resolve o seu pedido?" closes it.
+  const requests = usePortalMaintenanceRequests(rentalId);
+  const openRequests = (requests.data ?? []).filter((r) => r.status === "OPEN");
+  const [requestId, setRequestId] = useState(NO_REQUEST);
   const [errors, setErrors] = useState<Errors>({});
 
   const onOpenChange = (next: boolean) => {
@@ -54,6 +63,8 @@ export function MaintenanceReportDialog({ rentalId }: { rentalId: string }) {
     setPerformedAt(todayInBrasilia());
     setFiles([]);
     setErrors({});
+    // One open request: it is most likely what he just paid for.
+    setRequestId(openRequests.length === 1 ? openRequests[0].id : NO_REQUEST);
   };
 
   const onSubmit = (event: FormEvent) => {
@@ -74,6 +85,7 @@ export function MaintenanceReportDialog({ rentalId }: { rentalId: string }) {
         cost,
         performedAt: performedAt || undefined,
         files,
+        maintenanceRequestId: requestId === NO_REQUEST ? undefined : requestId,
       },
       {
         onSuccess: () => setOpen(false),
@@ -138,6 +150,21 @@ export function MaintenanceReportDialog({ rentalId }: { rentalId: string }) {
             onChange={setPerformedAt}
             error={errors.performedAt}
           />
+          {openRequests.length > 0 && (
+            <SelectField
+              label="Esta manutenção resolve o seu pedido?"
+              value={requestId}
+              onChange={setRequestId}
+              options={[
+                ...openRequests.map((r) => ({
+                  value: r.id,
+                  label: `Sim: ${r.description.length > 60 ? `${r.description.slice(0, 59)}…` : r.description}`,
+                })),
+                { value: NO_REQUEST, label: "Não, é outra coisa" },
+              ]}
+              disabled={report.isPending}
+            />
+          )}
           <Box className="space-y-1">
             <FilePicker
               label="Anexar recibo"
