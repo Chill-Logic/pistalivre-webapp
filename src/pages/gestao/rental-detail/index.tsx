@@ -35,6 +35,10 @@ import {
 import { RentalPaymentLinksCard } from "@/components/organisms/rental-payment-links-card";
 import { NotesCard, NotesCardSkeleton } from "@/components/organisms/notes-card";
 import {
+  RentalAdditionalDriversCard,
+  RentalAdditionalDriversCardSkeleton,
+} from "@/components/organisms/rental-additional-drivers-card";
+import {
   RentalSummary,
   RentalSummarySkeleton,
 } from "@/components/organisms/rental-summary";
@@ -178,6 +182,7 @@ export function RentalDetailPage() {
             money={<RentalMoneyStripSkeleton />}
             status={<RentalStatusCardSkeleton />}
             notes={<NotesCardSkeleton />}
+            drivers={<RentalAdditionalDriversCardSkeleton />}
             billing={<RentalBillingCardSkeleton />}
             charges={<RentalChargesSkeleton />}
             caution={<RentalCautionCardSkeleton />}
@@ -216,6 +221,7 @@ export function RentalDetailPage() {
             notes={
               <NotesCard owner={{ type: "RENTAL", id: rental.data.id }} />
             }
+            drivers={<RentalAdditionalDriversCard rental={rental.data} />}
             billing={<RentalBillingCard rental={rental.data} />}
             charges={
               <RentalCharges

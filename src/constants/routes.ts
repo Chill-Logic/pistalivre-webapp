@@ -49,6 +49,7 @@ export const ROUTES = {
   rentalStatement: `${GESTAO}/locacoes/:id/extrato`,
   rentalContractNew: `${GESTAO}/locacoes/:id/contrato/novo`,
   rentalCustomerView: `${GESTAO}/locacoes/:id/como-cliente`,
+  rentalAdditionalDriverNew: `${GESTAO}/locacoes/:id/condutores/novo`,
   customers: `${GESTAO}/clientes`,
   customerNew: `${GESTAO}/clientes/novo`,
   customerDetail: `${GESTAO}/clientes/:id`,
@@ -173,6 +174,8 @@ export const routeTo = {
   rental: (id: string) => `${ROUTES.rentals}/${id}`,
   rentalStatement: (id: string) => `${ROUTES.rentals}/${id}/extrato`,
   rentalCustomerView: (id: string) => `${ROUTES.rentals}/${id}/como-cliente`,
+  newAdditionalDriver: (rentalId: string) =>
+    `${ROUTES.rentals}/${rentalId}/condutores/novo`,
   editRental: (id: string) => `${ROUTES.rentals}/${id}/editar`,
   /** "Gerar contrato": `?modelo=` = the chosen template, `?cnh=editar`. */
   newRentalContract: (

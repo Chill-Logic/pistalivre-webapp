@@ -14,6 +14,8 @@ type RentalDetailLayoutProps = {
   status: ReactNode;
   /** Staff notes (title, text, files). */
   notes?: ReactNode;
+  /** Additional drivers (joint debtors). */
+  drivers?: ReactNode;
   billing: ReactNode;
   caution: ReactNode;
   charges: ReactNode;
@@ -49,6 +51,7 @@ export function RentalDetailLayout({
   paymentLinks,
   status,
   notes,
+  drivers,
   billing,
   caution,
   charges,
@@ -101,6 +104,7 @@ export function RentalDetailLayout({
           <Box className="space-y-6">
             {status}
             {notes}
+            {drivers}
             {billing}
             {autoBilling}
             {caution}
@@ -117,6 +121,7 @@ export function RentalDetailLayout({
       {paymentLinks && <Col>{paymentLinks}</Col>}
       <Col>{status}</Col>
       {notes && <Col>{notes}</Col>}
+      {drivers && <Col>{drivers}</Col>}
       <Col>{billing}</Col>
       <Col>{charges}</Col>
       {autoBilling && <Col>{autoBilling}</Col>}

@@ -104,6 +104,10 @@ export const RentalStatementPage = lazyPage(
   () => import("@/pages/gestao/rental-statement"),
   "RentalStatementPage",
 );
+export const AdditionalDriverNewPage = lazyPage(
+  () => import("@/pages/gestao/additional-driver-new"),
+  "AdditionalDriverNewPage",
+);
 export const RentalCustomerViewPage = lazyPage(
   () => import("@/pages/gestao/rental-customer-view"),
   "RentalCustomerViewPage",

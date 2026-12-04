@@ -10,11 +10,13 @@ import { ContractReviewDialog } from "@/components/organisms/contract-review-dia
 import { queryKeys } from "@/constants/query-keys";
 import { routeTo } from "@/constants/routes";
 import { toApiError } from "@/helpers/api-error";
+import { additionalDriversService } from "@/services/api/gestao/additional-drivers.service";
 import { contractsService } from "@/services/api/gestao/contracts.service";
 import { customersService } from "@/services/api/gestao/customers.service";
 import { signaturesService } from "@/services/api/gestao/signatures.service";
 import type { ContractReview } from "@/types/contract";
 import type { DocumentFile } from "@/types/document";
+import type { CustomerDetail } from "@/types/customer";
 import type { RentalDetail } from "@/types/rental";
 import { onlyDigits } from "@/utils/masks";
 
@@ -68,17 +70,33 @@ export function ContractSignatureStart({
       );
       try {
         const customer = await customersService.get(rental.customer.id);
+        // Additional drivers sign too, as joint debtors (after the lessee).
+        const drivers = await additionalDriversService.list(rental.id);
+        const driverCustomers = await Promise.all(
+          drivers.flatMap((d) =>
+            d.customer ? [customersService.get(d.customer.id)] : [],
+          ),
+        );
+        const signer = (
+          person: CustomerDetail,
+          order: number,
+          role: "LESSEE" | "JOINT_DEBTOR",
+        ) => ({
+          name: person.name,
+          email: person.email ?? "",
+          phone: person.phone ? onlyDigits(person.phone) : undefined,
+          documentation: person.document ? onlyDigits(person.document) : undefined,
+          order,
+          role,
+          // Channel chosen for the lessee; WhatsApp only when there is a phone.
+          notify: channel === "WHATSAPP" && !person.phone ? "EMAIL" : channel,
+          customerId: person.id,
+        });
         await signaturesService.setSigners(signature.id, [
-          {
-            name: customer.name,
-            email: customer.email ?? "",
-            phone: customer.phone ? onlyDigits(customer.phone) : undefined,
-            documentation: customer.document ? onlyDigits(customer.document) : undefined,
-            order: 1,
-            role: "LESSEE",
-            notify: channel,
-            customerId: customer.id,
-          },
+          signer(customer, 1, "LESSEE"),
+          ...driverCustomers.map((person, index) =>
+            signer(person, index + 2, "JOINT_DEBTOR"),
+          ),
         ]);
         return { id: signature.id, signerAdded: true };
       } catch {

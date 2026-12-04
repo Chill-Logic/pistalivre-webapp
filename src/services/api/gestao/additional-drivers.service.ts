@@ -1,0 +1,22 @@
+import { http } from "@/services/http/client";
+import type {
+  AdditionalDriver,
+  AdditionalDriverInput,
+} from "@/types/additional-driver";
+
+/** The rental's additional drivers (joint debtors). No removal, on purpose. */
+export const additionalDriversService = {
+  async list(rentalId: string) {
+    const { data } = await http.get<AdditionalDriver[]>(
+      `/rentals/${rentalId}/additional-drivers`,
+    );
+    return data;
+  },
+  async add(rentalId: string, input: AdditionalDriverInput) {
+    const { data } = await http.post<AdditionalDriver[]>(
+      `/rentals/${rentalId}/additional-drivers`,
+      input,
+    );
+    return data;
+  },
+};

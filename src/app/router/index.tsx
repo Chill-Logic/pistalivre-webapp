@@ -81,6 +81,7 @@ import {
   PortalRentalDetailPage,
   PortalRentalStatementPage,
   RentalStatementPage,
+  AdditionalDriverNewPage,
   RentalContractNewPage,
   RentalCustomerViewPage,
   PortalInspectionNewPage,
@@ -241,6 +242,10 @@ const gestaoRoutes: RouteObject[] = [
       { path: ROUTES.rentalEdit, element: <RentalEditPage /> },
       { path: ROUTES.rentalStatement, element: <RentalStatementPage /> },
       { path: ROUTES.rentalContractNew, element: <RentalContractNewPage /> },
+      {
+        path: ROUTES.rentalAdditionalDriverNew,
+        element: <AdditionalDriverNewPage />,
+      },
       {
         path: ROUTES.rentalCustomerView,
         element: <RentalCustomerViewPage />,
