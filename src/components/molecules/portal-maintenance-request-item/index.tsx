@@ -1,6 +1,7 @@
 import { Box } from "@/components/atoms/box";
 import { Text } from "@/components/atoms/text";
 import { AttachmentList } from "@/components/molecules/attachment-list";
+import { MaintenanceRequestKindBadge } from "@/components/molecules/maintenance-request-kind-badge";
 import { MaintenanceRequestStatusBadge } from "@/components/molecules/maintenance-request-status-badge";
 import { ReimbursementStatusBadge } from "@/components/molecules/reimbursement-status-badge";
 import type { PortalMaintenanceRequest } from "@/types/maintenance-request";
@@ -19,7 +20,8 @@ export function PortalMaintenanceRequestItem({ request }: { request: PortalMaint
             Pedido em {formatDate(request.createdAt)} · {formatMileage(request.mileage)}
           </Text>
         </Box>
-        <Box className="shrink-0">
+        <Box className="flex shrink-0 flex-wrap justify-end gap-1">
+          <MaintenanceRequestKindBadge kind={request.kind} />
           <MaintenanceRequestStatusBadge status={request.status} />
         </Box>
       </Box>

@@ -26,6 +26,11 @@ import {
 import { MaintenanceAttachDialog } from "@/components/organisms/maintenance-attach-dialog";
 import { MaintenanceReportDialog } from "@/components/organisms/maintenance-report-dialog";
 import { MaintenanceRequestDialog } from "@/components/organisms/maintenance-request-dialog";
+import { OilChangeDialog } from "@/components/organisms/oil-change-dialog";
+import { OilChangeItem } from "@/components/molecules/oil-change-item";
+import { portalRequestKindHelp } from "@/constants/maintenance-request";
+import { Text } from "@/components/atoms/text";
+import { formatMileage } from "@/utils/format";
 import { PortalInspectionDelete } from "@/components/organisms/portal-inspection-delete";
 import { ReimbursementRequestDialog } from "@/components/organisms/reimbursement-request-dialog";
 import { routeTo } from "@/constants/routes";
@@ -57,6 +62,11 @@ export function PortalRentalSections({
   const requests = usePortalMaintenanceRequests(rentalId, !readOnly && sections.operationalVisible);
   const askMaintenance = useRequestMaintenance(rentalId);
   const requestItems = requests.data ?? [];
+  // 05/12/2026: on "cliente cuida do óleo" there is no refund; oil changes have their own card.
+  const customerOil = sections.maintenanceRule === "CUSTOMER_OIL";
+  const oil = sections.oil;
+  const oilIds = new Set(oil?.changes.map((c) => c.id) ?? []);
+  const otherMaintenances = sections.maintenances.filter((m) => !oilIds.has(m.id));
 
   return (
     <EmptySectionsProvider>
@@ -137,6 +147,7 @@ export function PortalRentalSections({
           )}
           {sections.operationalVisible ? (
             <>
+              {!customerOil && (
               <ListCard
                 title="Reembolsos"
                 empty={
@@ -175,6 +186,38 @@ export function PortalRentalSections({
                   />
                 ))}
               </ListCard>
+              )}
+              {customerOil && oil && (
+                <ListCard
+                  title="Trocas de óleo"
+                  empty={
+                    canWrite
+                      ? "Trocou o óleo? Registre aqui com o km e a foto do painel: fica no histórico de cuidados do veículo."
+                      : "Nenhuma troca de óleo registrada."
+                  }
+                  isEmpty={oil.changes.length === 0}
+                  actions={canWrite && <OilChangeDialog rentalId={rentalId} />}
+                >
+                  {oil.kmSinceLastChange !== null && oil.kmSinceLastChange > 0 && (
+                    <Text
+                      size="xs"
+                      tone={oil.overdue ? "destructive" : "muted"}
+                      className="py-3 tabular-nums"
+                    >
+                      {formatMileage(oil.kmSinceLastChange)} rodados desde a última troca (pelo último km registrado).
+                      {oil.overdue && ` Passou de ${formatMileage(sections.oilIntervalKm)}: hora de trocar.`}
+                    </Text>
+                  )}
+                  {[...oil.changes].reverse().map((change) => (
+                    <OilChangeItem
+                      key={change.id}
+                      change={change}
+                      intervalKm={sections.oilIntervalKm}
+                      audience="customer"
+                    />
+                  ))}
+                </ListCard>
+              )}
               <ListCard
                 title="Pedidos de manutenção"
                 empty={
@@ -189,6 +232,7 @@ export function PortalRentalSections({
                       title="Pedir manutenção"
                       description="Conte o que o veículo precisa. O km e a foto do painel são obrigatórios."
                       isPending={askMaintenance.isPending}
+                      kindHelp={portalRequestKindHelp(sections.maintenanceRule)}
                       onSubmit={(values) => askMaintenance.mutateAsync(values)}
                       trigger={
                         <Button variant="outline" size="sm">
@@ -207,20 +251,20 @@ export function PortalRentalSections({
               <ListCard
                 title="Manutenções"
                 empty={
-                  canWrite
+                  canWrite && !customerOil
                     ? "Nenhuma manutenção registrada. Pagou um serviço no veículo? Registre aqui e peça o reembolso."
                     : "Nenhuma manutenção registrada."
                 }
-                isEmpty={sections.maintenances.length === 0}
+                isEmpty={otherMaintenances.length === 0}
                 actions={
-                  canWrite && <MaintenanceReportDialog rentalId={rentalId} />
+                  canWrite && !customerOil && <MaintenanceReportDialog rentalId={rentalId} />
                 }
               >
-                {sections.maintenances.map((maintenance) => {
+                {otherMaintenances.map((maintenance) => {
                   const live =
                     maintenance.reimbursement &&
                     maintenance.reimbursement.status !== "REJECTED";
-                  const canAsk = (maintenance.cost ?? 0) > 0 && !live;
+                  const canAsk = !customerOil && (maintenance.cost ?? 0) > 0 && !live;
                   return (
                     <PortalMaintenanceItem
                       key={maintenance.id}

@@ -14,6 +14,7 @@ import { SkeletonRegion } from "@/components/molecules/skeleton-region";
 import { MaintenanceRequestDialog } from "@/components/organisms/maintenance-request-dialog";
 import { MaintenanceRequestsSection } from "@/components/organisms/maintenance-requests-section";
 import { QueryError } from "@/components/organisms/query-error";
+import { STAFF_REQUEST_KIND_HELP } from "@/constants/maintenance-request";
 import { routeTo } from "@/constants/routes";
 import { MAX_PAGE_SIZE } from "@/constants/pagination";
 import { useCreateMaintenanceRequest } from "@/hooks/api/gestao/maintenance-requests/useMaintenanceRequestMutations";
@@ -67,6 +68,7 @@ export function RelatedMaintenances({
               title="Registrar pedido de manutenção"
               description="O que o veículo precisa e ainda não foi feito. A locação ativa (o cliente) entra sozinha."
               isPending={createRequest.isPending}
+              kindHelp={STAFF_REQUEST_KIND_HELP}
               onSubmit={(values) =>
                 createRequest.mutateAsync({ ...values, vehicleId: requestVehicleId })
               }

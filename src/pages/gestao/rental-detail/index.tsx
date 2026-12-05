@@ -50,6 +50,7 @@ import {
   RelatedMaintenances,
   RelatedMaintenancesSkeleton,
 } from "@/components/organisms/related-maintenances";
+import { RentalCareHistoryCard } from "@/components/organisms/rental-care-history-card";
 import {
   DocumentsCard,
   DocumentsCardSkeleton,
@@ -242,10 +243,13 @@ export function RentalDetailPage() {
               />
             }
             maintenances={
-              <RelatedMaintenances
-                rentalId={rental.data.id}
-                requestVehicleId={rental.data.vehicle.id}
-              />
+              <>
+                <RentalCareHistoryCard rental={rental.data} />
+                <RelatedMaintenances
+                  rentalId={rental.data.id}
+                  requestVehicleId={rental.data.vehicle.id}
+                />
+              </>
             }
             inspections={
               <RelatedInspections

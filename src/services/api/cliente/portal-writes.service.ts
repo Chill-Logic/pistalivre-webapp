@@ -9,6 +9,7 @@ import type {
   InspectionRequirements,
   InspectionSubmitInput,
   MaintenanceReportInput,
+  OilChangeInput,
   ReimbursementRequestInput,
 } from "@/types/portal";
 
@@ -82,9 +83,23 @@ export const portalWritesService = {
     );
     return data;
   },
+  /** "Registrar troca de óleo" (rule CUSTOMER_OIL): km + dashboard photo required. */
+  async registerOilChange(rentalId: string, input: OilChangeInput) {
+    const body = new FormData();
+    body.append("mileage", String(input.mileage));
+    body.append("odometerPhoto", input.odometerPhoto);
+    if (input.performedAt) body.append("performedAt", input.performedAt);
+    for (const file of input.files) body.append("files", file);
+    const { data } = await http.post<{ id: string }>(
+      `/me/rentals/${rentalId}/oil-changes`,
+      body,
+    );
+    return data;
+  },
   /** "Pedir manutenção": km and the dashboard photo are required. */
   async requestMaintenance(rentalId: string, input: PortalMaintenanceRequestInput) {
     const body = new FormData();
+    body.append("kind", input.kind);
     body.append("description", input.description);
     body.append("mileage", String(input.mileage));
     body.append("odometerPhoto", input.odometerPhoto);

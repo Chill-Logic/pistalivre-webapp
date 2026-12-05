@@ -51,9 +51,10 @@ export function PortalHomePage() {
   const profile = useMyProfile();
   const sessionEmail = useSession().user?.email;
   const reimbursements = useMyReimbursements();
-  // Refund requests need an active rental (the API also blocks closed ones).
+  // Refund requests need an active rental (the API also blocks closed ones)
+  // whose rule has refunds: on "cliente cuida do óleo" there are none (05/12/2026).
   const activeRentals = (rentals.data ?? []).filter(
-    (rental) => rental.status === "ACTIVE",
+    (rental) => rental.status === "ACTIVE" && rental.maintenanceRule !== "CUSTOMER_OIL",
   );
   const pastRentals = (rentals.data ?? []).filter((rental) =>
     isRentalClosed(rental.status),
@@ -139,7 +140,8 @@ export function PortalHomePage() {
             label="Carregando reembolsos…"
             skeleton={<ListCardSkeleton rows={2} row={<ListRowSkeleton />} />}
           >
-            {(items) => (
+            {(items) =>
+              (items.length > 0 || activeRentals.length > 0) && (
               <ListCard
                 title={reimbursementsTitle(
                   items.filter((item) => item.status === "REJECTED").length,
@@ -179,7 +181,8 @@ export function PortalHomePage() {
                   />
                 ))}
               </ListCard>
-            )}
+              )
+            }
           </QueryBoundary>
 
           <QueryBoundary

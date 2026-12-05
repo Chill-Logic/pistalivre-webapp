@@ -5,12 +5,16 @@ import type { InspectionActor, InspectionType } from "@/types/inspection";
 import type {
   Caution,
   ChargeAmounts,
+  MaintenanceRule,
+  OilChangeRow,
   RentalListItem,
   RentalStatus,
 } from "@/types/rental";
 
 /** The renter's view of a rental: no internal source/notes/billing. */
 export type PortalRental = RentalListItem & {
+  /** CUSTOMER_OIL = no refunds on this rental. */
+  maintenanceRule: MaintenanceRule;
   paymentMethod: string | null;
   paymentWeekday: number | null;
   caution: Caution | null;
@@ -131,6 +135,15 @@ export type PortalInspection = {
  */
 export type PortalRentalSections = {
   status: RentalStatus;
+  maintenanceRule: MaintenanceRule;
+  oilIntervalKm: number;
+  /** CUSTOMER_OIL only (null otherwise): his oil changes, oldest first. */
+  oil: {
+    changes: (OilChangeRow & { documents: DocumentFile[] })[];
+    lastKnownMileage: number | null;
+    kmSinceLastChange: number | null;
+    overdue: boolean;
+  } | null;
   closed: boolean;
   financialVisible: boolean;
   operationalVisible: boolean;
@@ -235,4 +248,14 @@ export type InspectionSubmitInput = {
   photos: Record<string, File>;
   /** Keys of the checks found OK (absent = not OK). */
   checksOk: string[];
+};
+
+/** POST /me/rentals/:id/oil-changes (CUSTOMER_OIL): km + dashboard photo required. */
+export type OilChangeInput = {
+  mileage: number;
+  odometerPhoto: File;
+  /** yyyy-mm-dd; the API defaults to today. */
+  performedAt?: string;
+  /** The receipt, optional. */
+  files: File[];
 };

@@ -22,6 +22,8 @@ export const LABEL_MAPS = {
   maintenancePayer: "MAINTENANCE_PAYER_LABELS",
   maintenanceRequestStatus: "MAINTENANCE_REQUEST_STATUS_LABELS",
   maintenanceRequestOrigin: "MAINTENANCE_REQUEST_ORIGIN_LABELS",
+  maintenanceRequestKind: "MAINTENANCE_REQUEST_KIND_LABELS",
+  maintenanceRule: "MAINTENANCE_RULE_LABELS",
   inspectionType: "INSPECTION_TYPE_LABELS",
   inspectionActor: "INSPECTION_ACTOR_LABELS",
   statementSource: "STATEMENT_SOURCE_LABELS",

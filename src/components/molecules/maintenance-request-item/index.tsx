@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/atoms/card";
 import { Skeleton } from "@/components/atoms/skeleton";
 import { Text } from "@/components/atoms/text";
 import { DocumentItem } from "@/components/molecules/document-item";
+import { MaintenanceRequestKindBadge } from "@/components/molecules/maintenance-request-kind-badge";
 import { MaintenanceRequestStatusBadge } from "@/components/molecules/maintenance-request-status-badge";
 import { ReimbursementStatusBadge } from "@/components/molecules/reimbursement-status-badge";
 import { TextLink } from "@/components/molecules/text-link";
@@ -83,7 +84,8 @@ export function MaintenanceRequestItem({
               {request.customer && request.origin !== "CUSTOMER" && ` · ${request.customer.name}`}
             </Text>
           </Box>
-          <Box className="shrink-0 whitespace-nowrap">
+          <Box className="flex shrink-0 flex-wrap justify-end gap-1 whitespace-nowrap">
+            <MaintenanceRequestKindBadge kind={request.kind} />
             <MaintenanceRequestStatusBadge status={request.status} />
           </Box>
         </Box>

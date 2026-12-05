@@ -64,6 +64,8 @@ export const queryKeys = {
       [...queryKeys.rentals.all, "payment-links", id] as const,
     additionalDrivers: (id: string) =>
       [...queryKeys.rentals.all, "additional-drivers", id] as const,
+    careHistory: (id: string) =>
+      [...queryKeys.rentals.all, "care-history", id] as const,
   },
   customers: {
     all: ["customers"] as const,

@@ -17,11 +17,18 @@ import { Spinner } from "@/components/atoms/spinner";
 import { Text } from "@/components/atoms/text";
 import { FilePicker } from "@/components/molecules/file-picker";
 import { FormField } from "@/components/molecules/form-field";
+import { SegmentedField } from "@/components/molecules/segmented-field";
 import { TextareaField } from "@/components/molecules/textarea-field";
 import { toApiError } from "@/helpers/api-error";
-import type { MaintenanceRequestFormErrors } from "@/types/maintenance-request";
+import { LABEL_MAPS } from "@/constants/label-maps";
+import { useLabels } from "@/hooks/ui/useLabels";
+import type {
+  MaintenanceRequestFormErrors,
+  MaintenanceRequestKind,
+} from "@/types/maintenance-request";
 
 export type MaintenanceRequestFormValues = {
+  kind: MaintenanceRequestKind;
   description: string;
   mileage: number;
   odometerPhoto: File;
@@ -35,6 +42,8 @@ type MaintenanceRequestDialogProps = {
   /** Saves; rejects with the API error (its field messages are shown). */
   onSubmit: (values: MaintenanceRequestFormValues) => Promise<unknown>;
   isPending: boolean;
+  /** What each kind means for whoever is filling it (the portal says who pays). */
+  kindHelp: Record<MaintenanceRequestKind, string>;
 };
 
 /**
@@ -48,8 +57,11 @@ export function MaintenanceRequestDialog({
   description: help,
   onSubmit,
   isPending,
+  kindHelp,
 }: MaintenanceRequestDialogProps) {
+  const { options } = useLabels();
   const [open, setOpen] = useState(false);
+  const [kind, setKind] = useState<MaintenanceRequestKind | "">("");
   const [description, setDescription] = useState("");
   const [mileage, setMileage] = useState("");
   const [odometer, setOdometer] = useState<File[]>([]);
@@ -60,6 +72,7 @@ export function MaintenanceRequestDialog({
     if (isPending) return;
     setOpen(next);
     if (!next) return;
+    setKind("");
     setDescription("");
     setMileage("");
     setOdometer([]);
@@ -70,12 +83,14 @@ export function MaintenanceRequestDialog({
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const next: MaintenanceRequestFormErrors = {};
+    if (!kind) next.kind = "Escolha se é preventiva ou corretiva";
     if (!description.trim()) next.description = "Diga o que precisa ser feito";
     if (!Number(mileage)) next.mileage = "Informe o km que está no painel";
     if (!odometer[0]) next.odometerPhoto = "Envie a foto do painel";
     setErrors(next);
-    if (Object.keys(next).length) return;
+    if (Object.keys(next).length || !kind) return;
     onSubmit({
+      kind,
       description: description.trim(),
       mileage: Number(mileage),
       odometerPhoto: odometer[0],
@@ -86,11 +101,12 @@ export function MaintenanceRequestDialog({
         const apiError = toApiError(error);
         const fields = apiError.fields ?? {};
         setErrors({
+          kind: fields.kind,
           description: fields.description,
           mileage: fields.mileage,
           odometerPhoto: fields.odometerPhoto,
           form:
-            fields.description || fields.mileage || fields.odometerPhoto
+            fields.kind || fields.description || fields.mileage || fields.odometerPhoto
               ? undefined
               : apiError.message,
         });
@@ -104,9 +120,22 @@ export function MaintenanceRequestDialog({
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{help}</DialogDescription>
         <Form onSubmit={submit} noValidate className="space-y-4">
+          <Box className="space-y-1">
+            <SegmentedField
+              label="Tipo"
+              value={kind}
+              options={options(LABEL_MAPS.maintenanceRequestKind)}
+              onChange={(value) => setKind(value as MaintenanceRequestKind)}
+              error={errors.kind}
+              disabled={isPending}
+            />
+            <Text size="xs" tone="muted">
+              {kind ? kindHelp[kind] : `${kindHelp.PREVENTIVE} ${kindHelp.CORRECTIVE}`}
+            </Text>
+          </Box>
           <TextareaField
             label="O que precisa ser feito"
-            placeholder="Ex.: trocar a relação, o óleo está vencido"
+            placeholder="Ex.: trocar a relação, revisão dos 5.000 km"
             rows={3}
             value={description}
             onChange={(event) => setDescription(event.target.value)}

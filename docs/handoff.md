@@ -118,6 +118,13 @@ Documento vivo para a sessão (Claude) que assumir o frontend. Atualize ao passa
 - **Contrato de parceiro em abas** (2026-11-13, 1.7.0, pedido do dono): `PartnerContractWorkspace` (template) — abas "Termos" (form + calculadora) e "Contrato" (texto) com o Livrinho FORA das abas, na coluna da direita (lg 8/4: a mesma conversa nas duas). As duas abas ficam montadas (só escondidas) para não perder o digitado; aba na URL (`?aba=`). Form e calculadora lado a lado só a partir de 2xl (1536 — o grid ganhou `xxl`); abaixo disso a calculadora desce. "Novo contrato": a aba Contrato é a prévia só leitura (`POST /partners/:id/contract-text-preview`, debounce 600 ms); o chat é o geral (contexto da tela) guardado em `partner-contract-new:<partnerId>` e, quando o contrato nasce (form ou "Confirmar" no chat — evento `confirmed` do `aiChatEvents` com `contrato_id`), a conversa vai para `partner-contract:<id>` (`moveAiChat`) e a tela abre o rascunho vivo na aba Contrato. "Montar o contrato" = `PartnerContractWorkbench` (form de edição com `key` dos termos — remonta quando o Livrinho muda —, `PartnerContractLiveCalculator` que salva o cenário, `PartnerContractEditor` só com texto e envios; o `AiDocumentEditor` aceita ficar sem chat).
 
 - **Manutenção no repasse fixo** (2026-11-13, webapp 1.8.0 + backend 1.11.0, pedido da Karina via dono): o form ganhou "Manutenção do mês" (Parte do custo | Custo + taxa) e o % muda de rótulo conforme; no FIXED a linha "Manutenção" sai de "Quem paga" (a empresa faz e paga). A calculadora no FIXED esconde IPVA e multas, chama a manutenção de "Oficina no mês (simulação)", mostra a parte do dono, o seguro/despesas (`partnerDeductions` do servidor), o saldo para o próximo repasse (`carryOver`) e, abaixo do resultado, a MESMA conta na outra forma (segunda chamada ao `simulate`) para comparar.
+- **Regra de manutenção "cliente cuida do óleo"** (1.63.0, 05/12/2026, piloto do Felipe LOC-NBRH128Y; back 1.73.0):
+  na locação, card **Histórico de cuidados** (`rental-care-history-card`, slot `maintenances`) com o botão "Regra de
+  manutenção" (`POST /rentals/:id/maintenance-rule`), trocas de óleo com o km entre elas (> 1.000 km em destaque),
+  revisões e pedidos. Portal com `CUSTOMER_OIL`: sem card Reembolsos (nem na home), sem "Pedir reembolso"/"Registrar"
+  em Manutenções e com o card **Trocas de óleo** (`oil-change-dialog`, km + foto do painel obrigatórios). Pedido de
+  manutenção com **Tipo** Preventiva | Corretiva (`kind`, rótulos `MAINTENANCE_REQUEST_KIND_LABELS`; a ajuda da
+  corretiva diz que é por conta do cliente na regra nova). Validado com print em 390/1366 (dados de teste desfeitos).
 
 ## Organização (pedido do dono)
 

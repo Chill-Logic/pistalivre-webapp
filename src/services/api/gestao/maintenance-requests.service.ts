@@ -23,6 +23,7 @@ export const maintenanceRequestsService = {
   async create(input: MaintenanceRequestInput) {
     const body = new FormData();
     body.append("vehicleId", input.vehicleId);
+    body.append("kind", input.kind);
     body.append("description", input.description);
     body.append("mileage", String(input.mileage));
     body.append("odometerPhoto", input.odometerPhoto);

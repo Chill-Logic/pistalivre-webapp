@@ -14,6 +14,13 @@ export type RentalStatus =
 
 export type RatePeriod = "DAILY" | "WEEKLY" | "MONTHLY" | "YEARLY";
 
+/**
+ * Who pays what in the upkeep (05/12/2026). COMPANY = as always (refunds);
+ * CUSTOMER_OIL = he pays the oil and corrective work: the portal has no
+ * refund and gains "Trocas de óleo".
+ */
+export type MaintenanceRule = "COMPANY" | "CUSTOMER_OIL";
+
 export type RentalListItem = {
   id: string;
   code: string;
@@ -60,6 +67,7 @@ export type RentalRecord = RentalListItem & {
   handoverAt: string | null;
   /** Caução on automatic: the next parcels go out by themselves. */
   cautionAutoBilling?: boolean;
+  maintenanceRule: MaintenanceRule;
   paymentMethod: string | null;
   /** 0 = Sunday … 6 = Saturday. */
   paymentWeekday: number | null;
@@ -210,4 +218,51 @@ export type TerminationResult = {
   rental: RentalRecord;
   cancelledCharges: { id: string }[];
   failures: { id: string; message: string }[];
+};
+
+/** One oil change in the care history, with the km since the previous one. */
+export type OilChangeRow = {
+  id: string;
+  performedAt: string;
+  mileage: number | null;
+  byCustomer: boolean;
+  kmSincePrevious: number | null;
+  daysSincePrevious: number | null;
+  /** The gap is above the interval (1.000 km). */
+  late: boolean;
+};
+
+/** GET /rentals/:id/care-history — oldest first. */
+export type CareHistory = {
+  rule: MaintenanceRule;
+  ruleLabel: string;
+  oilIntervalKm: number;
+  oil: {
+    changes: OilChangeRow[];
+    lastKnownMileage: number | null;
+    lastKnownMileageAt: string | null;
+    kmSinceLastChange: number | null;
+    /** By the latest km we know, the oil is past the interval. */
+    overdue: boolean;
+    lateCount: number;
+  };
+  maintenances: {
+    id: string;
+    type: string;
+    performedAt: string;
+    mileage: number | null;
+    services: string[];
+    byCustomer: boolean;
+    description: string | null;
+  }[];
+  requests: {
+    id: string;
+    kind: "PREVENTIVE" | "CORRECTIVE" | null;
+    kindLabel: string | null;
+    status: "OPEN" | "DONE" | "DISMISSED";
+    description: string;
+    mileage: number;
+    createdAt: string;
+    resolvedAt: string | null;
+  }[];
 };

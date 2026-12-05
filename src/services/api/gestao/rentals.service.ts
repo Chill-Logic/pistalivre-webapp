@@ -2,7 +2,9 @@ import { toQueryParams } from "@/helpers/query-params";
 import { http } from "@/services/http/client";
 import type { Paginated } from "@/types/api";
 import type {
+  CareHistory,
   Charge,
+  MaintenanceRule,
   RentalDetail,
   RentalFilters,
   RentalInput,
@@ -42,6 +44,16 @@ export const rentalsService = {
   /** Caução on automatic (the next parcels go out 3 days before they are due). */
   async setCautionAutoBilling(id: string, enabled: boolean) {
     const { data } = await http.post<RentalRecord>(`/rentals/${id}/caution-auto`, { enabled });
+    return data;
+  },
+  /** Who pays what in the upkeep: COMPANY | CUSTOMER_OIL (05/12/2026). */
+  async setMaintenanceRule(id: string, rule: MaintenanceRule) {
+    const { data } = await http.post<RentalRecord>(`/rentals/${id}/maintenance-rule`, { rule });
+    return data;
+  },
+  /** Oil changes (km between them), revisions and requests, oldest first. */
+  async careHistory(id: string) {
+    const { data } = await http.get<CareHistory>(`/rentals/${id}/care-history`);
     return data;
   },
   /** "Registrar retirada" (activates the rental) or, active, corrects the date. */

@@ -2,6 +2,11 @@ import type { DocumentFile } from "@/types/document";
 import type { ReimbursementStatus } from "@/types/portal";
 
 export type MaintenanceRequestStatus = "OPEN" | "DONE" | "DISMISSED";
+/**
+ * PREVENTIVE = the km revision is coming (he warns, we schedule); CORRECTIVE =
+ * something broke. Null on requests made before 05/12/2026.
+ */
+export type MaintenanceRequestKind = "PREVENTIVE" | "CORRECTIVE";
 /** CUSTOMER = portal; STAFF = the screen; ASSISTANT = the Livrinho (chat, MCP, WhatsApp). */
 export type MaintenanceRequestOrigin = "CUSTOMER" | "STAFF" | "ASSISTANT";
 
@@ -10,6 +15,7 @@ export type MaintenanceRequest = {
   id: string;
   status: MaintenanceRequestStatus;
   origin: MaintenanceRequestOrigin;
+  kind: MaintenanceRequestKind | null;
   description: string;
   /** Service codes (MAINTENANCE_SERVICE_LABELS), optional. */
   services: string[];
@@ -41,6 +47,7 @@ export type MaintenanceRequest = {
 
 export type MaintenanceRequestFilters = {
   status?: MaintenanceRequestStatus;
+  kind?: MaintenanceRequestKind;
   vehicleId?: string;
   rentalId?: string;
   customerId?: string;
@@ -49,6 +56,7 @@ export type MaintenanceRequestFilters = {
 /** Km and the dashboard photo are required. */
 export type MaintenanceRequestInput = {
   vehicleId: string;
+  kind: MaintenanceRequestKind;
   description: string;
   mileage: number;
   odometerPhoto: File;
@@ -59,6 +67,7 @@ export type MaintenanceRequestInput = {
 export type PortalMaintenanceRequest = {
   id: string;
   status: MaintenanceRequestStatus;
+  kind: MaintenanceRequestKind | null;
   description: string;
   mileage: number;
   createdAt: string;
@@ -75,6 +84,7 @@ export type PortalMaintenanceRequest = {
 export type PortalMaintenanceRequestInput = Omit<MaintenanceRequestInput, "vehicleId">;
 
 export type MaintenanceRequestFormErrors = {
+  kind?: string;
   description?: string;
   mileage?: string;
   odometerPhoto?: string;
