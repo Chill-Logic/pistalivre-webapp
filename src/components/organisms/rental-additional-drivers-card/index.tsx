@@ -1,6 +1,9 @@
+import { BadgeX } from "lucide-react";
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Badge } from "@/components/atoms/badge";
 import { Box } from "@/components/atoms/box";
+import { Button } from "@/components/atoms/button";
 import {
   Card,
   CardContent,
@@ -9,12 +12,16 @@ import {
 } from "@/components/atoms/card";
 import { Skeleton } from "@/components/atoms/skeleton";
 import { Text } from "@/components/atoms/text";
+import { ConfirmDialog } from "@/components/molecules/confirm-dialog";
 import { TextLink } from "@/components/molecules/text-link";
 import { SkeletonRegion } from "@/components/molecules/skeleton-region";
 import { AdditionalDriverDialog } from "@/components/organisms/additional-driver-dialog";
 import { QueryError } from "@/components/organisms/query-error";
 import { routeTo } from "@/constants/routes";
-import { useAdditionalDrivers } from "@/hooks/api/gestao/additional-drivers/useAdditionalDrivers";
+import {
+  useAdditionalDrivers,
+  useWaiveDriverFee,
+} from "@/hooks/api/gestao/additional-drivers/useAdditionalDrivers";
 import { useEmptySection } from "@/hooks/ui/useEmptySection";
 import type { AdditionalDriver } from "@/types/additional-driver";
 import type { RentalDetail } from "@/types/rental";
@@ -26,13 +33,51 @@ const SKELETON_ROWS = 1;
 
 function feeLine(driver: AdditionalDriver) {
   if (driver.feeStatus === "NONE") return "Sem taxa de inclusão";
+  if (driver.feeStatus === "WAIVED")
+    return `Taxa dispensada${driver.feeWaivedAt ? ` em ${formatDate(driver.feeWaivedAt)}` : ""}`;
   const amount = formatCurrency(driver.feeAmount);
   if (driver.feeStatus === "APPLIED")
     return `Taxa de ${amount} cobrada${driver.feeAppliedAt ? ` em ${formatDate(driver.feeAppliedAt)}` : ""}`;
   return `Taxa de ${amount} na próxima cobrança de aluguel`;
 }
 
-function DriverRow({ driver }: { driver: AdditionalDriver }) {
+/** "Dispensar taxa": the pending fee goes on no charge (e.g. built into the rent). */
+function WaiveFeeButton({
+  rentalId,
+  driver,
+}: {
+  rentalId: string;
+  driver: AdditionalDriver;
+}) {
+  const waive = useWaiveDriverFee(rentalId);
+  const [open, setOpen] = useState(false);
+  return (
+    <ConfirmDialog
+      open={open}
+      onOpenChange={setOpen}
+      trigger={
+        <Button size="sm" variant="ghost" className="h-auto px-0 py-0 text-xs">
+          <BadgeX />
+          Dispensar taxa
+        </Button>
+      }
+      title="Dispensar a taxa do condutor?"
+      description={`A taxa de ${formatCurrency(driver.feeAmount)} não vai entrar na próxima cobrança de aluguel. O condutor continua incluído e o aluguel não muda. Use quando o valor do condutor já está no aluguel.`}
+      confirmLabel="Dispensar taxa"
+      onConfirm={() =>
+        waive.mutate(driver.id, { onSettled: () => setOpen(false) })
+      }
+    />
+  );
+}
+
+function DriverRow({
+  driver,
+  rentalId,
+}: {
+  driver: AdditionalDriver;
+  rentalId: string;
+}) {
   const customer = driver.customer;
   return (
     <Box className="space-y-1 py-3 first:pt-0 last:pb-0">
@@ -60,6 +105,9 @@ function DriverRow({ driver }: { driver: AdditionalDriver }) {
       <Text size="xs" tone="muted">
         A partir de {formatCalendarDate(driver.startsAt)} · {feeLine(driver)}
       </Text>
+      {driver.feeStatus === "PENDING" && (
+        <WaiveFeeButton rentalId={rentalId} driver={driver} />
+      )}
     </Box>
   );
 }
@@ -130,7 +178,7 @@ export function RentalAdditionalDriversCard({
         {drivers.data && drivers.data.length > 0 && (
           <Box className="divide-y">
             {drivers.data.map((driver) => (
-              <DriverRow key={driver.id} driver={driver} />
+              <DriverRow key={driver.id} driver={driver} rentalId={rental.id} />
             ))}
           </Box>
         )}

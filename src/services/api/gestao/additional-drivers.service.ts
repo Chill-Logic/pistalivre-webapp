@@ -12,6 +12,13 @@ export const additionalDriversService = {
     );
     return data;
   },
+  /** Waives a pending fee (it goes on no charge). */
+  async waiveFee(rentalId: string, driverId: string) {
+    const { data } = await http.post<AdditionalDriver[]>(
+      `/rentals/${rentalId}/additional-drivers/${driverId}/waive-fee`,
+    );
+    return data;
+  },
   async add(rentalId: string, input: AdditionalDriverInput) {
     const { data } = await http.post<AdditionalDriver[]>(
       `/rentals/${rentalId}/additional-drivers`,

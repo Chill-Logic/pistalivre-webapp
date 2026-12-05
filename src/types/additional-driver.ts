@@ -1,7 +1,11 @@
 import type { CustomerStatus } from "@/types/customer";
 
-/** PENDING = goes on the next rent charge; APPLIED = already charged; NONE = no fee. */
-export type AdditionalDriverFeeStatus = "PENDING" | "APPLIED" | "NONE";
+/**
+ * PENDING = goes on the next rent charge; APPLIED = already charged; NONE = no
+ * fee; WAIVED = waived after the inclusion.
+ */
+export type AdditionalDriverFeeStatus =
+  "PENDING" | "APPLIED" | "NONE" | "WAIVED";
 
 /**
  * An additional driver of a rental: authorized to drive AND joint debtor. It
@@ -15,6 +19,7 @@ export type AdditionalDriver = {
   feeStatus: AdditionalDriverFeeStatus;
   feePaymentId: string | null;
   feeAppliedAt: string | null;
+  feeWaivedAt: string | null;
   createdAt: string;
   customer: {
     id: string;
