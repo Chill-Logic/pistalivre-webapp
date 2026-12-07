@@ -108,8 +108,11 @@ export const contractsService = {
     await http.delete(`/contracts/${id}`);
   },
   /** Before "Gerar PDF": what was agreed and where the edited text differs. */
-  async review(rentalId: string, html: string) {
-    const { data } = await http.post<ContractReview>(`/rentals/${rentalId}/contracts/review`, { html });
+  async review(rentalId: string, html: string, templateId?: string) {
+    const { data } = await http.post<ContractReview>(`/rentals/${rentalId}/contracts/review`, {
+      html,
+      templateId,
+    });
     return data;
   },
   /** Before "Enviar para assinatura": the same over the frozen contract + the default channel. */

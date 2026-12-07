@@ -34,7 +34,9 @@ type ContractReviewDialogProps = {
  * The review is part of the flow, not a good intention: the rental's main
  * terms (what was agreed), the places where the contract text says something
  * else, and "Revisei os termos" — the button only unlocks after it. Born from
- * LOC-C59FGOHL (a monthly rental whose contract said "por semana").
+ * LOC-C59FGOHL (a monthly rental whose contract said "por semana"). Since
+ * LOC-ELEDGQ6M ("[a preencher]", signatures twice, oil on the wrong party) an
+ * issue BLOCKS: there is no "seguir mesmo assim" (the server refuses too).
  */
 export function ContractReviewDialog({
   open,
@@ -87,10 +89,14 @@ export function ContractReviewDialog({
             </List>
 
             {issues.length > 0 ? (
-              <Alert variant="warning" className="space-y-2">
+              <Alert variant="error" className="space-y-2">
                 <Text weight="semibold" className="flex items-center gap-2">
-                  <TriangleAlert className="size-4 shrink-0" aria-hidden />O
-                  texto do contrato não bate com a locação
+                  <TriangleAlert className="size-4 shrink-0" aria-hidden />
+                  Corrija antes de seguir
+                </Text>
+                <Text size="sm">
+                  O contrato não sai com estes problemas. Ajuste o texto ou o
+                  cadastro (cliente, locação) e revise de novo.
                 </Text>
                 <List className="list-disc space-y-1 pl-5">
                   {issues.map((issue) => (
@@ -107,18 +113,17 @@ export function ContractReviewDialog({
               </Text>
             )}
 
-            {children}
-
-            <CheckboxField
-              label={
-                issues.length > 0
-                  ? "Revisei os termos e quero seguir mesmo com os avisos acima"
-                  : "Revisei os termos do contrato"
-              }
-              hint="Fica registrado quem revisou e quando."
-              checked={checked}
-              onChange={setChecked}
-            />
+            {issues.length === 0 && (
+              <>
+                {children}
+                <CheckboxField
+                  label="Revisei os termos do contrato"
+                  hint="Fica registrado quem revisou e quando."
+                  checked={checked}
+                  onChange={setChecked}
+                />
+              </>
+            )}
           </>
         )}
 
@@ -130,10 +135,12 @@ export function ContractReviewDialog({
           >
             {issues.length > 0 ? "Voltar e corrigir" : "Voltar"}
           </Button>
-          <Button onClick={onConfirm} disabled={!review || !checked || busy}>
-            {busy && <Spinner />}
-            {confirmLabel}
-          </Button>
+          {issues.length === 0 && (
+            <Button onClick={onConfirm} disabled={!review || !checked || busy}>
+              {busy && <Spinner />}
+              {confirmLabel}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

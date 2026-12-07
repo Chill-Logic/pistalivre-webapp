@@ -71,7 +71,7 @@ export function ContractEditor({
     setReview(null);
     setPendingHtml(html);
     try {
-      setReview(await contractsService.review(rentalId, html));
+      setReview(await contractsService.review(rentalId, html, templateId));
     } catch (failure) {
       setPendingHtml(null);
       setError(toApiError(failure).message);
