@@ -6,7 +6,8 @@ import { useLabels } from "@/hooks/ui/useLabels";
 import { useUrlFilters } from "@/hooks/ui/useUrlFilters";
 import type { LeadFilters, LeadStatus } from "@/types/crm";
 
-const KEYS = ["busca", "estagio", "teste"] as const;
+const KEYS = ["busca", "estagio", "teste", "qualidade"] as const;
+const QUALITY_SCOPES = ["SUSPECT", "FLAGGED"] as const;
 const TEST_SCOPES = ["test", "all"] as const;
 
 export function useLeadFilters() {
@@ -24,6 +25,7 @@ export function useLeadFilters() {
         ? (values.estagio as LeadStatus)
         : "",
       test: pickOption(TEST_SCOPES, values.teste),
+      quality: pickOption(QUALITY_SCOPES, values.qualidade),
     }),
     [page, pageSize, values, statusMap],
   );
@@ -33,6 +35,7 @@ export function useLeadFilters() {
     setSearch: (value: string) => setFilter("busca", value),
     setStatus: (value: string) => setFilter("estagio", value),
     setTest: (value: string) => setFilter("teste", value),
+    setQuality: (value: string) => setFilter("qualidade", value),
     setPage,
     setPageSize,
   };

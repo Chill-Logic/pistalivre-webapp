@@ -1,3 +1,4 @@
+import { collectClientSignals } from "@/helpers/client-signals";
 import { http } from "@/services/http/client";
 import type {
   LeadFormInfo,
@@ -24,7 +25,7 @@ export const publicLeadService = {
   async start(input: StartQuestionnaireInput) {
     const { data } = await http.post<{ token: string | null }>(
       "/public/questionnaire",
-      input,
+      { ...input, signals: collectClientSignals() },
     );
     return data.token;
   },
@@ -35,7 +36,10 @@ export const publicLeadService = {
   },
 
   async saveQualification(token: string, input: QualificationInput) {
-    await http.post(`${base(token)}/qualification`, input);
+    await http.post(`${base(token)}/qualification`, {
+      ...input,
+      signals: collectClientSignals(),
+    });
   },
 
   async choosePlan(token: string, planId: string) {
@@ -50,6 +54,7 @@ export const publicLeadService = {
       form.append(key, String(value ?? ""));
     }
     if (input.cnhFile) form.append("cnhFile", input.cnhFile);
+    form.append("signals", JSON.stringify(collectClientSignals()));
     const { data } = await http.post<{ whatsappUrl: string | null }>(
       `${base(token)}/registration`,
       form,
@@ -73,6 +78,7 @@ export const publicLeadService = {
     form.append("ref", attribution.ref);
     form.append("first", JSON.stringify(attribution.first));
     form.append("last", JSON.stringify(attribution.last));
+    form.append("signals", JSON.stringify(collectClientSignals()));
     const { data } = await http.post<{ whatsappUrl: string | null }>(
       "/public/pre-registration",
       form,

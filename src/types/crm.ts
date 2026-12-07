@@ -14,7 +14,30 @@ export type LeadFunnel = {
   byStatus: Record<LeadStatus, number>;
   bySource: { source: string; total: number; won: number }[];
   lostReasons: { code: string; label: string; count: number }[];
+  /** Real leads discarded as invalid/duplicate (out of byStatus/bySource). */
+  discarded: number;
 };
+
+export type LeadQualityLevel = "OK" | "ATTENTION" | "SUSPECT";
+
+/** One reason behind the lead's score (computed by the server on read). */
+export type LeadQualityFlag = {
+  code: string;
+  label: string;
+  detail: string | null;
+  weight: number;
+  /** Alone it makes the lead suspect. */
+  strong: boolean;
+};
+
+export type LeadQuality = {
+  /** 0–100 (100 = nothing odd). */
+  score: number;
+  level: LeadQualityLevel;
+  flags: LeadQualityFlag[];
+};
+
+export type LeadDiscardReason = "INVALID" | "DUPLICATE";
 
 export type LeadListItem = {
   id: string;
@@ -32,6 +55,8 @@ export type LeadListItem = {
   customerId: string | null;
   reopenedFromId: string | null;
   createdAt: string;
+  /** Null when the server didn't assess it. */
+  quality: LeadQuality | null;
 };
 
 export type LostReason = { code: string; label: string };
@@ -117,6 +142,85 @@ export type LeadDetail = LeadListItem & {
   activities: LeadActivity[];
   proposals: LeadProposal[];
   chain: LeadChainLink[];
+  technical: LeadTechnical;
+};
+
+/** One public submission: what the server and the browser saw. */
+export type LeadSignalEvent = {
+  id: string;
+  event: string;
+  eventLabel: string;
+  createdAt: string;
+  /** Personal data already erased (retention). */
+  anonymized: boolean;
+  ip: string | null;
+  network: {
+    country: string | null;
+    asn: number | null;
+    org: string | null;
+    kind: "ISP" | "DATACENTER" | "LOCAL" | "UNKNOWN";
+  } | null;
+  /** "Chrome 131 · Android 14". */
+  browser: string | null;
+  userAgent: string | null;
+  acceptLanguage: string | null;
+  visitorId: string | null;
+  deviceHash: string | null;
+  device: {
+    timezone?: string | null;
+    languages?: string[] | null;
+    screen?: string | null;
+    viewport?: string | null;
+    pixelRatio?: number | null;
+    cores?: number | null;
+    memoryGb?: number | null;
+    touchPoints?: number | null;
+    platform?: string | null;
+    model?: string | null;
+    platformVersion?: string | null;
+    mobile?: boolean | null;
+    connection?: string | null;
+    gpu?: string | null;
+    webdriver?: boolean | null;
+  } | null;
+  behavior: {
+    fillMs?: number | null;
+    firstInteractionMs?: number | null;
+    pointerMoves?: number | null;
+    touches?: number | null;
+    focusChanges?: number | null;
+    scrollDepth?: number | null;
+    fields?: Record<
+      string,
+      { ms: number; keys: number; pastes: number; autofill: boolean; deletes: number }
+    > | null;
+  } | null;
+  visit: {
+    firstVisitAt?: string | null;
+    visits?: number | null;
+    pagesSeen?: number | null;
+  } | null;
+};
+
+/** Another lead tied to this one (same device, internet, phone or e-mail). */
+export type LeadLinked = {
+  id: string;
+  name: string;
+  phone: string | null;
+  status: LeadStatus;
+  isTest: boolean;
+  createdAt: string;
+  reasons: string[];
+  qualityLevel: LeadQualityLevel | null;
+};
+
+/** "Ficha técnica": where the lead came from and how (staff only). */
+export type LeadTechnical = {
+  entryChannel: { code: string; label: string };
+  events: LeadSignalEvent[];
+  linked: LeadLinked[];
+  /** DB-IP attribution (license). */
+  networkSource: string;
 };
 
 export type LeadFilters = {
@@ -126,6 +230,8 @@ export type LeadFilters = {
   status: LeadStatus | "";
   /** "" = real leads only (API default) | "test" | "all". */
   test: "" | "test" | "all";
+  /** "" = all | SUSPECT | FLAGGED (anything not OK). */
+  quality: "" | "SUSPECT" | "FLAGGED";
 };
 
 /** Vocabularies of the CRM forms (GET /crm/options). */

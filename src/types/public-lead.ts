@@ -106,3 +106,48 @@ export type PreRegistrationInput = RegistrationInput & {
 
 /** Where the person came from (campaign link `?ref=`, first and last touch). */
 export type PreRegistrationAttribution = { first: LeadTouch; last: LeadTouch; ref: string };
+
+/** How one field was filled (keyed by its label). */
+export type FieldBehavior = {
+  ms: number;
+  keys: number;
+  pastes: number;
+  autofill: boolean;
+  deletes: number;
+};
+
+/**
+ * What the browser tells about itself with no permission prompt, sent along
+ * with the public forms (lead quality in the CRM). See helpers/client-signals.
+ */
+export type ClientSignals = {
+  visitorId: string | null;
+  deviceHash: string | null;
+  device: {
+    timezone: string | null;
+    languages: string[] | null;
+    screen: string | null;
+    viewport: string | null;
+    pixelRatio: number | null;
+    cores: number | null;
+    memoryGb: number | null;
+    touchPoints: number | null;
+    platform: string | null;
+    model: string | null;
+    platformVersion: string | null;
+    mobile: boolean | null;
+    connection: string | null;
+    gpu: string | null;
+    webdriver: boolean | null;
+  } | null;
+  behavior: {
+    fillMs: number | null;
+    firstInteractionMs: number | null;
+    pointerMoves: number | null;
+    touches: number | null;
+    focusChanges: number | null;
+    scrollDepth: number | null;
+    fields: Record<string, FieldBehavior> | null;
+  } | null;
+  visit: { firstVisitAt: string | null; visits: number | null; pagesSeen: number | null } | null;
+};

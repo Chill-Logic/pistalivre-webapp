@@ -1,6 +1,13 @@
 import type { BadgeVariantProps } from "@/components/atoms/badge/variants";
 import type { BarItem } from "@/types/chart";
-import type { LeadFunnel, LeadListItem, LeadStatus, Touch } from "@/types/crm";
+import type {
+  LeadFunnel,
+  LeadListItem,
+  LeadQualityLevel,
+  LeadSignalEvent,
+  LeadStatus,
+  Touch,
+} from "@/types/crm";
 
 type Variant = BadgeVariantProps["variant"];
 
@@ -79,4 +86,90 @@ export function touchChannel(touch: Touch) {
 /** List origin, as the management table: "instagram · black-friday". */
 export function leadOriginLabel(lead: LeadListItem) {
   return [sourceLabel(lead.source), lead.campaign].filter(Boolean).join(" · ");
+}
+
+const QUALITY_LABEL: Record<LeadQualityLevel, string> = {
+  OK: "Normal",
+  ATTENTION: "Atenção",
+  SUSPECT: "Suspeito",
+};
+
+export function leadQualityLabel(level: LeadQualityLevel) {
+  return QUALITY_LABEL[level];
+}
+
+const NETWORK_KIND: Record<string, string> = {
+  ISP: "internet de casa ou celular",
+  DATACENTER: "servidor/VPN",
+  LOCAL: "rede local",
+  UNKNOWN: "não identificada",
+};
+
+/** "Vivo (BR) · internet de casa ou celular". */
+export function signalNetworkLabel(event: LeadSignalEvent) {
+  if (!event.network) return null;
+  const { org, country, kind } = event.network;
+  const where = [org, country && `(${country})`].filter(Boolean).join(" ");
+  return [where, NETWORK_KIND[kind] ?? kind].filter(Boolean).join(" · ");
+}
+
+/** "Celular · 412x915 · America/Sao_Paulo · 8 núcleos". */
+export function signalDeviceLabel(event: LeadSignalEvent) {
+  const d = event.device;
+  if (!d) return null;
+  return [
+    d.mobile == null ? null : d.mobile ? "Celular" : "Computador",
+    d.model,
+    d.screen && `tela ${d.screen}`,
+    d.timezone,
+    d.cores && `${d.cores} núcleos`,
+    d.memoryGb && `${d.memoryGb} GB`,
+    d.webdriver && "automação ligada (webdriver)",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function seconds(ms: number) {
+  return ms < 60_000
+    ? `${(ms / 1000).toFixed(1).replace(".", ",")} s`
+    : `${Math.round(ms / 60_000)} min`;
+}
+
+/** "Enviou em 42 s · 120 toques · 3 campos digitados, 1 colado". */
+export function signalBehaviorLabel(event: LeadSignalEvent) {
+  const b = event.behavior;
+  if (!b) return null;
+  const fields = Object.values(b.fields ?? {});
+  const typed = fields.filter((f) => f.keys > 0).length;
+  const pasted = fields.filter((f) => f.pastes > 0).length;
+  const autofill = fields.filter((f) => f.autofill && f.keys === 0).length;
+  const interactions = (b.touches ?? 0) + (b.pointerMoves ?? 0);
+  return [
+    b.fillMs != null && `enviou ${seconds(b.fillMs)} depois de abrir`,
+    `${interactions} ${b.touches ? "toques/movimentos" : "movimentos do mouse"}`,
+    fields.length > 0 &&
+      [
+        typed && `${typed} campo(s) digitado(s)`,
+        pasted && `${pasted} colado(s)`,
+        autofill && `${autofill} preenchido(s) pelo navegador`,
+      ]
+        .filter(Boolean)
+        .join(", "),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** "3ª visita · 7 páginas · desde 02/12". */
+export function signalVisitLabel(event: LeadSignalEvent, formatDay: (iso: string) => string) {
+  const v = event.visit;
+  if (!v) return null;
+  return [
+    v.visits && `${v.visits}ª visita`,
+    v.pagesSeen && `${v.pagesSeen} página(s) vista(s)`,
+    v.firstVisitAt && `desde ${formatDay(v.firstVisitAt)}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }

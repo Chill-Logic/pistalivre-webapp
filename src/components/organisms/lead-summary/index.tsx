@@ -4,6 +4,7 @@ import { Col, Row } from "@/components/atoms/grid";
 import { Heading } from "@/components/atoms/heading";
 import { Skeleton } from "@/components/atoms/skeleton";
 import { InfoItem } from "@/components/molecules/info-item";
+import { LeadQualityBadge } from "@/components/molecules/lead-quality-badge";
 import { LeadStatusBadge } from "@/components/molecules/lead-status-badge";
 import { TextLink } from "@/components/molecules/text-link";
 import { routeTo } from "@/constants/routes";
@@ -18,7 +19,10 @@ export function LeadSummary({ lead }: { lead: LeadDetail }) {
       <CardHeader>
         <Box className="flex flex-wrap items-start justify-between gap-2">
           <Heading className="min-w-0 break-words">{lead.name}</Heading>
-          <LeadStatusBadge status={lead.status} isTest={lead.isTest} />
+          <Box className="flex shrink-0 gap-1">
+            <LeadQualityBadge quality={lead.quality} />
+            <LeadStatusBadge status={lead.status} isTest={lead.isTest} />
+          </Box>
         </Box>
       </CardHeader>
       <CardContent>

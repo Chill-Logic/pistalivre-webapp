@@ -8,27 +8,43 @@ const TEST_OPTIONS = [
   { value: "all", label: "Reais e de teste" },
 ];
 
+const QUALITY_OPTIONS = [
+  { value: "SUSPECT", label: "Só suspeitos" },
+  { value: "FLAGGED", label: "Com alerta" },
+];
+
 type LeadFiltersProps = {
   filters: Filters;
   onSearch: (value: string) => void;
   onTestChange: (value: string) => void;
+  onQualityChange: (value: string) => void;
 };
 
 export function LeadFilters({
   filters,
   onSearch,
   onTestChange,
+  onQualityChange,
 }: LeadFiltersProps) {
   return (
     <Row className="gap-y-2">
-      <Col md={8}>
+      <Col md={6}>
         <SearchInput
           value={filters.q}
           onSearch={onSearch}
           placeholder="Buscar por nome, telefone ou e-mail"
         />
       </Col>
-      <Col md={4}>
+      <Col md={3}>
+        <FilterSelect
+          label="Qualidade"
+          value={filters.quality}
+          allLabel="Qualquer qualidade"
+          options={QUALITY_OPTIONS}
+          onChange={onQualityChange}
+        />
+      </Col>
+      <Col md={3}>
         <FilterSelect
           label="Leads de teste"
           value={filters.test}

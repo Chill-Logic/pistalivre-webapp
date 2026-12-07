@@ -13,7 +13,10 @@ import { SkeletonRegion } from "@/components/molecules/skeleton-region";
 import { cn } from "@/utils/cn";
 
 export type DataTableColumn<Item> = {
+  /** Column name (also the React key). */
   header: string;
+  /** Rendered in the header instead of `header` (e.g. a "select all" box). */
+  headerContent?: ReactNode;
   cell: (item: Item) => ReactNode;
   /** Width of the skeleton bar in this column (Tailwind class). */
   skeleton?: string;
@@ -22,6 +25,8 @@ export type DataTableColumn<Item> = {
   className?: string;
   /** Money/number columns: header and cells aligned right. */
   align?: "right";
+  /** A control of its own (e.g. a checkbox): never wrapped in the row link. */
+  interactive?: boolean;
 };
 
 type DataTableProps<Item> = {
@@ -66,7 +71,7 @@ export function DataTable<Item>({
             key={column.header}
             className={cn(column.align === "right" && "text-right")}
           >
-            {column.header}
+            {column.headerContent ?? column.header}
           </TableHead>
         ))}
       </TableRow>
@@ -105,6 +110,7 @@ export function DataTable<Item>({
   }
 
   if (!items?.length) return <>{empty}</>;
+  const linkIndex = columns.findIndex((column) => !column.interactive);
 
   return (
     <Table
@@ -132,7 +138,7 @@ export function DataTable<Item>({
                     column.className,
                   )}
                 >
-                  {index === 0 ? (
+                  {index === linkIndex ? (
                     <Link
                       to={href}
                       state={from}

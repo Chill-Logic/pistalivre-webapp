@@ -7,6 +7,7 @@ import type {
   CrmOptions,
   LeadActivity,
   LeadActivityInput,
+  LeadDiscardReason,
   LeadDetail,
   LeadInput,
   LeadFilters,
@@ -123,6 +124,14 @@ export const crmService = {
     const { data } = await http.delete<{ deleted: number }>("/crm/leads", {
       params: { test: true },
     });
+    return data;
+  },
+  /** "Descartar": each OPEN lead becomes lost as invalid/duplicate (won/lost are skipped). */
+  async discardLeads(input: { ids: string[]; reason: LeadDiscardReason; note: string | null }) {
+    const { data } = await http.post<{ discarded: number; skipped: number }>(
+      "/crm/leads/discard",
+      input,
+    );
     return data;
   },
   /** Creates the public questionnaire link, or reuses the open one. */

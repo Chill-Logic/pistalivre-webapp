@@ -14,6 +14,7 @@ import { LeadDeleteButton } from "@/components/organisms/lead-delete-button";
 import { LeadJourneyCard } from "@/components/organisms/lead-journey-card";
 import { LeadLostCard } from "@/components/organisms/lead-lost-card";
 import { LeadNotesCard } from "@/components/organisms/lead-notes-card";
+import { LeadTechnicalCard } from "@/components/organisms/lead-technical-card";
 import {
   LeadStageCard,
   LeadStageCardSkeleton,
@@ -105,24 +106,27 @@ export function LeadDetailPage() {
             />
           }
           activities={
-            <LeadActivities
-              leadId={lead.data.id}
-              activities={lead.data.activities}
-              action={
-                options.data && (
-                  <LeadActivityDialog
-                    leadId={lead.data.id}
-                    types={options.data.activityTypes}
-                    trigger={
-                      <Button variant="outline" size="sm">
-                        <Plus />
-                        Registrar atividade
-                      </Button>
-                    }
-                  />
-                )
-              }
-            />
+            <Box className="space-y-6">
+              <LeadActivities
+                leadId={lead.data.id}
+                activities={lead.data.activities}
+                action={
+                  options.data && (
+                    <LeadActivityDialog
+                      leadId={lead.data.id}
+                      types={options.data.activityTypes}
+                      trigger={
+                        <Button variant="outline" size="sm">
+                          <Plus />
+                          Registrar atividade
+                        </Button>
+                      }
+                    />
+                  )
+                }
+              />
+              <LeadTechnicalCard lead={lead.data} />
+            </Box>
           }
           side={
             <Box className="space-y-6">
