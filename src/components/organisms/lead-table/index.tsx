@@ -1,7 +1,10 @@
 import { useMemo } from "react";
 import { Target } from "lucide-react";
 import type { ReactNode } from "react";
+import { Box } from "@/components/atoms/box";
+import { Checkbox } from "@/components/atoms/checkbox";
 import { Text } from "@/components/atoms/text";
+import { LeadQualityBadge } from "@/components/molecules/lead-quality-badge";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { LeadStatusBadge } from "@/components/molecules/lead-status-badge";
 import {
@@ -23,6 +26,12 @@ type LeadTableProps = {
   isRefreshing?: boolean;
   /** Under the empty state (e.g. "Links de campanha"). */
   emptyAction?: ReactNode;
+  /** With it, a first column of boxes to pick leads (bulk "Descartar"). */
+  selection?: {
+    selected: ReadonlySet<string>;
+    onToggle: (id: string, checked: boolean) => void;
+    onToggleAll: (checked: boolean) => void;
+  };
 };
 
 /** Table view of the lead list (same props as LeadList). */
@@ -32,17 +41,59 @@ export function LeadTable({
   isLoading,
   isRefreshing,
   emptyAction,
+  selection,
 }: LeadTableProps) {
-  const columns = useMemo<DataTableColumn<LeadListItem>[]>(
-    () => [
+  const pageIds = useMemo(() => (leads ?? []).map((lead) => lead.id), [leads]);
+  const columns = useMemo<DataTableColumn<LeadListItem>[]>(() => {
+    const picked = pageIds.filter((id) => selection?.selected.has(id)).length;
+    const selectColumn: DataTableColumn<LeadListItem>[] = selection
+      ? [
+          {
+            header: "Selecionar",
+            headerContent: (
+              <Checkbox
+                aria-label="Selecionar todos desta página"
+                checked={
+                  picked === 0
+                    ? false
+                    : picked === pageIds.length
+                      ? true
+                      : "indeterminate"
+                }
+                onCheckedChange={(checked) =>
+                  selection.onToggleAll(checked === true)
+                }
+              />
+            ),
+            cell: (lead) => (
+              <Checkbox
+                aria-label={`Selecionar ${lead.name}`}
+                checked={selection.selected.has(lead.id)}
+                onClick={(event) => event.stopPropagation()}
+                onCheckedChange={(checked) =>
+                  selection.onToggle(lead.id, checked === true)
+                }
+              />
+            ),
+            className: "w-8",
+            skeleton: "w-4",
+            interactive: true,
+          },
+        ]
+      : [];
+    return [
+      ...selectColumn,
       {
         header: "Nome",
         cell: (lead) => (
-          <Text inline size={null} weight="semibold">
-            {lead.name}
-          </Text>
+          <Box className="flex items-center gap-2">
+            <Text inline size={null} weight="semibold" className="truncate">
+              {lead.name}
+            </Text>
+            <LeadQualityBadge quality={lead.quality} />
+          </Box>
         ),
-        className: "max-w-56 truncate",
+        className: "max-w-64",
         skeleton: "w-36",
       },
       {
@@ -95,9 +146,8 @@ export function LeadTable({
           ),
         skeletonShape: "pill",
       },
-    ],
-    [options],
-  );
+    ];
+  }, [options, selection, pageIds]);
 
   return (
     <DataTable

@@ -1,4 +1,5 @@
 import { Link2, Plus } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Box } from "@/components/atoms/box";
 import { Button } from "@/components/atoms/button";
@@ -13,6 +14,7 @@ import {
   CrmOverview,
   CrmOverviewSkeleton,
 } from "@/components/organisms/crm-overview";
+import { LeadDiscardDialog } from "@/components/organisms/lead-discard-dialog";
 import { LeadFilters } from "@/components/organisms/lead-filters";
 import { LeadList } from "@/components/organisms/lead-list";
 import { LeadTable } from "@/components/organisms/lead-table";
@@ -29,8 +31,23 @@ import { useListView } from "@/hooks/ui/useListView";
 
 /** CRM: the funnel, where leads come from, and the list. */
 export function CrmPage() {
-  const { filters, setSearch, setStatus, setTest, setPage, setPageSize } =
-    useLeadFilters();
+  const {
+    filters,
+    setSearch,
+    setStatus,
+    setTest,
+    setQuality,
+    setPage,
+    setPageSize,
+  } = useLeadFilters();
+  // Picked rows for "Descartar" (table view); a filter change clears them.
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [selectionKey, setSelectionKey] = useState("");
+  const filtersKey = JSON.stringify(filters);
+  if (selectionKey !== filtersKey) {
+    setSelectionKey(filtersKey);
+    if (selected.size > 0) setSelected(new Set());
+  }
   const { view, setView, isDesktop } = useListView();
   const funnel = useLeadFunnel();
   const leads = useLeadList(filters, isDesktop);
@@ -88,6 +105,13 @@ export function CrmPage() {
               selected={filters.status}
               onSelect={setStatus}
             />
+            {data.discarded > 0 && (
+              <Text size="xs" tone="muted">
+                {data.discarded === 1
+                  ? "1 lead descartado (inválido ou duplicado) fica fora do funil."
+                  : `${data.discarded} leads descartados (inválidos ou duplicados) ficam fora do funil.`}
+              </Text>
+            )}
             {filters.test && (
               // The funnel never counts sandbox leads; the list now shows them.
               <Text size="xs" tone="muted">
@@ -101,7 +125,30 @@ export function CrmPage() {
         filters={filters}
         onSearch={setSearch}
         onTestChange={setTest}
+        onQualityChange={setQuality}
       />
+      {view === "tabela" && selected.size > 0 && (
+        <Box className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card px-4 py-2">
+          <Text size="sm">
+            {selected.size === 1
+              ? "1 lead selecionado"
+              : `${selected.size} leads selecionados`}
+          </Text>
+          <Box className="flex gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setSelected(new Set())}
+            >
+              Limpar seleção
+            </Button>
+            <LeadDiscardDialog
+              ids={[...selected]}
+              onDone={() => setSelected(new Set())}
+            />
+          </Box>
+        </Box>
+      )}
       {leads.isError ? (
         <QueryError error={leads.error} onRetry={() => leads.refetch()} />
       ) : view === "tabela" ? (
@@ -111,6 +158,25 @@ export function CrmPage() {
           isLoading={leads.isPending}
           isRefreshing={leads.isRefreshing}
           emptyAction={campaignLinksAction}
+          selection={{
+            selected,
+            onToggle: (id, checked) =>
+              setSelected((current) => {
+                const next = new Set(current);
+                if (checked) next.add(id);
+                else next.delete(id);
+                return next;
+              }),
+            onToggleAll: (checked) =>
+              setSelected((current) => {
+                const next = new Set(current);
+                for (const lead of leads.items ?? []) {
+                  if (checked) next.add(lead.id);
+                  else next.delete(lead.id);
+                }
+                return next;
+              }),
+          }}
         />
       ) : (
         <LeadList

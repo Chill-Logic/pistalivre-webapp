@@ -5,6 +5,7 @@ import { Box } from "@/components/atoms/box";
 import { Card } from "@/components/atoms/card";
 import { Skeleton } from "@/components/atoms/skeleton";
 import { Text } from "@/components/atoms/text";
+import { LeadQualityBadge } from "@/components/molecules/lead-quality-badge";
 import { LeadStatusBadge } from "@/components/molecules/lead-status-badge";
 import { routeTo } from "@/constants/routes";
 import { leadOriginLabel } from "@/helpers/crm";
@@ -39,7 +40,10 @@ export function LeadCard({ lead, footer }: LeadCardProps) {
             <Text size="base" weight="semibold" className="min-w-0 break-words">
               {lead.name}
             </Text>
-            <LeadStatusBadge status={lead.status} isTest={lead.isTest} />
+            <Box className="flex shrink-0 gap-1">
+              <LeadQualityBadge quality={lead.quality} />
+              <LeadStatusBadge status={lead.status} isTest={lead.isTest} />
+            </Box>
           </Box>
           {contact && (
             <Text size="xs" tone="muted" truncate>
