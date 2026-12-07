@@ -23,10 +23,40 @@ export type Contract = {
   reviewWarnings: string[];
 };
 
+/** One finding of the review by AI (the excerpt is checked by the server). */
+export type ContractAiFinding = {
+  id: string;
+  kind: "coherence" | "legal";
+  /** high blocks until justified; low is a warning. */
+  severity: "high" | "low";
+  quote: string;
+  problem: string;
+  suggestion: string | null;
+};
+
+/** A justification for a HIGH finding ("seguir sem corrigir"). */
+export type ContractAiDismissal = {
+  findingId: string;
+  reason: string;
+  byUserId?: string | null;
+  at?: string;
+};
+
+/** The review by AI: off/failed never block. */
+export type ContractAiReview = {
+  status: "ok" | "off" | "failed";
+  findings: ContractAiFinding[];
+  /** Only on a generated contract: justifications already recorded. */
+  dismissals?: ContractAiDismissal[];
+  message?: string;
+};
+
 /** The review before generating or sending: what was agreed and where the text differs. */
 export type ContractReview = {
   summary: { label: string; value: string }[];
+  /** Fixed rules: any of them blocks. */
   issues: { code: string; message: string }[];
+  ai?: ContractAiReview;
   /** Only on the send review: how the lessee is told by default. */
   signer?: { channel: "WHATSAPP" | "EMAIL"; phone: string | null; email: string | null };
 };

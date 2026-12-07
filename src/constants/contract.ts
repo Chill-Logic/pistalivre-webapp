@@ -23,3 +23,6 @@ export const CONTRACT_STATUS_VARIANT: Record<
 
 /** Kind slug of a contract document ("contrato", "contrato-assinado"…). */
 export const CONTRACT_CATEGORY_SLUG = "contrato";
+
+/** A justification for an AI finding needs at least this many letters (the server checks too). */
+export const MIN_AI_JUSTIFICATION = 10;

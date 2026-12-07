@@ -11,6 +11,7 @@ import { useIdempotencyKey } from "@/hooks/ui/useIdempotencyKey";
 import { contractsService } from "@/services/api/gestao/contracts.service";
 import type {
   Contract,
+  ContractAiDismissal,
   ContractDraftState,
   ContractReview,
 } from "@/types/contract";
@@ -78,10 +79,10 @@ export function ContractEditor({
     }
   };
 
-  const confirm = () => {
+  const confirm = (dismissals: ContractAiDismissal[]) => {
     if (pendingHtml == null) return;
     create.mutate(
-      { key: idempotency.key, input: { templateId, html: pendingHtml } },
+      { key: idempotency.key, input: { templateId, html: pendingHtml, dismissals } },
       {
         onSuccess: (contract) => {
           idempotency.renew();

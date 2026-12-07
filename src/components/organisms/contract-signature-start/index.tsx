@@ -14,7 +14,7 @@ import { additionalDriversService } from "@/services/api/gestao/additional-drive
 import { contractsService } from "@/services/api/gestao/contracts.service";
 import { customersService } from "@/services/api/gestao/customers.service";
 import { signaturesService } from "@/services/api/gestao/signatures.service";
-import type { ContractReview } from "@/types/contract";
+import type { ContractAiDismissal, ContractReview } from "@/types/contract";
 import type { DocumentFile } from "@/types/document";
 import type { CustomerDetail } from "@/types/customer";
 import type { RentalDetail } from "@/types/rental";
@@ -62,7 +62,12 @@ export function ContractSignatureStart({
   };
 
   const start = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (dismissals: ContractAiDismissal[]) => {
+      // The justifications for the AI findings go first: without them the
+      // request could not be sent later.
+      if (dismissals.length) {
+        await contractsService.justify(rental.id, document.id, dismissals);
+      }
       const signature = await signaturesService.create(
         document.id,
         `Contrato ${rental.code} · ${rental.customer.name}`,
@@ -141,7 +146,7 @@ export function ContractSignatureStart({
         review={review}
         confirmLabel="Criar pedido de assinatura"
         busy={start.isPending}
-        onConfirm={() => start.mutate()}
+        onConfirm={(dismissals) => start.mutate(dismissals)}
       >
         <SelectField
           label="Como o cliente recebe o contrato"

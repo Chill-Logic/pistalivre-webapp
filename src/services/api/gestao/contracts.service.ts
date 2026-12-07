@@ -5,6 +5,8 @@ import type {
   ContractDraft,
   ContractDraftState,
   ContractOptions,
+  ContractAiDismissal,
+  ContractAiReview,
   ContractReview,
 } from "@/types/contract";
 
@@ -92,7 +94,7 @@ export const contractsService = {
   },
   async create(
     rentalId: string,
-    input: { templateId: string; html: string },
+    input: { templateId: string; html: string; dismissals?: ContractAiDismissal[] },
     key: string,
   ) {
     const { data } = await http.post<Contract>(
@@ -113,6 +115,14 @@ export const contractsService = {
       html,
       templateId,
     });
+    return data;
+  },
+  /** Before "Enviar para assinatura": justifications for the AI findings of the generated contract. */
+  async justify(rentalId: string, documentId: string, dismissals: ContractAiDismissal[]) {
+    const { data } = await http.post<ContractAiReview>(
+      `/rentals/${rentalId}/contracts/review/justify`,
+      { documentId, dismissals },
+    );
     return data;
   },
   /** Before "Enviar para assinatura": the same over the frozen contract + the default channel. */

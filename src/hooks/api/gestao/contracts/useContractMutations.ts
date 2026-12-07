@@ -5,6 +5,7 @@ import { errorMessage, toApiError } from "@/helpers/api-error";
 import { rentalContractsKey } from "@/helpers/contract";
 import { openBlobInNewTab } from "@/helpers/files";
 import { contractsService } from "@/services/api/gestao/contracts.service";
+import type { ContractAiDismissal } from "@/types/contract";
 
 /** A contract write changes the rental's contracts AND its documents (the PDF). */
 function useRefreshRentalContracts() {
@@ -55,7 +56,7 @@ export function useCreateContract(rentalId: string) {
       input,
       key,
     }: {
-      input: { templateId: string; html: string };
+      input: { templateId: string; html: string; dismissals?: ContractAiDismissal[] };
       key: string;
     }) => contractsService.create(rentalId, input, key),
     onSuccess: () => {
