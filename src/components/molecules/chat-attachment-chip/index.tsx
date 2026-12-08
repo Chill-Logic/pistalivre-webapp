@@ -8,6 +8,7 @@ import { cn } from "@/utils/cn";
 
 type ChatAttachmentChipProps = {
   name: string;
+  /** A document (PDF or Word, by the name), not an image. */
   isPdf: boolean;
   previewUrl: string | null;
   status: "uploading" | "ready" | "error";
@@ -67,7 +68,9 @@ export function ChatAttachmentChip({
             : status === "error"
               ? (error ?? "Não foi possível enviar")
               : isPdf
-                ? "PDF"
+                ? /\.docx$/i.test(name)
+                  ? "Word"
+                  : "PDF"
                 : "Imagem"}
         </Text>
       </Box>

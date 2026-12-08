@@ -169,7 +169,7 @@ export function AiAttachmentsPage() {
                 <ListItem key={file.id} className="space-y-1">
                   <ChatAttachmentChip
                     name={file.fileName}
-                    isPdf={file.contentType === "application/pdf"}
+                    isPdf={!file.contentType.startsWith("image/")}
                     previewUrl={null}
                     status="ready"
                   />

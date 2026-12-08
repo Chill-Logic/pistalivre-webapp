@@ -8,8 +8,17 @@ import type { AiAttachment } from "@/types/ai";
 
 /** Same limits as the server (it checks again, by the bytes). */
 export const AI_ATTACHMENT_ACCEPT =
-  "image/jpeg,image/png,image/webp,application/pdf";
+  "image/jpeg,image/png,image/webp,application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const PDF_MAX = 15 * 1024 * 1024;
+
+/** A Word file (.docx): the AI reads its text. The old .doc is not accepted. */
+function isWord(file: File): boolean {
+  return (
+    file.name.toLowerCase().endsWith(".docx") ||
+    file.type ===
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  );
+}
 export const AI_ATTACHMENTS_PER_MESSAGE = 5;
 
 export type PendingAttachment = {
@@ -32,11 +41,16 @@ function rejectReason(file: File): string | null {
   if (file.type === "image/heic" || /\.(heic|heif)$/.test(name)) {
     return "Foto em HEIC: envie em JPG (no iPhone: Ajustes › Câmera › Formatos › Mais compatível).";
   }
+  if (name.endsWith(".doc")) {
+    return "Word antigo (.doc): salve como .docx ou PDF.";
+  }
   const isPdf = file.type === "application/pdf" || name.endsWith(".pdf");
+  const word = isWord(file);
   const isImage = ["image/jpeg", "image/png", "image/webp"].includes(file.type);
-  if (!isPdf && !isImage) return "Só imagem (JPG, PNG, WebP) ou PDF.";
-  // Images are shrunk before going; only a PDF can be too big.
+  if (!isPdf && !word && !isImage) return "Só imagem (JPG, PNG, WebP), PDF ou Word (.docx).";
+  // Images are shrunk before going; only a PDF or a Word file can be too big.
   if (isPdf && file.size > PDF_MAX) return "PDF acima de 15 MB.";
+  if (word && file.size > PDF_MAX) return "Word acima de 15 MB.";
   return null;
 }
 
@@ -64,9 +78,11 @@ export function useAiAttachments() {
     }
     files.slice(0, Math.max(room, 0)).forEach((file) => {
       const key = `a${++counter}`;
+      // A document (PDF or Word): no image preview, a file icon.
       const isPdf =
         file.type === "application/pdf" ||
-        file.name.toLowerCase().endsWith(".pdf");
+        file.name.toLowerCase().endsWith(".pdf") ||
+        isWord(file);
       const reason = rejectReason(file);
       const item: PendingAttachment = {
         key,

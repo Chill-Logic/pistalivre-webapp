@@ -791,8 +791,8 @@ ${note}`
               size="icon"
               variant="ghost"
               className="size-8 shrink-0 rounded-full text-muted-foreground"
-              aria-label="Anexar imagem ou PDF"
-              title="Anexar imagem ou PDF (ou cole com Ctrl+V, ou arraste para cá)"
+              aria-label="Anexar imagem, PDF ou Word"
+              title="Anexar imagem, PDF ou Word (ou cole com Ctrl+V, ou arraste para cá)"
               onClick={() => picker.current?.click()}
               disabled={blocked}
             >
