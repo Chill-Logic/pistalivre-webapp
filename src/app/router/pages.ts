@@ -236,6 +236,10 @@ export const DebtDetailPage = lazyPage(
   () => import("@/pages/gestao/debt-detail"),
   "DebtDetailPage",
 );
+export const SupportPage = lazyPage(
+  () => import("@/pages/gestao/support"),
+  "SupportPage",
+);
 export const ReimbursementsPage = lazyPage(
   () => import("@/pages/gestao/reimbursements"),
   "ReimbursementsPage",

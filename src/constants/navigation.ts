@@ -26,6 +26,7 @@ import {
   HandCoins,
   Handshake,
   LayoutDashboard,
+  MessagesSquare,
   Megaphone,
   PenLine,
   Plug,
@@ -52,6 +53,8 @@ export type NavItem = {
   exact?: boolean;
   /** Paths under `to` that belong to another item (not active here). */
   except?: string[];
+  /** A live counter beside the label (e.g. conversations waiting for the team). */
+  badge?: "supportWaiting";
 };
 
 const DASHBOARD: NavItem = {
@@ -145,6 +148,12 @@ export const SIDEBAR_NAV: NavEntry[] = [
     items: [
       CUSTOMERS,
       RENTALS,
+      {
+        label: "Atendimento",
+        to: ROUTES.support,
+        icon: MessagesSquare,
+        badge: "supportWaiting",
+      },
       { label: "Reembolsos", to: ROUTES.reimbursements, icon: HandCoins },
       { label: "Assinaturas", to: ROUTES.signatures, icon: PenLine },
       { label: "Parceiros", to: ROUTES.partners, icon: BriefcaseBusiness },

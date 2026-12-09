@@ -111,6 +111,20 @@ export function formatRelativeTime(value: string | Date, now = Date.now()) {
   return `em ${formatDate(value)}`;
 }
 
+/** A span of minutes: "agora", "4 min", "1 h 20 min", "2 dias" (past a day, whole days). */
+export function formatMinutes(minutes: number) {
+  const total = Math.max(0, Math.round(minutes));
+  if (total < 1) return "menos de 1 min";
+  if (total < 60) return `${total} min`;
+  const hours = Math.floor(total / 60);
+  if (hours < 24) {
+    const rest = total % 60;
+    return rest ? `${hours} h ${rest} min` : `${hours} h`;
+  }
+  const days = Math.floor(hours / 24);
+  return days === 1 ? "1 dia" : `${days} dias`;
+}
+
 /** First name for greetings ("Olá, Maria"). */
 export function firstName(fullName: string) {
   return fullName.trim().split(/\s+/)[0] ?? "";

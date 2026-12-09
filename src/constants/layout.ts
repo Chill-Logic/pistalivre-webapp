@@ -9,3 +9,6 @@ export const DESKTOP_MEDIA_QUERY = "(min-width: 768px)";
 
 /** `lg` (1024px): detail pages split into a main column and a side column. */
 export const WIDE_MEDIA_QUERY = "(min-width: 1024px)";
+
+/** `xl` (1280px): room for a third column (e.g. Atendimento's side panel). */
+export const EXTRA_WIDE_MEDIA_QUERY = "(min-width: 1280px)";

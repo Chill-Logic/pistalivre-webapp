@@ -10,6 +10,7 @@ import type { StatementFilters } from "@/types/statement";
 import type { InstallmentPlanParams } from "@/types/charge";
 import type { PartnerFilters } from "@/types/partner";
 import type { SupplierFilters } from "@/types/supplier";
+import type { SupportMetricsPeriod, SupportTicketListParams } from "@/types/support";
 import type { SearchParams } from "@/types/search";
 import type { UserFilters } from "@/types/user";
 import type { VehicleFilters } from "@/types/vehicle";
@@ -184,6 +185,16 @@ export const queryKeys = {
     detail: (id: string) => [...queryKeys.debts.all, "detail", id] as const,
     byVehicle: (vehicleId: string) =>
       [...queryKeys.debts.all, "vehicle", vehicleId] as const,
+  },
+  /** Atendimento (WhatsApp conversations); `support.updated` invalidates it all. */
+  support: {
+    all: ["support"] as const,
+    list: (params: SupportTicketListParams) =>
+      [...queryKeys.support.all, "list", params] as const,
+    detail: (id: string) => [...queryKeys.support.all, "detail", id] as const,
+    metrics: (period: SupportMetricsPeriod) =>
+      [...queryKeys.support.all, "metrics", period] as const,
+    waitingCount: () => [...queryKeys.support.all, "waiting-count"] as const,
   },
   reimbursements: {
     all: ["reimbursements"] as const,

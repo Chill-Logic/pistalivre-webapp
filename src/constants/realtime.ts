@@ -100,6 +100,8 @@ export const REALTIME_INVALIDATIONS: Record<
   "bank.updated": [queryKeys.finance.all],
   /** A notice for this person (the server sends it only to their room). */
   "notification.created": [queryKeys.notifications.list()],
+  /** A WhatsApp conversation got a message or changed hands (Atendimento). */
+  "support.updated": [queryKeys.support.all],
   /** The assistant (chat/MCP) changed a partner contract's terms, calculator or vehicles. */
   "partner_contract.updated": [queryKeys.partners.all],
 };

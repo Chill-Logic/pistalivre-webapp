@@ -1,6 +1,7 @@
 import { Link, matchPath, useLocation } from "react-router-dom";
 import { Box } from "@/components/atoms/box";
 import { Text } from "@/components/atoms/text";
+import { SupportWaitingBadge } from "@/components/molecules/support-waiting-badge";
 import { TooltipWhenCollapsed } from "@/components/molecules/tooltip-when-collapsed";
 import type { NavItem } from "@/constants/navigation";
 import { ROUTES } from "@/constants/routes";
@@ -40,7 +41,7 @@ export function NavLink({
           layout === "bar" &&
             "group min-h-14 flex-1 flex-col justify-center gap-1 text-[11px] font-medium",
           layout === "side" &&
-            "h-11 rounded-md text-sm font-medium hover:bg-accent active:scale-[0.98] md:h-9",
+            "relative h-11 rounded-md text-sm font-medium hover:bg-accent active:scale-[0.98] md:h-9",
           layout === "side" && (collapsed ? "justify-center" : "gap-3 px-3"),
           isActive
             ? layout === "side"
@@ -71,6 +72,9 @@ export function NavLink({
           <Text inline size={null} truncate>
             {item.label}
           </Text>
+        )}
+        {layout === "side" && item.badge === "supportWaiting" && (
+          <SupportWaitingBadge collapsed={collapsed} />
         )}
       </Link>
     </TooltipWhenCollapsed>

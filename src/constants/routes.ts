@@ -67,6 +67,7 @@ export const ROUTES = {
   leadNew: `${GESTAO}/crm/novo`,
   leadDetail: `${GESTAO}/crm/:id`,
   reimbursements: `${GESTAO}/reembolsos`,
+  support: `${GESTAO}/atendimento`,
   suppliers: `${GESTAO}/custos-fixos`,
   supplierNew: `${GESTAO}/custos-fixos/novo`,
   supplierDetail: `${GESTAO}/custos-fixos/:id`,
@@ -172,6 +173,9 @@ export const routeTo = {
   vehicle: (id: string) => `${ROUTES.vehicles}/${id}`,
   editVehicle: (id: string) => `${ROUTES.vehicles}/${id}/editar`,
   rental: (id: string) => `${ROUTES.rentals}/${id}`,
+  /** A conversation of Atendimento (the link of the notices and the bell). */
+  supportTicket: (id: string) =>
+    `${ROUTES.support}?id=${encodeURIComponent(id)}`,
   rentalStatement: (id: string) => `${ROUTES.rentals}/${id}/extrato`,
   rentalCustomerView: (id: string) => `${ROUTES.rentals}/${id}/como-cliente`,
   newAdditionalDriver: (rentalId: string) =>
