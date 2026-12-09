@@ -94,6 +94,14 @@ export type RentalBilling = {
     canEnable: boolean;
     nextDueDate: string | null;
     nextAmount: number | null;
+    /** Days before the due date the job issues a rent charge (daily 0, weekly 3, monthly 10). */
+    leadDays: number;
+    /** 1st charge left for "near the due date": the job issues it on `issueOn`. */
+    pendingFirstCharge: {
+      dueDate: string;
+      amount: "FULL" | "PRORATED";
+      issueOn: string;
+    } | null;
   };
   rateSegments: {
     items: RateSegment[];
@@ -141,6 +149,8 @@ export type AutoBillingInput = {
   firstDueDate?: string;
   /** PRORATED = só os dias do início da locação ao vencimento. */
   firstChargeAmount?: "FULL" | "PRORATED";
+  /** NOW = a 1ª cobrança sai na hora; NEAR_DUE = sai sozinha na antecedência. */
+  firstChargeWhen?: "NOW" | "NEAR_DUE";
 };
 
 /** A 1ª cobrança inteira × proporcional (null = não cabe proporcional). */

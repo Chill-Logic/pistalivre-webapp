@@ -96,7 +96,16 @@ export function RentalAutoBillingCard({ rentalId }: { rentalId: string }) {
         <Text size="sm" tone="muted">
           {label(LABEL_MAPS.rentBillingTiming, autoBilling.timing)}
         </Text>
-        {autoBilling.enabled && autoBilling.nextDueDate && (
+        {autoBilling.enabled && autoBilling.pendingFirstCharge && (
+          <Text size="sm">
+            1ª cobrança: vence {formatCalendarDate(autoBilling.pendingFirstCharge.dueDate)}
+            {autoBilling.nextAmount != null &&
+              autoBilling.pendingFirstCharge.amount === "FULL" &&
+              ` · ${formatCurrency(autoBilling.nextAmount)}`}
+            {` · sai sozinha em ${formatCalendarDate(autoBilling.pendingFirstCharge.issueOn)}`}
+          </Text>
+        )}
+        {autoBilling.enabled && !autoBilling.pendingFirstCharge && autoBilling.nextDueDate && (
           <Text size="sm">
             Próxima: {formatCalendarDate(autoBilling.nextDueDate)}
             {autoBilling.nextAmount != null &&

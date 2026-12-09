@@ -26,11 +26,20 @@ import { useFirstChargePreview } from "@/hooks/api/gestao/rentals/useFirstCharge
 import { useIdempotencyKey } from "@/hooks/ui/useIdempotencyKey";
 import { useLabels } from "@/hooks/ui/useLabels";
 import type { RentalBilling } from "@/types/billing";
-import { calendarDay, isDayString, weekdayOf } from "@/utils/date";
+import { addDays, calendarDay, isDayString, todayInBrasilia, weekdayOf } from "@/utils/date";
 import { formatCalendarDate, formatCurrency } from "@/utils/format";
 
 type Channel = RentalBilling["autoBilling"]["channel"];
 type FirstAmount = "FULL" | "PRORATED";
+type FirstWhen = "NOW" | "NEAR_DUE";
+
+const WHEN_OPTIONS = [
+  { value: "NEAR_DUE", label: "Perto do vencimento" },
+  { value: "NOW", label: "Emitir agora" },
+];
+
+/** Days before the due date, never more than one cycle (as the server). */
+const CYCLE_DAYS: Record<string, number> = { DAILY: 1, WEEKLY: 7, MONTHLY: 28, YEARLY: 365 };
 
 const CHANNEL_OPTIONS = [
   { value: "asaas", label: "Pelo Asaas (pix/boleto com fatura)" },
@@ -38,8 +47,9 @@ const CHANNEL_OPTIONS = [
 ];
 
 /**
- * Turning rent auto-billing on: the staff confirms where it charges and the
- * date of the FIRST charge, which is issued now and anchors the series.
+ * Turning rent auto-billing on: the staff confirms where it charges, the date
+ * of the FIRST charge (it anchors the series) and when it goes out — now, or
+ * by itself on the lead day of the period ("Perto do vencimento").
  */
 export function AutoBillingEnableDialog({
   billing,
@@ -54,6 +64,7 @@ export function AutoBillingEnableDialog({
   const [channel, setChannel] = useState<Channel>(autoBilling.channel);
   const [firstDueDate, setFirstDueDate] = useState("");
   const [firstAmount, setFirstAmount] = useState<FirstAmount>("PRORATED");
+  const [firstWhen, setFirstWhen] = useState<FirstWhen>("NEAR_DUE");
   const preview = useFirstChargePreview(
     billing.rentalId,
     open && isDayString(firstDueDate) ? firstDueDate : null,
@@ -73,6 +84,7 @@ export function AutoBillingEnableDialog({
     if (!next) return;
     setChannel(autoBilling.channel);
     setFirstAmount("PRORATED");
+    setFirstWhen("NEAR_DUE");
     setFirstDueDate(
       autoBilling.nextDueDate ? calendarDay(autoBilling.nextDueDate) : "",
     );
@@ -93,6 +105,7 @@ export function AutoBillingEnableDialog({
           channel,
           firstDueDate,
           firstChargeAmount: prorated ? firstAmount : "FULL",
+          firstChargeWhen: firstWhen,
         },
       },
       {
@@ -111,6 +124,19 @@ export function AutoBillingEnableDialog({
     );
   };
 
+  const today = todayInBrasilia();
+  const lead = Math.max(0, Math.min(autoBilling.leadDays, (CYCLE_DAYS[billing.ratePeriod] ?? 1) - 1));
+  const issueOn = isDayString(firstDueDate) ? addDays(firstDueDate, -lead) : null;
+  const whenHint = !issueOn
+    ? null
+    : firstWhen === "NOW"
+      ? "A cobrança é criada agora: o cliente já recebe a fatura."
+      : firstDueDate < today
+        ? "Essa data já passou: para cobrá-la, use “Emitir agora”."
+        : issueOn <= today
+          ? "Já está na antecedência: a cobrança sai agora."
+          : `A automação fica ligada e a cobrança sai sozinha em ${formatCalendarDate(issueOn)}${lead > 0 ? ` (${lead} dias antes do vencimento)` : ""}, como as próximas.`;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
@@ -124,7 +150,7 @@ export function AutoBillingEnableDialog({
         <DialogDescription>
           O sistema gera as cobranças de aluguel sozinho (
           {label(LABEL_MAPS.rentBillingTiming, autoBilling.timing)}). A primeira
-          é criada agora e ancora toda a série.
+          ancora toda a série.
         </DialogDescription>
         <Form onSubmit={onSubmit} noValidate className="space-y-4">
           <SelectField
@@ -148,6 +174,21 @@ export function AutoBillingEnableDialog({
             }}
             error={errors.firstDueDate}
           />
+          <SegmentedField
+            label="Quando a 1ª cobrança sai"
+            value={firstWhen}
+            options={WHEN_OPTIONS}
+            onChange={(value) => {
+              setFirstWhen(value as FirstWhen);
+              setErrors({});
+            }}
+            disabled={setAutoBilling.isPending}
+          />
+          {whenHint && (
+            <Text size="xs" tone="muted">
+              {whenHint}
+            </Text>
+          )}
           {billing.ratePeriod === "WEEKLY" &&
             billing.paymentWeekday != null &&
             isDayString(firstDueDate) &&
