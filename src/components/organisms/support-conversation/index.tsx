@@ -68,7 +68,10 @@ export function SupportConversation({
   const send = useSendSupportMessage(ticket.id);
   const { view, download } = useFileActions();
   const timeline = useMemo(() => supportTimeline(ticket), [ticket]);
-  const scrollRef = useStickToBottom<HTMLDivElement>(timeline.length, ticket.id);
+  const scrollRef = useStickToBottom<HTMLDivElement>(
+    timeline.length,
+    ticket.id,
+  );
 
   // Every photo of the conversation in one viewer, in order.
   const gallery = useMemo<GalleryPhoto[]>(
@@ -85,7 +88,12 @@ export function SupportConversation({
   const [photoIndex, setPhotoIndex] = useState(0);
   const [photoOpen, setPhotoOpen] = useState(false);
   const openImage = (attachment: SupportAttachment) => {
-    setPhotoIndex(Math.max(0, gallery.findIndex((photo) => photo.key === attachment.id)));
+    setPhotoIndex(
+      Math.max(
+        0,
+        gallery.findIndex((photo) => photo.key === attachment.id),
+      ),
+    );
     setPhotoOpen(true);
   };
 
@@ -125,10 +133,17 @@ export function SupportConversation({
         )}
         <Box className="min-w-0 flex-1">
           <Box className="flex flex-wrap items-center gap-2">
-            <Heading level={2} variant="section" className="min-w-0 truncate leading-tight">
+            <Heading
+              level={2}
+              variant="section"
+              className="min-w-0 truncate leading-tight"
+            >
               {name}
             </Heading>
-            <SupportStatusBadge status={ticket.status} label={ticket.statusLabel} />
+            <SupportStatusBadge
+              status={ticket.status}
+              label={ticket.statusLabel}
+            />
           </Box>
           <Text size="xs" tone="muted" className="mt-1 tabular-nums">
             {[
@@ -144,7 +159,11 @@ export function SupportConversation({
         <Box className="flex flex-wrap items-center gap-2">
           {canAssumeSupport(ticket.status) && (
             <Button size="sm" onClick={() => assume.mutate()} disabled={busy}>
-              {assume.isPending ? <Spinner className="text-primary-foreground" /> : <Hand />}
+              {assume.isPending ? (
+                <Spinner className="text-primary-foreground" />
+              ) : (
+                <Hand />
+              )}
               Assumir
             </Button>
           )}
@@ -189,7 +208,9 @@ export function SupportConversation({
           const previous = timeline[index - 1];
           const newDay = !previous || supportDayLabel(previous.at, now) !== day;
           return (
-            <Fragment key={`${entry.kind}-${entry.kind === "event" ? entry.event.id : entry.message.id}`}>
+            <Fragment
+              key={`${entry.kind}-${entry.kind === "event" ? entry.event.id : entry.message.id}`}
+            >
               {newDay && <SupportTimelineEvent text={day} variant="day" />}
               {entry.kind === "event" ? (
                 <SupportTimelineEvent
@@ -212,7 +233,8 @@ export function SupportConversation({
       <Box className="border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-4 md:pb-3">
         {closed ? (
           <Alert variant="info" role="status">
-            Atendimento encerrado — a próxima mensagem do cliente abre um novo protocolo.
+            Atendimento encerrado — a próxima mensagem do cliente abre um novo
+            protocolo.
           </Alert>
         ) : (
           <SupportComposer
@@ -221,8 +243,8 @@ export function SupportConversation({
             onSend={onSend}
             placeholder={
               withTeam
-                ? "Escreva a resposta (Enter envia, Shift+Enter quebra a linha)"
-                : "Responder assume o atendimento (Enter envia, Shift+Enter quebra a linha)"
+                ? "Escreva a resposta, ela sai com o seu nome (Enter envia, Shift+Enter quebra a linha)"
+                : "Responder assume o atendimento e sai com o seu nome (Enter envia)"
             }
           />
         )}
@@ -242,10 +264,17 @@ export function SupportConversation({
 }
 
 /** The conversation's frame while it loads (header, bubbles, reply box). */
-export function SupportConversationSkeleton({ className }: { className?: string }) {
+export function SupportConversationSkeleton({
+  className,
+}: {
+  className?: string;
+}) {
   return (
     <Card className={cn("flex min-h-0 flex-col overflow-hidden", className)}>
-      <SkeletonRegion label="Carregando conversa…" className="flex min-h-0 flex-1 flex-col">
+      <SkeletonRegion
+        label="Carregando conversa…"
+        className="flex min-h-0 flex-1 flex-col"
+      >
         <Box className="space-y-2 border-b p-3 md:px-4">
           <Skeleton shape="text" className="w-48 text-base" />
           <Skeleton shape="text" className="w-64 text-xs" />

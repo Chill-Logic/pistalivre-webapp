@@ -12,7 +12,9 @@ import type {
  * action answers the updated ticket, so the screen needs no extra round trip.
  */
 export const supportService = {
-  async list(params: SupportTicketListParams & { page: number; pageSize: number }) {
+  async list(
+    params: SupportTicketListParams & { page: number; pageSize: number },
+  ) {
     const { data } = await http.get<SupportTicketList>("/support/tickets", {
       params: {
         status: params.status,
@@ -24,7 +26,9 @@ export const supportService = {
     return data;
   },
   async get(id: string) {
-    const { data } = await http.get<SupportTicketDetail>(`/support/tickets/${id}`);
+    const { data } = await http.get<SupportTicketDetail>(
+      `/support/tickets/${id}`,
+    );
     return data;
   },
   async assume(id: string) {
@@ -40,10 +44,13 @@ export const supportService = {
     );
     return data;
   },
-  async close(id: string, note: string | null) {
+  async close(id: string, note: string | null, farewell: boolean) {
     const { data } = await http.post<SupportTicketDetail>(
       `/support/tickets/${id}/close`,
-      note ? { note } : {},
+      {
+        ...(note ? { note } : {}),
+        farewell,
+      },
     );
     return data;
   },

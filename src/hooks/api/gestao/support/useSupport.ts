@@ -30,15 +30,24 @@ const SAFETY_REFETCH_MS = 2 * 60_000;
  * tab or the search keeps the previous list on screen (dimmed) until the new
  * one arrives. `support.updated` on the socket refreshes it.
  */
-export function useSupportTickets(params: SupportTicketListParams, enabled = true) {
+export function useSupportTickets(
+  params: SupportTicketListParams,
+  enabled = true,
+) {
   return useInfiniteQuery({
     queryKey: queryKeys.support.list(params),
     queryFn: ({ pageParam }) =>
-      supportService.list({ ...params, page: pageParam, pageSize: SUPPORT_PAGE_SIZE }),
+      supportService.list({
+        ...params,
+        page: pageParam,
+        pageSize: SUPPORT_PAGE_SIZE,
+      }),
     initialPageParam: 1,
     getNextPageParam: (last, pages) => {
       const loaded = pages.reduce((sum, page) => sum + page.items.length, 0);
-      return loaded < last.total && last.items.length > 0 ? pages.length + 1 : undefined;
+      return loaded < last.total && last.items.length > 0
+        ? pages.length + 1
+        : undefined;
     },
     placeholderData: keepPreviousData,
     refetchInterval: SAFETY_REFETCH_MS,
@@ -76,7 +85,8 @@ export function useSupportMetrics(period: SupportMetricsPeriod) {
 export function useSupportWaitingCount() {
   return useQuery({
     queryKey: queryKeys.support.waitingCount(),
-    queryFn: () => supportService.list({ status: "waiting", q: "", page: 1, pageSize: 1 }),
+    queryFn: () =>
+      supportService.list({ status: "waiting", q: "", page: 1, pageSize: 1 }),
     select: (data) => data.counts.waiting,
     staleTime: 30_000,
     refetchInterval: SAFETY_REFETCH_MS,
@@ -133,7 +143,13 @@ export function useGiveBackSupportTicket(id: string) {
 export function useCloseSupportTicket(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (note: string | null) => supportService.close(id, note),
+    mutationFn: ({
+      note,
+      farewell,
+    }: {
+      note: string | null;
+      farewell: boolean;
+    }) => supportService.close(id, note, farewell),
     onSuccess: (ticket) => {
       applyTicket(queryClient, ticket);
       toast.success("Atendimento encerrado.");
@@ -158,7 +174,9 @@ export function useSendSupportMessage(id: string) {
       if (onTaken(queryClient, error)) return;
       if (isSupportProviderError(error)) {
         queryClient.invalidateQueries({ queryKey: queryKeys.support.all });
-        toast.error("A mensagem não saiu pelo WhatsApp. Ela ficou na conversa com o erro.");
+        toast.error(
+          "A mensagem não saiu pelo WhatsApp. Ela ficou na conversa com o erro.",
+        );
         return;
       }
       toast.error(errorMessage(error));
