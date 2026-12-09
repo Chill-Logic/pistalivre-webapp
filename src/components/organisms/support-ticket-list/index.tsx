@@ -67,7 +67,9 @@ export function SupportTicketList({
         <Box
           role="group"
           aria-label="Situação"
-          className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          // Wraps instead of scrolling sideways: a hidden scroll left "Estagiário",
+          // "Encerrados" and "Todos" out of sight in the narrow column.
+          className="flex flex-wrap gap-1.5"
         >
           {SUPPORT_TABS.map((tab) => {
             const active = tab.value === status;
@@ -83,7 +85,8 @@ export function SupportTicketList({
                 onClick={() => onStatusChange(tab.value)}
                 className={cn(
                   "shrink-0 gap-1.5 bg-card",
-                  active && "border-foreground/40 bg-foreground/[0.06] hover:bg-foreground/[0.06]",
+                  active &&
+                    "border-foreground/40 bg-foreground/[0.06] hover:bg-foreground/[0.06]",
                 )}
               >
                 {tab.label}
@@ -94,7 +97,9 @@ export function SupportTicketList({
                     weight="semibold"
                     className={cn(
                       "rounded px-1 tabular-nums",
-                      alert ? "bg-warning text-warning-foreground" : "text-muted-foreground",
+                      alert
+                        ? "bg-warning text-warning-foreground"
+                        : "text-muted-foreground",
                     )}
                   >
                     {count}
@@ -114,7 +119,10 @@ export function SupportTicketList({
         {tickets.isPending && <SupportTicketListSkeletonRows />}
         {tickets.isError && !tickets.data && (
           <Box className="p-3">
-            <QueryError error={tickets.error} onRetry={() => tickets.refetch()} />
+            <QueryError
+              error={tickets.error}
+              onRetry={() => tickets.refetch()}
+            />
           </Box>
         )}
         {tickets.data && items.length === 0 && (
@@ -122,7 +130,9 @@ export function SupportTicketList({
             <EmptyState
               icon={Inbox}
               title={query ? "Nenhuma conversa encontrada" : EMPTY[status]}
-              description={query ? "Confira o nome, o telefone ou o protocolo." : undefined}
+              description={
+                query ? "Confira o nome, o telefone ou o protocolo." : undefined
+              }
             />
           </Box>
         )}
@@ -168,14 +178,22 @@ function SupportTicketListSkeletonRows() {
 }
 
 /** The list's frame while the default tab is being decided. */
-export function SupportTicketListSkeleton({ className }: { className?: string }) {
+export function SupportTicketListSkeleton({
+  className,
+}: {
+  className?: string;
+}) {
   return (
     <Card className={cn("flex min-h-0 flex-col overflow-hidden", className)}>
       <SkeletonRegion label="Carregando conversas…">
         <Box className="space-y-3 border-b p-3">
           <Box className="flex gap-1.5">
             {[36, 28, 24, 22].map((width) => (
-              <Skeleton key={width} className="h-9 shrink-0 md:h-8" style={{ width: `${width * 4}px` }} />
+              <Skeleton
+                key={width}
+                className="h-9 shrink-0 md:h-8"
+                style={{ width: `${width * 4}px` }}
+              />
             ))}
           </Box>
           <Skeleton className="h-11 w-full md:h-9" />
