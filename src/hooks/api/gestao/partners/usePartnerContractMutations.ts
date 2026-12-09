@@ -171,8 +171,18 @@ export function useRequestPartnerProposalSignature(contractId: string) {
   const refresh = useRefreshProposals(contractId);
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (versionId: string) =>
-      partnersService.requestProposalSignature(contractId, versionId),
+    mutationFn: ({
+      versionId,
+      acceptByCompany = false,
+    }: {
+      versionId: string;
+      acceptByCompany?: boolean;
+    }) =>
+      partnersService.requestProposalSignature(
+        contractId,
+        versionId,
+        acceptByCompany,
+      ),
     onSuccess: () => {
       refresh();
       queryClient.invalidateQueries({ queryKey: queryKeys.signatures.all });
@@ -198,7 +208,9 @@ export function useSendPartnerToSignature(contractId: string) {
     mutationFn: () => partnersService.sendToSignature(contractId),
     onSuccess: ({ version }) => {
       refresh();
-      queryClient.invalidateQueries({ queryKey: queryKeys.partners.contract(contractId) });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.partners.contract(contractId),
+      });
       toast.success(`Versão ${version.number} enviada para assinatura`);
     },
   });
@@ -211,10 +223,12 @@ export function useSavePartnerCalculator(contractId: string) {
     mutationFn: (scenario: PartnerCalculatorScenario) =>
       partnersService.saveCalculator(contractId, scenario),
     onSuccess: (contract) =>
-      queryClient.setQueryData(queryKeys.partners.contract(contractId), contract),
+      queryClient.setQueryData(
+        queryKeys.partners.contract(contractId),
+        contract,
+      ),
   });
 }
-
 
 /**
  * "Incluir termo": the document goes with the contract from now on. The
@@ -223,10 +237,18 @@ export function useSavePartnerCalculator(contractId: string) {
 export function useAddPartnerInstrument(contractId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ kind, title }: { kind: PartnerInstrumentKind; title?: string }) =>
-      partnersService.addInstrument(contractId, kind, title),
+    mutationFn: ({
+      kind,
+      title,
+    }: {
+      kind: PartnerInstrumentKind;
+      title?: string;
+    }) => partnersService.addInstrument(contractId, kind, title),
     onSuccess: (list) => {
-      queryClient.setQueryData(queryKeys.partners.contractInstruments(contractId), list);
+      queryClient.setQueryData(
+        queryKeys.partners.contractInstruments(contractId),
+        list,
+      );
       toast.success("Termo incluído no contrato");
     },
   });
@@ -249,7 +271,10 @@ export function useRemovePartnerInstrument(contractId: string) {
 }
 
 /** "Visualizar PDF" of a document that goes with the contract, nothing saved. */
-export function usePartnerInstrumentPreview(contractId: string, instrumentId: string) {
+export function usePartnerInstrumentPreview(
+  contractId: string,
+  instrumentId: string,
+) {
   return useMutation({
     mutationFn: (html: string) =>
       openBlobInNewTab(() =>

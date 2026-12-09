@@ -127,11 +127,17 @@ function ProposalVersionItem({
   // The other documents frozen with this version (contribution term, "Outro termo").
   const attachments = (version.attachments ?? []).filter((a) => a.document);
 
-  const requestSignature = () =>
-    signature.mutate(version.id, {
-      onSuccess: ({ signatureRequestId }) =>
-        navigate(routeTo.signature(signatureRequestId)),
-    });
+  const requestSignature = (acceptByCompany = false) =>
+    signature.mutate(
+      { versionId: version.id, acceptByCompany },
+      {
+        onSuccess: ({ signatureRequestId }) =>
+          navigate(routeTo.signature(signatureRequestId)),
+      },
+    );
+  const documentsLabel = attachments.length
+    ? `o contrato e ${attachments.length === 1 ? "o outro documento" : `os outros ${attachments.length} documentos`} vão no mesmo envelope`
+    : "o contrato vai para a Clicksign";
 
   return (
     <ListItem className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between">
@@ -209,6 +215,21 @@ function ProposalVersionItem({
             onConfirm={() => withdraw.mutate(version.id)}
           />
         )}
+        {version.status === "PROPOSED" && (
+          <ConfirmDialog
+            trigger={
+              <Button size="sm">
+                <FileSignature />
+                Enviar para assinatura
+              </Button>
+            }
+            title={`Enviar a versão ${version.number} para assinatura?`}
+            description={`Use quando o combinado já foi fechado com o parceiro: a versão fica como aceita pela locadora (sem esperar o aceite na área dele) e ${documentsLabel}. Depois, inclua os signatários da empresa na tela da assinatura e envie.`}
+            confirmLabel="Enviar para assinatura"
+            isPending={signature.isPending}
+            onConfirm={() => requestSignature(true)}
+          />
+        )}
         {isAccepted &&
           (version.signatureRequestId ? (
             <Button asChild variant="outline" size="sm">
@@ -221,7 +242,7 @@ function ProposalVersionItem({
             <Button
               size="sm"
               disabled={signature.isPending}
-              onClick={requestSignature}
+              onClick={() => requestSignature()}
             >
               {signature.isPending ? (
                 <Spinner className="text-primary-foreground" />

@@ -148,10 +148,10 @@ export const partnersService = {
    * `html` null while the terms are incomplete (`missing` says what's left).
    */
   async contractTextPreview(partnerId: string, input: PartnerContractInput) {
-    const { data } = await http.post<{ html: string | null; missing: string[] }>(
-      `/partners/${partnerId}/contract-text-preview`,
-      input,
-    );
+    const { data } = await http.post<{
+      html: string | null;
+      missing: string[];
+    }>(`/partners/${partnerId}/contract-text-preview`, input);
     return data;
   },
   /** Saves the calculator's scenario on the contract (a working note). */
@@ -253,10 +253,20 @@ export const partnersService = {
   async withdrawProposal(id: string, versionId: string) {
     await http.post(`/partner-contracts/${id}/proposals/${versionId}/withdraw`);
   },
-  /** From the accepted version: a signature request (draft) with its PDF. */
-  async requestProposalSignature(id: string, versionId: string) {
+  /**
+   * From the accepted version: a signature request (draft) with its PDF and the
+   * contract's other documents in the same envelope. `acceptByCompany` sends a
+   * version still waiting for the partner (deal closed outside app.parceiro).
+   */
+  async requestProposalSignature(
+    id: string,
+    versionId: string,
+    acceptByCompany = false,
+  ) {
     const { data } = await http.post<{ signatureRequestId: string }>(
       `/partner-contracts/${id}/proposals/${versionId}/signature`,
+      acceptByCompany ? { acceptByCompany: true } : {},
+      { timeout: 120_000 },
     );
     return data;
   },
