@@ -140,6 +140,11 @@ Documento vivo para a sessão (Claude) que assumir o frontend. Atualize ao passa
   como…" e rascunhos visíveis. `PageHeader` agora quebra as ações em outra linha no celular. Saíram
   `partner-payout-summary`, `partner-payout-vehicle-card` e `usePartnerContractPayout`.
 
+- **Extrato do parceiro: previsto** (1.75.0, 10/12/2026, backend 1.89.0): linha `FORECAST` ("Previsto · vence dd/mm", uma por
+  cobrança; diária = uma linha) em cinza e itálico, fora dos totais; mês em andamento com Recebido até hoje + Previsto + Total
+  previsto, e "Recebido … · previsto …" na lista de meses (`runningForecast`). "Fechamento" vem do servidor (`closingLabel`).
+  Textos enxutos a pedido do dono ("muita poluição textual").
+
 ## Organização (pedido do dono)
 
 - `pages/`, `hooks/api/` e `services/api/` são divididos **por domínio**: `gestao/`, `cliente/` e `comum/`. Os **componentes são compartilhados** (`components/` único).
