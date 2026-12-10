@@ -20,12 +20,26 @@ export type PwaUsage = {
   inviteDismissedAt: string | null;
 };
 
+/** What a staff member may do — computed by the API (`GET /auth/me`), never copied here. */
+export type StaffCan = {
+  manageUsers: boolean;
+  manageAi: boolean;
+  viewAiUsage: boolean;
+  manageIntegrations: boolean;
+  manageNotifications: boolean;
+  manageAsaasTemplates: boolean;
+};
+
 export type AuthUser = {
   kind: AuthKind;
   id: string;
   name: string;
   email: string;
   role: UserRole;
+  /** Staff only: the role in Portuguese, from the API's labels. */
+  roleLabel?: string;
+  /** Staff only (absent on the login answer: `/auth/me` fills it right after). */
+  can?: StaffCan;
   /**
    * Absent on an older API or on the login answer; null for a partner (the
    * partner area has no install invite): the invite stays hidden.

@@ -28,7 +28,7 @@ import { useUserPermissions } from "@/hooks/ui/useUserPermissions";
 export function CompanyPage() {
   const company = useCompany();
   const integrations = useCompanyIntegrations();
-  const { isAdmin } = useUserPermissions();
+  const isAdmin = useUserPermissions().can.manageIntegrations;
 
   const integrationsCard = (
     <>

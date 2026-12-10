@@ -11,7 +11,7 @@ import { useUserPermissions } from "@/hooks/ui/useUserPermissions";
 
 /** Integrações › Permissões (admin): tools per role and per person. */
 export function IntegrationsPermissionsPage() {
-  const { isAdmin } = useUserPermissions();
+  const isAdmin = useUserPermissions().can.manageAi;
   const permissions = useAiPermissions();
   if (!isAdmin) return <EmptyState icon={ShieldAlert} title="Só administradores" />;
   if (permissions.isError) return <QueryError error={permissions.error} onRetry={() => permissions.refetch()} />;
