@@ -6,6 +6,7 @@ import { PartnerShell } from "@/components/templates/partner-shell";
 import { PartnerShellSkeleton } from "@/components/templates/partner-shell-skeleton";
 import { PortalShell } from "@/components/templates/portal-shell";
 import { PortalShellSkeleton } from "@/components/templates/portal-shell-skeleton";
+import { SessionUnreachable } from "@/components/organisms/session-unreachable";
 import { homeOf, loginUrlFor, realmOfKind } from "@/helpers/safe-redirect";
 import { useSession } from "@/hooks/auth/useSession";
 import { useLabelCatalog } from "@/hooks/api/comum/labels/useLabelCatalog";
@@ -44,6 +45,10 @@ export function RequireAuth({ realm }: { realm: Realm }) {
   const wrongHost = useHostRealmRedirect(realm);
 
   if (wrongHost) return null;
+  // The server did not answer (offline, 5xx): wait for it, never log out.
+  if (session.status === "unreachable") {
+    return <SessionUnreachable retry={session.retry} retrying={session.retrying} />;
+  }
   if (session.status === "loading" || labels.isPending) {
     return <RealmShellSkeleton realm={realm} />;
   }

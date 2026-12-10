@@ -7,10 +7,18 @@ import { TooltipProvider } from "@/components/atoms/tooltip";
 import { PwaUpdatePrompt } from "@/components/organisms/pwa-update-prompt";
 import { QueryDevtools } from "@/components/organisms/query-devtools";
 import { IS_LANDING_HOST } from "@/constants/routes";
+import { useCrossTabSession } from "@/hooks/auth/useCrossTabSession";
+
+/** Hooks that need the query client, mounted once for the whole app. */
+function AppEffects() {
+  useCrossTabSession();
+  return null;
+}
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
+      <AppEffects />
       <TooltipProvider delayDuration={200}>
         <SidebarProvider>{children}</SidebarProvider>
       </TooltipProvider>

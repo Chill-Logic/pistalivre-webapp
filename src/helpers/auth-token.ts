@@ -27,6 +27,17 @@ export const authToken = {
     safeStorage.remove(STORAGE_KEYS.authToken);
     emit();
   },
+  /**
+   * Another tab wrote the token (login, logout, account switch): adopt it in
+   * memory without writing storage back. See `useCrossTabSession`.
+   */
+  adopt(token: string | null) {
+    if (token === current) return;
+    current = token;
+    emit();
+  },
+  /** The storage key, for the cross-tab `storage` listener. */
+  storageKey: STORAGE_KEYS.authToken,
   subscribe(listener: Listener) {
     listeners.add(listener);
     return () => listeners.delete(listener);

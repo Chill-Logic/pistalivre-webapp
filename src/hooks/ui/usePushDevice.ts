@@ -33,7 +33,10 @@ export function usePushDevice(publicKey: string | null) {
       .finally(() => setReady(true));
   }, []);
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.notifications.settings() });
+  const refresh = useCallback(
+    () => queryClient.invalidateQueries({ queryKey: queryKeys.notifications.settings() }),
+    [queryClient],
+  );
 
   const enable = useCallback(async () => {
     if (!publicKey) return;
@@ -50,8 +53,7 @@ export function usePushDevice(publicKey: string | null) {
       setBusy(false);
       refresh();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [publicKey]);
+  }, [publicKey, refresh]);
 
   const disable = useCallback(async () => {
     setBusy(true);
@@ -66,8 +68,7 @@ export function usePushDevice(publicKey: string | null) {
       setBusy(false);
       refresh();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [refresh]);
 
   return { blocker, subscribed, busy, ready, enable, disable };
 }

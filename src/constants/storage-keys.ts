@@ -13,4 +13,6 @@ export const STORAGE_KEYS = {
   aiChat: "pl:ai_chat",
   /** "1": the floating assistant was open (reopens after F5), per tab (sessionStorage). */
   aiChatOpen: "pl:ai_chat_open",
+  /** When (ms) this tab last reloaded over a missing code chunk (sessionStorage): reload once, never loop. */
+  chunkReloadAt: "pl:chunk_reload_at",
 } as const;

@@ -93,6 +93,8 @@ export function AdditionalDriverDialog({
     reset(preselect);
     setOpen(true);
     onPreselectUsed?.();
+    // Once per person brought back (their id): `reset` and the parent's
+    // callback are new functions every render and would reopen it in a loop.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preselect?.id]);
 

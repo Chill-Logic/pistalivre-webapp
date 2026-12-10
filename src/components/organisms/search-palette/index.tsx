@@ -267,9 +267,11 @@ export function SearchPalette({ user }: SearchPaletteProps) {
       });
     }
     return out;
-    // `go`/`actionItem` are stable enough per render; recomputing on their identity would loop.
+    // `go`/`actionItem`/`runAction` are new functions every render and only
+    // read what is listed here (query, user.id) or stable setters/navigate:
+    // listing them would rebuild the sections on every render for nothing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, recent, search.data, onlyType, navItems, isAdmin, user.id]);
+  }, [query, recent, search.data, onlyType, navItems, isAdmin, isDesktop, user.id]);
 
   const allItems = sections.flatMap((s) => s.items);
   // The list changes under the selection while typing: fall back to the first line.

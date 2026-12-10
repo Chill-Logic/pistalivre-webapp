@@ -5,8 +5,6 @@ import { router } from "@/app/router";
 const UPDATE_CHECK_INTERVAL = 5 * 60_000;
 /** Navigations in a row (or focus + navigation) check once. */
 const MIN_CHECK_GAP_MS = 30_000;
-/** Time for the waiting worker to activate before reloading by hand. */
-const RELOAD_FALLBACK_MS = 2_500;
 
 /**
  * Looks for a new version on load/reload, on every navigation, when the app
@@ -34,6 +32,28 @@ function watchForUpdates(registration: ServiceWorkerRegistration) {
 }
 
 /**
+ * Reloads once the new worker is in charge. A page it controls gets
+ * `controllerchange`; a page it never controlled (opened with Ctrl+F5) gets
+ * none, so there we wait for the waiting worker to become `activated`: the
+ * next load is served by it. Whichever comes first reloads, once.
+ */
+async function reloadWhenNewWorkerTakesOver() {
+  const container = navigator.serviceWorker;
+  let reloaded = false;
+  const reload = () => {
+    if (reloaded) return;
+    reloaded = true;
+    window.location.reload();
+  };
+  container.addEventListener("controllerchange", reload, { once: true });
+  if (container.controller) return;
+  const waiting = (await container.getRegistration())?.waiting;
+  waiting?.addEventListener("statechange", () => {
+    if (waiting.state === "activated") reload();
+  });
+}
+
+/**
  * Service worker lifecycle. `registerType: "prompt"` means a new version waits
  * until the user accepts, so an open form is never reloaded under them.
  */
@@ -50,11 +70,7 @@ export function usePwaUpdate() {
   return {
     needRefresh,
     update: async () => {
-      // The plugin reloads when the new worker takes control of this page. A
-      // page it never controlled (opened with Ctrl+F5, the first visit) gets
-      // no such event and the button did nothing: reload anyway, once the
-      // worker had time to activate, so the next load is the new version.
-      setTimeout(() => window.location.reload(), RELOAD_FALLBACK_MS);
+      if ("serviceWorker" in navigator) await reloadWhenNewWorkerTakesOver();
       await updateServiceWorker(true);
     },
     dismiss: () => setNeedRefresh(false),
