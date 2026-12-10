@@ -69,7 +69,7 @@ export function FinancePage() {
       <QueryBoundary query={fineReview} label="Procurando multas acima da regra…" skeleton={<FineReviewCardSkeleton />}>
         {(data) => (
           <AiAnchor id="fine-review">
-            <FineReviewCard items={data} />
+            <FineReviewCard items={data.items} totalGivable={data.totalGivable} />
           </AiAnchor>
         )}
       </QueryBoundary>

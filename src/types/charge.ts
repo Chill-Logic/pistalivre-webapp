@@ -56,6 +56,11 @@ export type CautionPlanItem = ChargePlanItem & {
    * rule as the rent; the plan's date goes as "referente a").
    */
   chargeDueDate: string;
+  /**
+   * yyyy-mm-dd — the day the automatic caução emits it (the server's window);
+   * null = it won't (already charged, or already past due).
+   */
+  emitOn: string | null;
 };
 
 export type InstallmentPeriodicity = "WEEKLY" | "BIWEEKLY" | "MONTHLY";
@@ -109,4 +114,20 @@ export type ChargeBatchResult = {
   created: Charge[];
   skipped?: { index: number; dueDate: string }[];
   failed?: { index: number; code: string; message: string }[];
+};
+
+/** How a charge reads on screen — computed by the server ("hoje" em Brasília). */
+export type ChargeSituation = "paid" | "partial" | "overdue" | "open";
+
+/**
+ * A pix QR as the API sends it: `expired` = can't be paid anymore (the
+ * invoice can); `expiresAt` = the exact instant it lapses (ISO, with zone).
+ */
+export type PixQr = {
+  /** Base64 PNG, without the data: prefix. */
+  encodedImage: string;
+  payload: string;
+  expirationDate: string | null;
+  expired: boolean;
+  expiresAt: string | null;
 };

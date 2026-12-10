@@ -12,7 +12,6 @@ import { SkeletonRegion } from "@/components/molecules/skeleton-region";
 import { SupportStatusBadge } from "@/components/molecules/support-status-badge";
 import { TextLink } from "@/components/molecules/text-link";
 import { ROUTES, routeTo } from "@/constants/routes";
-import { chargeSituation } from "@/helpers/charge";
 import { supportPhone, supportTime } from "@/helpers/support";
 import { useCustomerCharges } from "@/hooks/api/gestao/customers/useCustomerCharges";
 import type { SupportTicketDetail } from "@/types/support";
@@ -185,7 +184,7 @@ function CustomerOpenCharges({ customerId }: { customerId: string }) {
   const charges = useCustomerCharges(customerId);
   if (charges.isPending) return <Skeleton shape="text" className="w-40 text-xs" />;
   if (!charges.data) return null;
-  const situations = charges.data.map(chargeSituation);
+  const situations = charges.data.map((charge) => charge.situation);
   const open = situations.filter((s) => s === "open" || s === "overdue").length;
   const overdue = situations.filter((s) => s === "overdue").length;
   if (open === 0) {

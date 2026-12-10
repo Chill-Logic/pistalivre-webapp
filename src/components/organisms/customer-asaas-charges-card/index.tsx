@@ -12,6 +12,7 @@ import { TextLink } from "@/components/molecules/text-link";
 import { AsaasChargeLinkDialog } from "@/components/organisms/asaas-charge-link-dialog";
 import { QueryError } from "@/components/organisms/query-error";
 import { LABEL_MAPS } from "@/constants/label-maps";
+import { chargeSituationBadge } from "@/helpers/charge";
 import { routeTo } from "@/constants/routes";
 import { useAsaasCharges } from "@/hooks/api/gestao/charges/useAsaasCharges";
 import { useLabels } from "@/hooks/ui/useLabels";
@@ -92,6 +93,8 @@ function AsaasChargeRow({
 }) {
   const { label } = useLabels();
   const rental = rentals.find((item) => item.id === charge.rentalId);
+  // The server's situation (a PENDING past its due day reads "Vencido").
+  const badge = chargeSituationBadge(charge.situation);
 
   return (
     <ListItem className="space-y-2 py-3">
@@ -111,9 +114,7 @@ function AsaasChargeRow({
           <Text weight="semibold" className="tabular-nums">
             {formatCurrency(charge.amounts.amount)}
           </Text>
-          <Badge variant="neutral">
-            {label(LABEL_MAPS.paymentStatus, charge.status)}
-          </Badge>
+          <Badge variant={badge.variant}>{badge.label}</Badge>
         </Box>
       </Box>
       <Box className="flex flex-wrap items-center gap-x-4 gap-y-2">

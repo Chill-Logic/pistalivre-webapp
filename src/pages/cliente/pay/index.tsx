@@ -94,9 +94,10 @@ function OpenPayment({ token, data }: { token: string; data: PublicPayment }) {
         data.pix ? (
           <CheckoutPixPanel pix={data.pix} />
         ) : (
-          <Alert>
-            O PIX não carregou agora. Atualize a página em instantes ou pague no
-            cartão.
+          <Alert variant="warning">
+            {data.pixError ??
+              "O PIX não carregou agora. Atualize a página em instantes."}
+            {data.cardOptions.length > 0 && " Ou pague no cartão."}
           </Alert>
         )
       ) : (

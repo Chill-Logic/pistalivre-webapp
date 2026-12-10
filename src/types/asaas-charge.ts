@@ -1,3 +1,4 @@
+import type { ChargeSituation } from "@/types/charge";
 import type { ChargeAmounts } from "@/types/rental";
 
 /** A customer's charge as it is at Asaas (GET /customers/:id/asaas-charges). */
@@ -17,6 +18,8 @@ export type AsaasCharge = {
   /** null = only exists at Asaas (the next sync brings our copy). */
   paymentId: string | null;
   amounts: ChargeAmounts;
+  /** paid | partial | overdue | open — the server's rule. */
+  situation: ChargeSituation;
 };
 
 export type AsaasCharges = { items: AsaasCharge[]; error: string | null };

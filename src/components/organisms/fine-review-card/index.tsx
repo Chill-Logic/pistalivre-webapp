@@ -42,13 +42,6 @@ function Who({ item }: { item: FineReviewItem }) {
   );
 }
 
-/** What a row can still give back now (paid, or overdue in advance). */
-function toDiscount(item: FineReviewItem): number {
-  if (item.discount) return 0;
-  const r = item.review;
-  if (r.kind === "paid") return r.excess;
-  return r.overdue ? r.excess : 0;
-}
 
 /** Already discounted (badge) or the one-click discount. */
 function DiscountAction({
@@ -171,7 +164,14 @@ export function FineReviewCardSkeleton() {
  * to discount it on the next rent charge (the server does every number). Not
  * rendered when there is nothing to act on; already applied discounts leave.
  */
-export function FineReviewCard({ items }: { items: FineReviewItem[] }) {
+export function FineReviewCard({
+  items,
+  totalGivable,
+}: {
+  items: FineReviewItem[];
+  /** The server's sum of what can be given back now. */
+  totalGivable: number;
+}) {
   const discountAll = useDiscountAllFines();
   const paid = items.filter(
     (i) => i.review.kind === "paid" && i.discount?.status !== "APPLIED",
@@ -180,8 +180,9 @@ export function FineReviewCard({ items }: { items: FineReviewItem[] }) {
     (i) => i.review.kind === "open" && i.discount?.status !== "APPLIED",
   );
   if (paid.length === 0 && open.length === 0) return null;
-  const givable = [...paid, ...open].filter((i) => toDiscount(i) > 0);
-  const toGive = givable.reduce((s, i) => s + toDiscount(i), 0);
+  // What can be given back now is the server's call (`givable` per row).
+  const givable = [...paid, ...open].filter((i) => i.givable > 0);
+  const toGive = totalGivable;
   return (
     <Card>
       <CardHeader>
