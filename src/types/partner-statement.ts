@@ -22,6 +22,8 @@ export type PartnerAccountMonth = {
   payout: number;
   /** Only the running month: what it adds up to today. */
   runningPayout: number | null;
+  /** Running month: still expected until it ends (absent on API < 1.89.0). */
+  runningForecast?: number | null;
   paid: number;
   missing: number;
   dueDate: string | null;
@@ -80,7 +82,8 @@ export type PartnerAccount = {
 };
 
 export type PartnerStatementLine = {
-  kind: "EARN" | "DEDUCT" | "INFO";
+  /** FORECAST: not paid yet; `amount` is what it adds when paid (never in a total). */
+  kind: "EARN" | "DEDUCT" | "INFO" | "FORECAST";
   description: string;
   detail: string | null;
   quantity: number | null;
@@ -104,7 +107,7 @@ export type PartnerStatementDocument = {
     detail: string | null;
   };
   closed: { at: string } | null;
-  /** The "Fechamento" field (absent on API < 1.88.0). */
+  /** The "Fechamento" field (absent on API < 1.89.0). */
   closingLabel?: string;
   draft: boolean;
   vehicles: {

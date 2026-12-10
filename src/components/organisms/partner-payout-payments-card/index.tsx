@@ -70,7 +70,7 @@ export function PartnerPayoutPaymentsCard({
                     </Button>
                   }
                   title="Excluir este repasse?"
-                  description="Use só para um registro feito por engano. Os comprovantes saem junto e os meses que ele fechou reabrem."
+                  description="Os comprovantes saem junto e os meses que ele fechou reabrem."
                   confirmLabel="Excluir"
                   destructive
                   isPending={remove.isPending}

@@ -131,8 +131,7 @@ export function PartnerPayoutRegisterDialog({
       <DialogContent size="lg">
         <DialogTitle>Registrar repasse pago</DialogTitle>
         <DialogDescription>
-          O repasse que você já pagou ao parceiro por fora (o sistema não paga
-          nada). Os meses terminados até o de referência ficam fechados.
+          Pago por fora. Fecha os meses até o de referência.
         </DialogDescription>
         <Form onSubmit={onSubmit} noValidate className="space-y-4">
           <Row className="gap-y-4">
@@ -192,10 +191,10 @@ export function PartnerPayoutRegisterDialog({
             <Col span={12}>
               <Text size="sm" tone="muted">
                 {openMonths.length === 0
-                  ? "Nada em aberto até este mês: o valor fica como crédito para os próximos."
+                  ? "Nada em aberto até este mês: o valor vira crédito."
                   : `Em aberto até este mês: ${openMonths
                       .map((m) => `${m.label} (${formatCurrency(m.missing)})`)
-                      .join(", ")} — total ${formatCurrency(suggested)}. O valor abate do mais antigo para o mais novo.`}
+                      .join(", ")} · total ${formatCurrency(suggested)}`}
               </Text>
             </Col>
           </Row>

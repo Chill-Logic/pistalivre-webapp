@@ -11,8 +11,12 @@ import { cn } from "@/utils/cn";
 import { formatCalendarDate, formatCurrency } from "@/utils/format";
 
 function detailOf(month: PartnerAccountMonth) {
-  if (month.status === "RUNNING")
-    return `Até hoje ${formatCurrency(month.runningPayout ?? 0)}`;
+  if (month.status === "RUNNING") {
+    const paid = `Recebido ${formatCurrency(month.runningPayout ?? 0)}`;
+    return month.runningForecast
+      ? `${paid} · previsto ${formatCurrency(month.runningForecast)}`
+      : paid;
+  }
   if (month.status === "PAID") return `Pago ${formatCurrency(month.paid)}`;
   if (month.status === "NO_PAYOUT") return "Nada a repassar";
   const due = month.dueDate

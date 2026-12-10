@@ -25,8 +25,7 @@ export function PartnerAreaViewAsBanner({ name }: { name: string }) {
       <Box className="flex min-w-0 items-center gap-2">
         <Eye className="size-4 shrink-0" aria-hidden />
         <Text size="sm">
-          Você está vendo a área como {name}. Só leitura; contratos em rascunho
-          também aparecem.
+          Vendo como {name} · só leitura
         </Text>
       </Box>
       <Button size="sm" variant="outline" onClick={leave}>

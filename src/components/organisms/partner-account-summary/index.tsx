@@ -36,7 +36,7 @@ export function PartnerAccountSummary({ account }: { account: PartnerAccount }) 
         <StatCard
           label="Crédito"
           value={formatCurrency(totals.credit)}
-          hint="Pago a mais: abate os próximos meses"
+          hint="Abate os próximos meses"
         />
       </Col>
     </Row>

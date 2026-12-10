@@ -29,19 +29,31 @@ import { formatCurrency } from "@/utils/format";
 const signed = (n: number) =>
   n < 0 ? `− ${formatCurrency(-n)}` : formatCurrency(n);
 
-function Amount({ value, strong }: { value: number | null; strong?: boolean }) {
+function Amount({
+  value,
+  strong,
+  forecast,
+}: {
+  value: number | null;
+  strong?: boolean;
+  /** Not paid yet: muted and in italics, never read as money in hand. */
+  forecast?: boolean;
+}) {
   if (value === null) return null;
   return (
     <Text
       inline
-      weight={strong ? "bold" : "medium"}
-      tone={value < 0 ? "destructive" : "default"}
-      className="whitespace-nowrap tabular-nums"
+      weight={strong ? "bold" : forecast ? "normal" : "medium"}
+      tone={forecast ? "muted" : value < 0 ? "destructive" : "default"}
+      className={cn("whitespace-nowrap tabular-nums", forecast && "italic")}
     >
       {signed(value)}
     </Text>
   );
 }
+
+const isMuted = (line: PartnerStatementLine) =>
+  line.kind === "INFO" || line.kind === "FORECAST";
 
 const quantityOf = (line: PartnerStatementLine) =>
   line.quantity === null
@@ -54,7 +66,7 @@ function MobileLine({ line }: { line: PartnerStatementLine }) {
   return (
     <ListItem className="flex items-start justify-between gap-3 py-2">
       <Box className="min-w-0 space-y-0.5">
-        <Text size="sm" tone={line.kind === "INFO" ? "muted" : "default"}>
+        <Text size="sm" tone={isMuted(line) ? "muted" : "default"}>
           {line.description}
         </Text>
         {line.detail && (
@@ -69,7 +81,7 @@ function MobileLine({ line }: { line: PartnerStatementLine }) {
           </Text>
         )}
       </Box>
-      <Amount value={line.amount} />
+      <Amount value={line.amount} forecast={line.kind === "FORECAST"} />
     </ListItem>
   );
 }
@@ -103,7 +115,7 @@ function VehiclesTable({ doc }: { doc: PartnerStatementDocument }) {
           ...vehicle.lines.map((line, index) => (
             <TableRow key={`${vehicle.plate}-${index}`}>
               <TableCell className="w-full whitespace-normal">
-                <Text tone={line.kind === "INFO" ? "muted" : "default"}>
+                <Text tone={isMuted(line) ? "muted" : "default"}>
                   {line.description}
                 </Text>
                 {line.detail && (
@@ -119,7 +131,7 @@ function VehiclesTable({ doc }: { doc: PartnerStatementDocument }) {
                 {line.unitValue !== null && formatCurrency(line.unitValue)}
               </TableCell>
               <TableCell className="text-right">
-                <Amount value={line.amount} />
+                <Amount value={line.amount} forecast={line.kind === "FORECAST"} />
               </TableCell>
             </TableRow>
           )),
@@ -221,7 +233,7 @@ export function PartnerStatementDocumentView({
 
         {doc.draft && (
           <Alert variant="warning" role="status">
-            Contrato ainda em rascunho: é uma simulação com os dados reais.
+            Contrato em rascunho: simulação.
           </Alert>
         )}
 
@@ -326,8 +338,7 @@ export function PartnerStatementDocumentView({
             ))}
           </List>
           <Text size="xs" tone="muted">
-            Emitido em {doc.issuedAt}. O repasse é feito por fora do sistema;
-            este extrato registra o que foi apurado e pago.
+            Emitido em {doc.issuedAt}
           </Text>
         </Section>
       </CardContent>
