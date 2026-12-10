@@ -34,7 +34,7 @@ export function useAddAdditionalDriver(rentalId: string) {
   return useMutation({
     mutationFn: (input: AdditionalDriverInput) =>
       additionalDriversService.add(rentalId, input),
-    onSuccess: (list) => {
+    onSuccess: ({ list, warning }) => {
       queryClient.setQueryData(
         queryKeys.rentals.additionalDrivers(rentalId),
         list,
@@ -42,6 +42,7 @@ export function useAddAdditionalDriver(rentalId: string) {
       void queryClient.invalidateQueries({
         queryKey: queryKeys.rentals.detail(rentalId),
       });
+      if (warning) toast.warning(warning, { duration: 15000 });
     },
   });
 }

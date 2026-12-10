@@ -19,11 +19,16 @@ export const additionalDriversService = {
     );
     return data;
   },
+  /**
+   * `warning`: the driver went in but the contract draft was not redone
+   * (server's `X-Warning` header).
+   */
   async add(rentalId: string, input: AdditionalDriverInput) {
-    const { data } = await http.post<AdditionalDriver[]>(
+    const { data, headers } = await http.post<AdditionalDriver[]>(
       `/rentals/${rentalId}/additional-drivers`,
       input,
     );
-    return data;
+    const raw = headers["x-warning"] as string | undefined;
+    return { list: data, warning: raw ? decodeURIComponent(raw) : null };
   },
 };
