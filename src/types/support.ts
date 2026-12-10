@@ -111,6 +111,8 @@ export type SupportPreviousTicket = {
 export type SupportCloseReason = "RESOLVED" | "BOT_IDLE" | "TIMEOUT";
 
 export type SupportTicketDetail = SupportTicketListItem & {
+  /** Someone else's (an admin looking): read only — no reply box, no actions. */
+  readOnly: boolean;
   firstBotReplyAt: string | null;
   assignedAt: string | null;
   firstStaffReplyAt: string | null;

@@ -102,13 +102,16 @@ export function SupportConversation({
 
   const name = supportContactName(ticket);
   const closed = ticket.status === "CLOSED";
+  // An admin reading someone else's conversation: no actions, no reply box,
+  // no "digitando…" and no blue ticks for the customer.
+  const readOnly = ticket.readOnly;
   // What the customer sees on WhatsApp: "digitando…" while someone writes
   // here, and the blue ticks once the conversation is open on screen.
-  const typing = useSupportTyping(ticket.id, !closed);
+  const typing = useSupportTyping(ticket.id, !closed && !readOnly);
   useMarkSupportRead(
     ticket.id,
     lastCustomerMessageId(ticket.messages),
-    !closed,
+    !closed && !readOnly,
   );
   const withTeam = ticket.status === "HUMAN";
   const busy = assume.isPending || giveBack.isPending;
@@ -170,7 +173,7 @@ export function SupportConversation({
           </Text>
         </Box>
         <Box className="flex flex-wrap items-center gap-2">
-          {canAssumeSupport(ticket.status) && (
+          {!readOnly && canAssumeSupport(ticket.status) && (
             <Button size="sm" onClick={() => assume.mutate()} disabled={busy}>
               {assume.isPending ? (
                 <Spinner className="text-primary-foreground" />
@@ -180,7 +183,7 @@ export function SupportConversation({
               Assumir
             </Button>
           )}
-          {withTeam && (
+          {withTeam && !readOnly && (
             <>
               <Button
                 size="sm"
@@ -248,6 +251,13 @@ export function SupportConversation({
           <Alert variant="info" role="status">
             Atendimento encerrado — a próxima mensagem do cliente abre um novo
             protocolo.
+          </Alert>
+        ) : readOnly ? (
+          <Alert variant="info" role="status">
+            {ticket.assignedUser
+              ? `Este atendimento está com ${ticket.assignedUser.name}.`
+              : "Este atendimento está com outra pessoa da equipe."}{" "}
+            Você vê como administrador; só quem assumiu responde.
           </Alert>
         ) : (
           <SupportComposer
