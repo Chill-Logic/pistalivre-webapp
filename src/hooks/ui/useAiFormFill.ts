@@ -55,6 +55,8 @@ export function useAiFormFill(
   // (new location key) — the form doesn't remount, so pick the request up here.
   useEffect(() => {
     if (incoming && incoming.actionId !== request?.actionId) setRequest(incoming);
+    // Only on a new navigation: `incoming` is rebuilt every render and
+    // `request` is what this effect sets (listing them would re-run it for nothing).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.key]);
   const planRef = useRef(plan);
