@@ -1,4 +1,6 @@
 import { Fragment, useState } from "react";
+import { LABEL_MAPS } from "@/constants/label-maps";
+import { useLabels } from "@/hooks/ui/useLabels";
 import { Badge } from "@/components/atoms/badge";
 import { Alert } from "@/components/atoms/alert";
 import { Box } from "@/components/atoms/box";
@@ -25,10 +27,6 @@ import { useSaveAiPermissions } from "@/hooks/api/gestao/ai/useAi";
 import type { AiPermissions, AiToolKind } from "@/types/ai";
 import { groupInOrder } from "@/utils/group";
 
-const ROLES = [
-  { key: "ADMIN", label: "Administrador" },
-  { key: "AGENT", label: "Agente" },
-] as const;
 
 const KIND_BADGE: Record<AiToolKind, "neutral" | "outline" | "warning"> = {
   read: "neutral",
@@ -46,6 +44,9 @@ const sameSet = (a: string[], b: string[]) =>
  */
 export function AiRolePermissions({ data }: { data: AiPermissions }) {
   const { role: save } = useSaveAiPermissions();
+  const { options } = useLabels();
+  // The roles and their names come from the API's labels catalog.
+  const ROLES = options(LABEL_MAPS.userRole).map((o) => ({ key: o.value, label: o.label }));
   const [draft, setDraft] = useState<Record<string, string[]>>(data.roles);
 
   const toggle = (role: string, tool: string, on: boolean) =>

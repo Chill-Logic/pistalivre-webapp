@@ -19,7 +19,7 @@ import {
   useNotificationTemplates,
   useSaveNotificationTemplate,
 } from "@/hooks/api/gestao/asaas-notifications/useAsaasNotifications";
-import { useSession } from "@/hooks/auth/useSession";
+import { useUserPermissions } from "@/hooks/ui/useUserPermissions";
 import type {
   NotificationSlots,
   NotificationTemplateItem,
@@ -43,8 +43,7 @@ const PERIOD_HINT: Record<TemplatePeriod, string> = {
  */
 export function AsaasNotificationTemplatesPage() {
   const templates = useNotificationTemplates();
-  const { user } = useSession();
-  const isAdmin = user?.kind === "user" && user.role === "ADMIN";
+  const isAdmin = useUserPermissions().can.manageAsaasTemplates;
   const [period, setPeriod] = useState<TemplatePeriod>("WEEKLY");
   const item = templates.data?.items.find((t) => t.period === period);
 

@@ -46,6 +46,10 @@ export const portalWritesService = {
     body.append("file", file);
     await http.post(`/me/reimbursements/${id}/documents`, body);
   },
+  /** "Envio concluído": every receipt is up, the team can be told. */
+  async submitReimbursement(id: string) {
+    await http.post(`/me/reimbursements/${id}/submit`);
+  },
   /** Description, cost, date and the receipts (≥ 1) in one request. */
   async reportMaintenance(rentalId: string, input: MaintenanceReportInput) {
     const body = new FormData();

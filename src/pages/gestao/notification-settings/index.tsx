@@ -10,7 +10,7 @@ import {
 } from "@/components/organisms/notification-preferences-card";
 import { QueryError } from "@/components/organisms/query-error";
 import { useNotificationSettings } from "@/hooks/api/gestao/notifications/useNotifications";
-import { useSession } from "@/hooks/auth/useSession";
+import { useUserPermissions } from "@/hooks/ui/useUserPermissions";
 
 /**
  * Configurações › Notificações: what I want to receive (each notice, push or
@@ -19,8 +19,7 @@ import { useSession } from "@/hooks/auth/useSession";
  */
 export function NotificationSettingsPage() {
   const settings = useNotificationSettings();
-  const { user } = useSession();
-  const isAdmin = user?.kind === "user" && user.role === "ADMIN";
+  const isAdmin = useUserPermissions().can.manageNotifications;
 
   return (
     <Box className="space-y-6">

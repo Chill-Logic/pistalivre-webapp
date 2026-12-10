@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { queryKeys } from "@/constants/query-keys";
+import { attachmentFailureMessage, saveWithAttachments } from "@/helpers/attachments";
 import { debtsService } from "@/services/api/gestao/debts.service";
 import { documentsService } from "@/services/api/gestao/documents.service";
 import type { DebtDetail, DebtInput, DebtPaymentInput } from "@/types/debt";
@@ -38,29 +39,35 @@ export function useAddDebtPayment(debtId: string) {
       key: string;
       receipts: File[];
     }) => {
-      const { paymentId, debt } = await debtsService.addPayment(
-        debtId,
-        input,
-        key,
-      );
-      let failed = 0;
-      for (const file of receipts) {
-        try {
-          await documentsService.upload(
-            { type: "DEBT_PAYMENT", id: paymentId },
+      const { record, uploaded, failed } = await saveWithAttachments({
+        save: () => debtsService.addPayment(debtId, input, key),
+        files: receipts,
+        upload: (saved, file) =>
+          documentsService.upload(
+            { type: "DEBT_PAYMENT", id: saved.paymentId },
             file,
-          );
-        } catch {
-          failed += 1;
-        }
-      }
+          ),
+      });
+      // The uploads return the documents: no second read of the debt.
+      const debt = {
+        ...record.debt,
+        payments: record.debt.payments.map((p) =>
+          p.id === record.paymentId
+            ? { ...p, documents: [...p.documents, ...uploaded] }
+            : p,
+        ),
+      };
       return { debt, failed };
     },
     onSuccess: ({ debt, failed }) => {
       store(debt);
-      if (failed > 0) {
+      if (failed.length > 0) {
         toast.warning(
-          `Pagamento registrado, mas ${failed === 1 ? "1 comprovante não subiu" : `${failed} comprovantes não subiram`}. Anexe de novo no pagamento.`,
+          attachmentFailureMessage(
+            "Pagamento registrado",
+            failed,
+            "Anexe de novo no pagamento.",
+          ),
         );
       } else {
         toast.success("Pagamento registrado");
@@ -96,28 +103,28 @@ export function useSaveDebt(id?: string) {
       input: DebtInput;
       files?: File[];
     }) => {
-      let debt = id
-        ? await debtsService.update(id, input)
-        : await debtsService.create(input);
-      let failed = 0;
-      for (const file of files) {
-        try {
-          await documentsService.upload({ type: "DEBT", id: debt.id }, file);
-        } catch {
-          failed += 1;
-        }
-      }
-      // The documents only show in a fresh read of the debt.
-      if (files.length > failed) debt = await debtsService.get(debt.id);
+      const { record, uploaded, failed } = await saveWithAttachments({
+        save: () =>
+          id ? debtsService.update(id, input) : debtsService.create(input),
+        files,
+        upload: (saved, file) =>
+          documentsService.upload({ type: "DEBT", id: saved.id }, file),
+      });
+      // The uploads return the documents: no second read of the debt.
+      const debt = { ...record, documents: [...record.documents, ...uploaded] };
       return { debt, failed };
     },
     onSuccess: ({ debt, failed }) => {
       store(debt);
       queryClient.invalidateQueries({ queryKey: queryKeys.documents.all });
       toast.success(id ? "Dívida atualizada" : "Dívida cadastrada");
-      if (failed > 0) {
+      if (failed.length > 0) {
         toast.warning(
-          `${failed === 1 ? "1 anexo não foi enviado" : `${failed} anexos não foram enviados`}. Envie de novo pela página da dívida.`,
+          attachmentFailureMessage(
+            id ? "Dívida atualizada" : "Dívida cadastrada",
+            failed,
+            "Envie de novo pela página da dívida.",
+          ),
         );
       }
     },

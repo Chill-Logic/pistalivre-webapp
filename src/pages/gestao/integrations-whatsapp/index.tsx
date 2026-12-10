@@ -8,7 +8,7 @@ import { useUserPermissions } from "@/hooks/ui/useUserPermissions";
 
 /** Integrações › WhatsApp (admin): the Livrinho's bot in the WhatsApp group. */
 export function IntegrationsWhatsAppPage() {
-  const { isAdmin } = useUserPermissions();
+  const isAdmin = useUserPermissions().can.manageIntegrations;
   const status = useWhatsAppStatus();
   if (!isAdmin) return <EmptyState icon={ShieldAlert} title="Só administradores" />;
   if (status.isError) return <QueryError error={status.error} onRetry={() => status.refetch()} />;

@@ -8,7 +8,7 @@ import { useUserPermissions } from "@/hooks/ui/useUserPermissions";
 
 /** Layout of /gestao/auditoria (admin only): Eventos and Lacunas. */
 export function AuditSectionPage({ preload }: { preload?: (() => unknown)[] }) {
-  const { isAdmin } = useUserPermissions();
+  const isAdmin = useUserPermissions().can.manageAi;
   if (!isAdmin) {
     return (
       <Box className="space-y-4 md:space-y-6">

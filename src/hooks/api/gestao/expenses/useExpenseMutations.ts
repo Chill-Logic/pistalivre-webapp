@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { queryKeys } from "@/constants/query-keys";
+import { attachmentFailureMessage, saveWithAttachments } from "@/helpers/attachments";
 import { documentsService } from "@/services/api/gestao/documents.service";
 import { expensesService } from "@/services/api/gestao/expenses.service";
 import type { ExpenseInput } from "@/types/expense";
@@ -35,24 +36,22 @@ export function useSaveExpense(expenseId?: string) {
       key: string;
       receipts: File[];
     }) => {
-      const saved = expenseId
-        ? await expensesService.update(expenseId, input)
-        : await expensesService.create(input, key);
-      let failed = 0;
-      for (const file of receipts) {
-        try {
-          await documentsService.upload({ type: "EXPENSE", id: saved.id }, file);
-        } catch {
-          failed += 1;
-        }
-      }
-      return { expense: saved, failed };
+      const { record, failed } = await saveWithAttachments({
+        save: () =>
+          expenseId
+            ? expensesService.update(expenseId, input)
+            : expensesService.create(input, key),
+        files: receipts,
+        upload: (saved, file) =>
+          documentsService.upload({ type: "EXPENSE", id: saved.id }, file),
+      });
+      return { expense: record, failed };
     },
     onSuccess: ({ failed }) => {
       refresh();
-      if (failed > 0) {
+      if (failed.length > 0) {
         toast.warning(
-          `Lançamento salvo, mas ${failed === 1 ? "1 comprovante não subiu" : `${failed} comprovantes não subiram`}. Anexe de novo.`,
+          attachmentFailureMessage("Lançamento salvo", failed, "Anexe de novo."),
         );
       } else {
         toast.success(expenseId ? "Lançamento atualizado" : "Lançamento registrado");

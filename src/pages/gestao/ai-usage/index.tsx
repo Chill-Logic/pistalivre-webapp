@@ -49,7 +49,7 @@ const COST_SERIES = [{ key: "cost", name: "Custo (US$)", color: CHART_COLORS[0] 
  * computed by the server when each call was recorded.
  */
 export function AiUsagePage() {
-  const { isAdmin } = useUserPermissions();
+  const isAdmin = useUserPermissions().can.viewAiUsage;
   const { filters, setMonth, setPage, setPageSize } = useAiUsageFilters();
   const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY);
   const summary = useAiUsageSummary(filters.month, isAdmin);

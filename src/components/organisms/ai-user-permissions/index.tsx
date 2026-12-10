@@ -1,4 +1,6 @@
 import { SlidersHorizontal } from "lucide-react";
+import { LABEL_MAPS } from "@/constants/label-maps";
+import { useLabels } from "@/hooks/ui/useLabels";
 import { useState } from "react";
 import { Box } from "@/components/atoms/box";
 import { Button } from "@/components/atoms/button";
@@ -30,6 +32,7 @@ type Choice = "default" | "allow" | "deny";
 
 /** Per person: adjustments over the role's default (allow / take away). */
 export function AiUserPermissions({ data }: { data: AiPermissions }) {
+  const { label } = useLabels();
   return (
     <Card>
       <CardHeader className="space-y-1">
@@ -49,7 +52,7 @@ export function AiUserPermissions({ data }: { data: AiPermissions }) {
               <Box className="min-w-0">
                 <Text weight="medium">{person.name}</Text>
                 <Text size="xs" tone="muted">
-                  {person.role === "ADMIN" ? "Administrador" : "Agente"} ·{" "}
+                  {label(LABEL_MAPS.userRole, person.role)} ·{" "}
                   {person.effective.length} de {data.tools.length} ferramentas
                   {person.allow.length + person.deny.length > 0 &&
                     ` · ${person.allow.length + person.deny.length} ajuste(s)`}
@@ -72,6 +75,7 @@ function PersonDialog({
   data: AiPermissions;
 }) {
   const { user: save } = useSaveAiPermissions();
+  const { label } = useLabels();
   const [open, setOpen] = useState(false);
   const initial = () =>
     Object.fromEntries(
@@ -115,7 +119,7 @@ function PersonDialog({
         <DialogTitle>Ferramentas de {person.name}</DialogTitle>
         <DialogDescription>
           “Padrão do papel” segue o que o papel{" "}
-          {person.role === "ADMIN" ? "administrador" : "agente"} tem.
+          {label(LABEL_MAPS.userRole, person.role).toLowerCase()} tem.
         </DialogDescription>
         <List className="space-y-5">
           {groupInOrder(data.tools, (tool) => tool.area).map(

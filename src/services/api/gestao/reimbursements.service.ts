@@ -25,10 +25,16 @@ export const reimbursementsService = {
     return data;
   },
   /** `maintenanceRequestId`: the open request the customer paid for (closes with it). */
-  async approve(id: string, link: ReimbursementApprovalLink, maintenanceRequestId?: string) {
+  /** `paid` = "Já paguei por fora": approved and paid in the same write on the server. */
+  async approve(
+    id: string,
+    link: ReimbursementApprovalLink,
+    maintenanceRequestId?: string,
+    paid?: MarkReimbursementPaidInput | null,
+  ) {
     const { data } = await http.post<ApproveReimbursementResult>(
       `/reimbursements/${id}/approve`,
-      { link, ...(maintenanceRequestId ? { maintenanceRequestId } : {}) },
+      { link, ...(maintenanceRequestId ? { maintenanceRequestId } : {}), ...(paid ? { paid } : {}) },
     );
     return data;
   },
