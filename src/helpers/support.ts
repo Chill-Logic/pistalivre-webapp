@@ -1,6 +1,7 @@
 import type { BadgeVariantProps } from "@/components/atoms/badge/variants";
 import {
   SUPPORT_BOT_NAME,
+  SUPPORT_GROUP_GAP_MS,
   SUPPORT_PHONE_STAFF_NAME,
 } from "@/constants/support";
 import { toApiError } from "@/helpers/api-error";
@@ -49,7 +50,7 @@ export function supportAuthorLabel(
 }
 
 /**
- * "Estagiário: …", "Você: …" or "Maria: …" before the list's preview. The
+ * "Livrinho Assistente: …", "Você: …" or "Maria: …" before the list's preview. The
  * API sends only the author's name, so "Você" compares names.
  */
 export function supportPreviewPrefix(
@@ -60,6 +61,24 @@ export function supportPreviewPrefix(
     return "Você";
   }
   return supportAuthorLabel(message);
+}
+
+/**
+ * This message continues the previous one's block (WhatsApp style): same
+ * person, nothing in between (no event, no new day) and close in time. System
+ * notes and the day separator break the block.
+ */
+export function continuesSupportBlock(
+  entry: SupportTimelineEntry,
+  previous: SupportTimelineEntry | undefined,
+  sameDay: boolean,
+) {
+  if (!previous || !sameDay) return false;
+  if (entry.kind !== "message" || previous.kind !== "message") return false;
+  const [a, b] = [previous.message, entry.message];
+  if (a.author === "SYSTEM" || b.author === "SYSTEM") return false;
+  if (a.author !== b.author || a.authorName !== b.authorName) return false;
+  return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime() <= SUPPORT_GROUP_GAP_MS;
 }
 
 /** Messages and events in one line of time (an event first on a tie). */

@@ -17,6 +17,11 @@ type SupportMessageBubbleProps = {
   onViewFile: (attachment: SupportAttachment) => void;
   /** The file being opened (spinner on its button). */
   viewingId?: string | null;
+  /**
+   * Continues the previous message's block (same person, close in time):
+   * no name, no tail, closer to the one above — like WhatsApp.
+   */
+  continued?: boolean;
 };
 
 /**
@@ -29,6 +34,7 @@ export function SupportMessageBubble({
   onOpenImage,
   onViewFile,
   viewingId,
+  continued = false,
 }: SupportMessageBubbleProps) {
   if (message.author === "SYSTEM") {
     return (
@@ -47,8 +53,15 @@ export function SupportMessageBubble({
   const files = message.attachments.filter((file) => !isImageAttachment(file));
 
   return (
-    <Box className={cn("flex flex-col gap-1", fromCustomer ? "items-start" : "items-end")}>
-      {author && (
+    <Box
+      className={cn(
+        "flex flex-col gap-1",
+        fromCustomer ? "items-start" : "items-end",
+        // The list spaces items 0.75rem apart (space-y-3); a continuation sits 0.25rem below.
+        continued && "!mt-1",
+      )}
+    >
+      {author && !continued && (
         <Text size="xs" tone="muted" weight="medium" className="px-1">
           {author}
         </Text>
@@ -56,11 +69,13 @@ export function SupportMessageBubble({
       <Box
         className={cn(
           "max-w-[85%] space-y-2 rounded-2xl px-3 py-2 lg:max-w-[75%]",
+          // The squared corner is the "tail": only the first of a block has it.
           fromCustomer
-            ? "rounded-bl-sm border bg-card"
-            : message.author === "BOT"
-              ? "rounded-br-sm bg-foreground/[0.06]"
-              : "rounded-br-sm bg-foreground/[0.11]",
+            ? cn("border bg-card", !continued && "rounded-tl-none")
+            : cn(
+                message.author === "BOT" ? "bg-foreground/[0.06]" : "bg-foreground/[0.11]",
+                !continued && "rounded-tr-none",
+              ),
           failed && "ring-1 ring-destructive/60",
         )}
       >

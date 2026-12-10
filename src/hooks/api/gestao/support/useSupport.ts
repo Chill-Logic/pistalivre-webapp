@@ -118,7 +118,7 @@ export function useAssumeSupportTicket(id: string) {
     mutationFn: () => supportService.assume(id),
     onSuccess: (ticket) => {
       applyTicket(queryClient, ticket);
-      toast.success("Atendimento assumido. O estagiário para de responder.");
+      toast.success("Atendimento assumido. O Livrinho para de responder.");
     },
     onError: (error) => {
       if (!onTaken(queryClient, error)) toast.error(errorMessage(error));
@@ -126,14 +126,14 @@ export function useAssumeSupportTicket(id: string) {
   });
 }
 
-/** "Devolver ao estagiário": the bot answers again. */
+/** "Devolver ao Livrinho": the bot answers again. */
 export function useGiveBackSupportTicket(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => supportService.giveBack(id),
     onSuccess: (ticket) => {
       applyTicket(queryClient, ticket);
-      toast.success("Atendimento devolvido ao estagiário.");
+      toast.success("Atendimento devolvido ao Livrinho.");
     },
     onError: (error) => {
       if (!onTaken(queryClient, error)) toast.error(errorMessage(error));

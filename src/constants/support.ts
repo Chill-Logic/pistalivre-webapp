@@ -4,6 +4,12 @@ import type { SupportCounts, SupportMetricsPeriod, SupportStatusFilter } from "@
 export const SUPPORT_PAGE_SIZE = 30;
 
 /**
+ * Messages of the same person this close together read as one block, like
+ * WhatsApp: the name and the bubble's tail only on the first.
+ */
+export const SUPPORT_GROUP_GAP_MS = 10 * 60_000;
+
+/**
  * How often the reply box tells the customer "digitando…" while the text
  * changes. The bridge keeps it ~8 s after each ping, so a steady typist
  * never blinks and a pause fades it.
@@ -14,7 +20,7 @@ export const SUPPORT_TYPING_PING_MS = 5_000;
 export const SUPPORT_WAIT_ALERT_MINUTES = 15;
 
 /** Who replied: the bot's name in the conversations. */
-export const SUPPORT_BOT_NAME = "Estagiário";
+export const SUPPORT_BOT_NAME = "Livrinho Assistente";
 
 /** A STAFF message without a user behind it came from the company phone. */
 export const SUPPORT_PHONE_STAFF_NAME = "Equipe (celular)";
@@ -35,7 +41,7 @@ export const SUPPORT_TABS: {
 }[] = [
   { value: "waiting", label: "Aguardando a equipe", count: (c) => c.waiting },
   { value: "human", label: "Meus atendimentos", count: (c) => c.human },
-  { value: "bot", label: "Estagiário", count: (c) => c.bot },
+  { value: "bot", label: "Livrinho", count: (c) => c.bot },
   { value: "closed", label: "Encerrados", count: (c) => c.closed },
   { value: "all", label: "Todos", count: (c) => c.open + c.closed },
 ];

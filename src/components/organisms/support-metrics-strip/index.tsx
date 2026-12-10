@@ -78,7 +78,7 @@ export function SupportMetricsStrip({ period, onPeriodChange }: SupportMetricsSt
           </Col>
           <Col {...METRIC_SPANS}>
             <SupportMetric
-              label="Resolvidos pelo estagiário"
+              label="Resolvidos pelo Livrinho"
               value={data.botResolutionRate === null ? "—" : formatPercent(data.botResolutionRate)}
               hint={pluralize(data.resolvedByBot, "atendimento", "atendimentos")}
             />

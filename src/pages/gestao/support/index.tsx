@@ -39,7 +39,7 @@ import type { SupportStatusFilter } from "@/types/support";
 
 /**
  * Atendimento: the customers' WhatsApp conversations with the bot
- * ("Estagiário") and the team, Chatwoot style. Desktop = list, conversation
+ * ("Livrinho Assistente") and the team, Chatwoot style. Desktop = list, conversation
  * and side panel side by side; phone = the list, and a conversation opens
  * full screen (its side panel becomes a drawer). `?id=` opens one (the link
  * of the notices and the bell).

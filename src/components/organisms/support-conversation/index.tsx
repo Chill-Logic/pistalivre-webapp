@@ -21,6 +21,7 @@ import { SupportCloseDialog } from "@/components/organisms/support-close-dialog"
 import { SUPPORT_PHONE_STAFF_NAME } from "@/constants/support";
 import {
   canAssumeSupport,
+  continuesSupportBlock,
   isImageAttachment,
   isSupportProviderError,
   lastCustomerMessageId,
@@ -192,7 +193,7 @@ export function SupportConversation({
                 disabled={busy}
               >
                 {giveBack.isPending ? <Spinner /> : <Undo2 />}
-                Devolver ao estagiário
+                Devolver ao Livrinho
               </Button>
               <SupportCloseDialog
                 ticketId={ticket.id}
@@ -236,6 +237,7 @@ export function SupportConversation({
               ) : (
                 <SupportMessageBubble
                   message={entry.message}
+                  continued={continuesSupportBlock(entry, previous, !newDay)}
                   onOpenImage={openImage}
                   onViewFile={(file) => view.mutate(file)}
                   viewingId={view.isPending ? view.variables?.id : null}

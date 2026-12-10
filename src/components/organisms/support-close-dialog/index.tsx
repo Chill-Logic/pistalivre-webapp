@@ -27,7 +27,7 @@ type SupportCloseDialogProps = {
 
 /**
  * "Encerrar atendimento" with an optional note (stays on the ticket for the
- * team) and the goodbye the Estagiário sends (on by default). The customer's next message opens a new protocol.
+ * team) and the goodbye the Livrinho sends (on by default). The customer's next message opens a new protocol.
  */
 export function SupportCloseDialog({
   ticketId,
@@ -88,7 +88,7 @@ export function SupportCloseDialog({
           />
           <SwitchField
             label="Enviar despedida ao cliente"
-            hint="O estagiário agradece a conversa e diz que é só chamar por aqui."
+            hint="O Livrinho agradece a conversa e diz que é só chamar por aqui."
             checked={farewell}
             onChange={setFarewell}
             disabled={close.isPending}

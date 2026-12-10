@@ -8,7 +8,7 @@ import type {
 } from "@/types/support";
 
 /**
- * Atendimento: the WhatsApp conversations (bot "Estagiário" + team). Every
+ * Atendimento: the WhatsApp conversations (bot "Livrinho Assistente" + team). Every
  * action answers the updated ticket, so the screen needs no extra round trip.
  */
 export const supportService = {
@@ -37,7 +37,7 @@ export const supportService = {
     );
     return data;
   },
-  /** Back to the bot ("Devolver ao estagiário"). */
+  /** Back to the bot ("Devolver ao Livrinho"). */
   async giveBack(id: string) {
     const { data } = await http.post<SupportTicketDetail>(
       `/support/tickets/${id}/return`,

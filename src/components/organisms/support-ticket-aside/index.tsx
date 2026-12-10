@@ -112,7 +112,7 @@ export function SupportTicketAside({ ticket, hrefFor, className }: SupportTicket
           <InfoItem label="Aberto" span={12}>
             {stamp(ticket.openedAt)}
           </InfoItem>
-          <InfoItem label="1ª resposta do estagiário" span={12}>
+          <InfoItem label="1ª resposta do Livrinho" span={12}>
             {stampAfter(ticket.firstBotReplyAt, ticket.openedAt)}
           </InfoItem>
           <InfoItem label="Pediu a equipe" span={12} multiline>

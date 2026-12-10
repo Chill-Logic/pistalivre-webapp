@@ -1,4 +1,4 @@
-/** Atendimento: WhatsApp conversations of customers with the bot ("Estagiário") and the team. */
+/** Atendimento: WhatsApp conversations of customers with the bot ("Livrinho Assistente") and the team. */
 
 export type SupportTicketStatus = "BOT" | "WAITING_TEAM" | "HUMAN" | "CLOSED";
 

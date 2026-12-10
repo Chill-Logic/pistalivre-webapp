@@ -23,7 +23,7 @@ import { cn } from "@/utils/cn";
 const EMPTY: Record<SupportStatusFilter, string> = {
   waiting: "Ninguém aguardando a equipe",
   human: "Nenhum atendimento com você agora",
-  bot: "O estagiário não está atendendo ninguém",
+  bot: "O Livrinho não está atendendo ninguém",
   closed: "Nenhum atendimento encerrado",
   open: "Nenhum atendimento aberto",
   all: "Nenhum atendimento ainda",
@@ -67,7 +67,7 @@ export function SupportTicketList({
         <Box
           role="group"
           aria-label="Situação"
-          // Wraps instead of scrolling sideways: a hidden scroll left "Estagiário",
+          // Wraps instead of scrolling sideways: a hidden scroll left "Livrinho",
           // "Encerrados" and "Todos" out of sight in the narrow column.
           className="flex flex-wrap gap-1.5"
         >
