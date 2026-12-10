@@ -19,8 +19,10 @@ import { Text } from "@/components/atoms/text";
 import { InfoItem } from "@/components/molecules/info-item";
 import { STATEMENT_TONE_BADGE } from "@/constants/partner-statement";
 import type {
+  PartnerStatementCharge,
   PartnerStatementDocument,
   PartnerStatementLine,
+  PartnerStatementTone,
 } from "@/types/partner-statement";
 import { cn } from "@/utils/cn";
 import { formatCurrency } from "@/utils/format";
@@ -86,15 +88,51 @@ function MobileLine({ line }: { line: PartnerStatementLine }) {
   );
 }
 
+type Vehicle = PartnerStatementDocument["vehicles"][number];
+
+const TONE_TEXT: Record<PartnerStatementTone, "default" | "success" | "destructive"> = {
+  neutral: "default",
+  success: "success",
+  warning: "default",
+  danger: "destructive",
+};
+
+function ChargePayout({ charge }: { charge: PartnerStatementCharge }) {
+  return (
+    <Box className="text-right">
+      <Amount value={charge.payout} forecast={charge.forecast} />
+      {charge.note && (
+        <Text size="xs" tone="muted">
+          {charge.note}
+        </Text>
+      )}
+    </Box>
+  );
+}
+
+function VehicleFooter({ vehicle }: { vehicle: Vehicle }) {
+  return (
+    <>
+      <Text weight="semibold">Repasse do veículo</Text>
+      {(vehicle.forecast ?? 0) > 0 && (
+        <Text size="xs" tone="muted" className="italic">
+          + {formatCurrency(vehicle.forecast ?? 0)} previsto
+        </Text>
+      )}
+    </>
+  );
+}
+
 function VehiclesTable({ doc }: { doc: PartnerStatementDocument }) {
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Descrição</TableHead>
-          <TableHead className="text-right">Qtd.</TableHead>
-          <TableHead className="text-right">Valor por dia</TableHead>
+          <TableHead>Cobrança</TableHead>
+          <TableHead>Vence</TableHead>
           <TableHead className="text-right">Valor</TableHead>
+          <TableHead>Situação</TableHead>
+          <TableHead className="text-right">Repasse</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -103,7 +141,7 @@ function VehiclesTable({ doc }: { doc: PartnerStatementDocument }) {
             key={`${vehicle.plate}-head`}
             className="bg-foreground/[0.04] hover:bg-foreground/[0.04]"
           >
-            <TableCell colSpan={4} className="whitespace-normal">
+            <TableCell colSpan={5} className="whitespace-normal">
               <Text weight="semibold">
                 {vehicle.title} · {vehicle.plate}
               </Text>
@@ -112,9 +150,35 @@ function VehiclesTable({ doc }: { doc: PartnerStatementDocument }) {
               </Text>
             </TableCell>
           </TableRow>,
+          ...(vehicle.rentals ?? []).flatMap((group, g) => [
+            <TableRow key={`${vehicle.plate}-g${g}`} className="hover:bg-transparent">
+              <TableCell colSpan={5} className="pb-1 pt-4">
+                <Text size="sm" weight="semibold">
+                  {group.customer}
+                </Text>
+              </TableCell>
+            </TableRow>,
+            ...group.charges.map((charge, index) => (
+              <TableRow key={`${vehicle.plate}-g${g}-${index}`}>
+                <TableCell className="tabular-nums">{charge.period}</TableCell>
+                <TableCell className="tabular-nums">{charge.due}</TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {formatCurrency(charge.amount)}
+                </TableCell>
+                <TableCell className="min-w-44 whitespace-normal">
+                  <Text size="sm" tone={TONE_TEXT[charge.tone]}>
+                    {charge.situation}
+                  </Text>
+                </TableCell>
+                <TableCell className="min-w-32 whitespace-normal text-right">
+                  <ChargePayout charge={charge} />
+                </TableCell>
+              </TableRow>
+            )),
+          ]),
           ...vehicle.lines.map((line, index) => (
             <TableRow key={`${vehicle.plate}-${index}`}>
-              <TableCell className="w-full whitespace-normal">
+              <TableCell colSpan={2} className="w-full whitespace-normal">
                 <Text tone={isMuted(line) ? "muted" : "default"}>
                   {line.description}
                 </Text>
@@ -127,8 +191,8 @@ function VehiclesTable({ doc }: { doc: PartnerStatementDocument }) {
               <TableCell className="whitespace-nowrap text-right tabular-nums">
                 {quantityOf(line)}
               </TableCell>
-              <TableCell className="whitespace-nowrap text-right tabular-nums">
-                {line.unitValue !== null && formatCurrency(line.unitValue)}
+              <TableCell className="whitespace-nowrap tabular-nums">
+                {line.unitValue !== null && `${formatCurrency(line.unitValue)}/dia`}
               </TableCell>
               <TableCell className="text-right">
                 <Amount value={line.amount} forecast={line.kind === "FORECAST"} />
@@ -136,8 +200,8 @@ function VehiclesTable({ doc }: { doc: PartnerStatementDocument }) {
             </TableRow>
           )),
           <TableRow key={`${vehicle.plate}-total`}>
-            <TableCell colSpan={3}>
-              <Text weight="semibold">Repasse do veículo</Text>
+            <TableCell colSpan={4}>
+              <VehicleFooter vehicle={vehicle} />
             </TableCell>
             <TableCell className="text-right">
               <Amount value={vehicle.subtotal} strong />
@@ -162,12 +226,43 @@ function VehiclesList({ doc }: { doc: PartnerStatementDocument }) {
               {vehicle.contractLabel}
             </Text>
           </Box>
+          {(vehicle.rentals ?? []).map((group, g) => (
+            <Box key={g} className="border-b px-3 pt-3">
+              <Text size="sm" weight="semibold">
+                {group.customer}
+              </Text>
+              <List className="divide-y">
+                {group.charges.map((charge, index) => (
+                  <ListItem
+                    key={index}
+                    className="flex items-start justify-between gap-3 py-2"
+                  >
+                    <Box className="min-w-0 space-y-0.5">
+                      <Text size="sm" className="tabular-nums">
+                        {charge.period}
+                      </Text>
+                      <Text size="xs" tone="muted" className="tabular-nums">
+                        {formatCurrency(charge.amount)}
+                        {charge.due && ` · vence ${charge.due}`}
+                      </Text>
+                      <Text size="xs" tone={TONE_TEXT[charge.tone]}>
+                        {charge.situation}
+                      </Text>
+                    </Box>
+                    <ChargePayout charge={charge} />
+                  </ListItem>
+                ))}
+              </List>
+            </Box>
+          ))}
           <List className="divide-y px-3">
             {vehicle.lines.map((line, index) => (
               <MobileLine key={index} line={line} />
             ))}
-            <ListItem className="flex items-center justify-between gap-3 py-2">
-              <Text weight="semibold">Repasse do veículo</Text>
+            <ListItem className="flex items-start justify-between gap-3 py-2">
+              <Box>
+                <VehicleFooter vehicle={vehicle} />
+              </Box>
               <Amount value={vehicle.subtotal} strong />
             </ListItem>
           </List>
@@ -230,6 +325,12 @@ export function PartnerStatementDocumentView({
             )}
           </Box>
         </Box>
+
+        {doc.headline && (
+          <Text size="lg" weight="semibold" className="text-balance">
+            {doc.headline}
+          </Text>
+        )}
 
         {doc.draft && (
           <Alert variant="warning" role="status">

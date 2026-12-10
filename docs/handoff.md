@@ -141,6 +141,7 @@ Documento vivo para a sessão (Claude) que assumir o frontend. Atualize ao passa
   `partner-payout-summary`, `partner-payout-vehicle-card` e `usePartnerContractPayout`.
 
 - **Extrato do parceiro: previsto** (1.75.0, 10/12/2026, backend 1.89.0): linha `FORECAST` ("Previsto · vence dd/mm", uma por
+- **Extrato do parceiro por cobrança** (1.76.0, 10/12/2026, backend 1.90.0): o dono "não entendeu nada" do extrato por dias. Agora cada veículo lista as cobranças de cada locatário (Cobrança · Vence · Valor · Situação · Repasse), com o previsto em itálico e "entra em <mês>"/"entra quando pagar"; frase-resumo no topo (`headline`). Celular: cards por cobrança. Meses congelados antigos (sem `rentals`) seguem com as linhas de dia.
   cobrança; diária = uma linha) em cinza e itálico, fora dos totais; mês em andamento com Recebido até hoje + Previsto + Total
   previsto, e "Recebido … · previsto …" na lista de meses (`runningForecast`). "Fechamento" vem do servidor (`closingLabel`).
   Textos enxutos a pedido do dono ("muita poluição textual").

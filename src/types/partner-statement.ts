@@ -93,6 +93,24 @@ export type PartnerStatementLine = {
   amount: number | null;
 };
 
+/** One customer charge in the statement and what it gives the partner this month. */
+export type PartnerStatementCharge = {
+  period: string;
+  due: string | null;
+  /** Rent only (no fine nor interest). */
+  amount: number;
+  situation: string;
+  tone: PartnerStatementTone;
+  payout: number | null;
+  forecast: boolean;
+  note: string | null;
+};
+
+export type PartnerStatementRentalGroup = {
+  customer: string;
+  charges: PartnerStatementCharge[];
+};
+
 /** The month's statement, ready to draw (the same model as the PDF). */
 export type PartnerStatementDocument = {
   audience: "staff" | "partner";
@@ -110,12 +128,18 @@ export type PartnerStatementDocument = {
   /** The "Fechamento" field; null in the running month (absent on API < 1.89.0). */
   closingLabel?: string | null;
   draft: boolean;
+  /** The month in one sentence (absent on API < 1.90.0). */
+  headline?: string;
   vehicles: {
     title: string;
     plate: string;
     contractLabel: string;
+    /** The customers' charges (absent on API < 1.90.0 / empty on months frozen before it: then `lines`). */
+    rentals?: PartnerStatementRentalGroup[];
     lines: PartnerStatementLine[];
     subtotal: number;
+    /** What the forecast charges add when paid. */
+    forecast?: number;
   }[];
   summary: { label: string; detail: string | null; amount: number; strong: boolean }[];
   payments: { paidAt: string; amount: number; total: number; notes: string | null }[];
