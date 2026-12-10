@@ -1,7 +1,7 @@
 import type { DocumentFile, DocumentOwnerType } from "@/types/document";
 
 export type SignatureStatus =
-  "DRAFT" | "SENT" | "SIGNED" | "REFUSED" | "CANCELED";
+  "DRAFT" | "SENDING" | "SENT" | "SIGNED" | "REFUSED" | "CANCELED";
 
 export type SignerStatus = "PENDING" | "SIGNED" | "REFUSED";
 
