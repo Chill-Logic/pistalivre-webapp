@@ -58,7 +58,11 @@ export const rentalsService = {
   },
   /** "Registrar retirada" (activates the rental) or, active, corrects the date. */
   async registerHandover(id: string, input: { date: string }) {
-    const { data } = await http.post<RentalRecord>(`/rentals/${id}/handover`, input);
+    // The rental with the signature fields (handoverWarning), no documents.
+    const { data } = await http.post<Omit<RentalDetail, "documents">>(
+      `/rentals/${id}/handover`,
+      input,
+    );
     return data;
   },
   /** What terminating on `date` would do (charges to cancel, automation). */

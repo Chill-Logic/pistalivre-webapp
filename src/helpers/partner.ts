@@ -75,36 +75,36 @@ export function contractTerms(
 /**
  * The fixed payout restated: "Repasse de até R$ 1.000,00 por veículo/mês" and,
  * with the company's fee on it, ", menos 5% da empresa (R$ 950,00)" — the net
- * per vehicle is only the cap minus the fee (the month's math is the server's).
+ * comes ready from the server (`netFixedPayout`), never computed here.
  */
 export function fixedPayoutText(contract: {
   fixedPayout?: number | null;
   adminFeePercent?: number | null;
+  netFixedPayout?: number | null;
 }) {
-  const cap = contract.fixedPayout ?? 0;
-  const base = `Repasse de até ${formatCurrency(cap)} por veículo/mês`;
+  const base = `Repasse de até ${formatCurrency(contract.fixedPayout ?? 0)} por veículo/mês`;
   const fee = contract.adminFeePercent ?? 0;
   if (!fee) return base;
-  const net = cap * (1 - fee / 100);
-  return `${base}, menos ${formatPercent(fee)} da empresa (${formatCurrency(net)})`;
+  const net =
+    contract.netFixedPayout != null
+      ? ` (${formatCurrency(contract.netFixedPayout)})`
+      : "";
+  return `${base}, menos ${formatPercent(fee)} da empresa${net}`;
+}
+
+/** " · Manutenção: 10% da conta da oficina do mês" — the server's wording (fixed payout). */
+export function maintenanceRuleSuffix(contract: {
+  maintenanceRule?: string | null;
+}) {
+  return contract.maintenanceRule
+    ? ` · Manutenção: ${contract.maintenanceRule}`
+    : "";
 }
 
 /**
  * The contract as a PATCH body: the API replaces the terms (and a missing
  * status means DRAFT), so a situation change resends everything as it is.
  */
-/** ", menos 10% da manutenção do mês" / ", menos a manutenção do mês + 10%" (fixed payout). */
-export function maintenanceRuleSuffix(contract: {
-  maintenanceFeePercent?: number | null;
-  maintenanceMode?: string | null;
-}) {
-  const pct = contract.maintenanceFeePercent ?? 0;
-  if (contract.maintenanceMode === "COST_PLUS_FEE") {
-    return `, menos a manutenção do mês + ${formatPercent(pct)}`;
-  }
-  return pct ? `, menos ${formatPercent(pct)} da manutenção do mês` : "";
-}
-
 export function contractInputOf(
   contract: PartnerContract,
   changes: Partial<PartnerContractInput> = {},

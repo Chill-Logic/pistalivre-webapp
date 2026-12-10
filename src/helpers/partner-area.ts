@@ -76,21 +76,20 @@ export function contractTerms(contract: PartnerAreaTerms, label: LabelFn) {
       value: `${formatCurrency(contract.fixedPayout ?? 0)} por veículo/mês, proporcional aos dias alugados`,
     });
     if (contract.adminFeePercent) {
-      // Display only: the cap minus the fee per vehicle (the month is the server's).
+      // The net per vehicle comes ready from the server (netFixedPayout).
       const net =
-        (contract.fixedPayout ?? 0) * (1 - contract.adminFeePercent / 100);
+        contract.netFixedPayout != null
+          ? `: você recebe até ${formatCurrency(contract.netFixedPayout)} por veículo/mês`
+          : "";
       terms.push({
         label: "Taxa da locadora",
-        value: `${formatPercent(contract.adminFeePercent)} do repasse: você recebe até ${formatCurrency(net)} por veículo/mês`,
+        value: `${formatPercent(contract.adminFeePercent)} do repasse${net}`,
       });
     }
-    if (contract.maintenanceMode === "COST_PLUS_FEE" || contract.maintenanceFeePercent)
+    if (contract.maintenanceRule)
       terms.push({
-        label: "Manutenção",
-        value:
-          contract.maintenanceMode === "COST_PLUS_FEE"
-            ? `O custo do mês + ${formatPercent(contract.maintenanceFeePercent ?? 0)}, descontado do repasse`
-            : `${formatPercent(contract.maintenanceFeePercent ?? 0)} do custo do mês, descontado do repasse`,
+        label: "Manutenção no repasse",
+        value: contract.maintenanceRule,
       });
   } else if (contract.type === "INVESTMENT") {
     if (contract.sharePercent !== null) {

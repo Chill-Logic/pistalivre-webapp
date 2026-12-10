@@ -80,7 +80,7 @@ export function documentOwnerHref(type: DocumentOwnerType, id: string) {
  * Statuses where the request is still going (draft or sent): the API refuses
  * a second request for the same PDF (409), as the domain's live index does.
  */
-const LIVE_SIGNATURE_STATUSES: SignatureStatus[] = ["DRAFT", "SENT"];
+const LIVE_SIGNATURE_STATUSES: SignatureStatus[] = ["DRAFT", "SENDING", "SENT"];
 
 /** Only PDFs go to signature (the one format we issue for it). */
 export function isPdfDocument(document: DocumentFile) {

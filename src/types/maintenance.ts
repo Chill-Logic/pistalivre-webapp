@@ -3,6 +3,9 @@ import type { DocumentFile } from "@/types/document";
 export type MaintenanceType =
   "PREVENTIVE" | "CORRECTIVE" | "REVISION" | "OTHER";
 
+/** Who paid the shop (stored since 09/12/2026; reimbursement state is apart). */
+export type MaintenancePaidBy = "COMPANY" | "CUSTOMER" | "CUSTOMER_REIMBURSABLE";
+
 export type MaintenanceVehicle = { id: string; plate: string; label: string };
 
 export type MaintenanceListItem = {
@@ -19,6 +22,7 @@ export type MaintenanceListItem = {
   provider: string | null;
   /** CUSTOMER = the renter registered (and paid) it in the portal. */
   registeredBy: "STAFF" | "CUSTOMER";
+  paidBy: MaintenancePaidBy;
   vehicle: MaintenanceVehicle;
   rental: { id: string; code: string } | null;
 };
@@ -80,6 +84,7 @@ export type MaintenanceInput = {
   cost: number | null;
   provider: string | null;
   description: string | null;
+  paidBy: MaintenancePaidBy;
   /** Create only: the maintenance request it resolves (closed, km and photos copied). */
   maintenanceRequestId?: string;
 };

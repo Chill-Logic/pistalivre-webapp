@@ -98,6 +98,13 @@ export type PartnerContract = {
   fixedPayout: number | null;
   maintenanceFeePercent: number | null;
   maintenanceMode?: PartnerMaintenanceMode | null;
+  /**
+   * FIXED: `fixedPayout` minus the company's fee, rounded by the server
+   * (null otherwise; absent on an older API). Display only.
+   */
+  netFixedPayout?: number | null;
+  /** FIXED: the maintenance rule in words, ready to show (null otherwise). */
+  maintenanceRule?: string | null;
   calculatorScenario?: PartnerCalculatorScenario | null;
   payoutFrequency: PartnerPayoutFrequency;
   /** Monthly payout: day of the month (1–31). */

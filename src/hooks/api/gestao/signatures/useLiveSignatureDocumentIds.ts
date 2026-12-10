@@ -6,15 +6,15 @@ import { signaturesService } from "@/services/api/gestao/signatures.service";
 const LIVE_PAGE_SIZE = 100;
 
 /**
- * Ids of the PDFs that already have a LIVE signature request (draft or
- * sent): they can't take another one, so pickers leave them out.
+ * Ids of the PDFs that already have a LIVE signature request (draft, being
+ * sent or sent): they can't take another one, so pickers leave them out.
  */
 export function useLiveSignatureDocumentIds() {
   return useQuery({
     queryKey: [...queryKeys.signatures.all, "live-document-ids"],
     queryFn: async () => {
       const pages = await Promise.all(
-        (["DRAFT", "SENT"] as const).map((status) =>
+        (["DRAFT", "SENDING", "SENT"] as const).map((status) =>
           signaturesService.list({
             page: 1,
             pageSize: LIVE_PAGE_SIZE,

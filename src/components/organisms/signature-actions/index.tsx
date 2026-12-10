@@ -121,6 +121,9 @@ export function SignatureActions({
 }) {
   const isDraft = signature.status === "DRAFT";
   const isSent = signature.status === "SENT";
+  // The send is talking to the provider right now: nothing to do but wait
+  // (the API refuses cancel/delete/confirm meanwhile; a failure goes back to draft).
+  if (signature.status === "SENDING") return null;
   const imported = signature.source === "IMPORTED";
   const id = signature.id;
 

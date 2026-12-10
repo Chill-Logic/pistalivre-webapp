@@ -20,6 +20,7 @@ export const LABEL_MAPS = {
   maintenanceType: "MAINTENANCE_TYPE_LABELS",
   maintenanceService: "MAINTENANCE_SERVICE_LABELS",
   maintenancePayer: "MAINTENANCE_PAYER_LABELS",
+  maintenancePaidBy: "MAINTENANCE_PAID_BY_LABELS",
   maintenanceRequestStatus: "MAINTENANCE_REQUEST_STATUS_LABELS",
   maintenanceRequestOrigin: "MAINTENANCE_REQUEST_ORIGIN_LABELS",
   maintenanceRequestKind: "MAINTENANCE_REQUEST_KIND_LABELS",
