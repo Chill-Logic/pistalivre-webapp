@@ -140,6 +140,7 @@ import { LegacyRedirect } from "@/components/molecules/legacy-redirect";
 import { RealmPrefixRedirect } from "@/components/molecules/realm-prefix-redirect";
 import { LoginPage } from "@/pages/gestao/login";
 import { NotFoundPage } from "@/pages/comum/not-found";
+import { RouteErrorPage } from "@/pages/comum/route-error";
 import type { Realm } from "@/types/auth";
 
 /** Partner area: read only, the partner's vehicles and their rentals. */
@@ -454,7 +455,14 @@ function routesForHost(realm: Realm | null): RouteObject[] {
   ];
 }
 
+/** One pathless root so any route error (a page chunk gone after a deploy, a
+ * render crash) lands on `RouteErrorPage` instead of the blank default. */
 export const router = createBrowserRouter([
-  ...routesForHost(HOST_REALM),
-  { path: "*", element: <NotFoundPage /> },
+  {
+    errorElement: <RouteErrorPage />,
+    children: [
+      ...routesForHost(HOST_REALM),
+      { path: "*", element: <NotFoundPage /> },
+    ],
+  },
 ]);
