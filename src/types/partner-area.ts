@@ -74,6 +74,13 @@ export type PartnerAreaContract = {
   fixedPayout?: number | null;
   maintenanceFeePercent?: number | null;
   maintenanceMode?: "COST_SHARE" | "COST_PLUS_FEE" | null;
+  /**
+   * FIXED: `fixedPayout` minus the company's fee, rounded by the server
+   * (null otherwise; absent on an older API). Display only.
+   */
+  netFixedPayout?: number | null;
+  /** FIXED: the maintenance rule in words, ready to show (null otherwise). */
+  maintenanceRule?: string | null;
   payoutFrequency: PartnerPayoutFrequency;
   payoutDay: number | null;
   payoutWeekday: number | null;
@@ -100,6 +107,8 @@ export type PartnerAreaTerms = Pick<
   | "fixedPayout"
   | "maintenanceFeePercent"
   | "maintenanceMode"
+  | "netFixedPayout"
+  | "maintenanceRule"
   | "payoutFrequency"
   | "payoutDay"
   | "payoutWeekday"

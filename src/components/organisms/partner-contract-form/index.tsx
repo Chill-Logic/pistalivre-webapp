@@ -79,11 +79,17 @@ function maintenanceModeOptions(percent: string, who = "Dono") {
   ];
 }
 
-/** Fixed payout minus the company's fee on it, for the helper line only. */
-function netPayoutOf(fixedPayout: number | null, feePercent: string) {
+/**
+ * PREVIEW while typing (nothing saved yet): the fixed payout minus the
+ * company's fee, for the helper line only. Mirrors the server's
+ * `netFixedPayout` (core/partners/partner-fixed-terms.ts: cap - cap * fee,
+ * rounded to the cent); saved contracts show the server's value instead.
+ */
+function netPayoutPreview(fixedPayout: number | null, feePercent: string) {
   if (!fixedPayout) return null;
-  const pct = parsePercentInput(feePercent) ?? 0;
-  return fixedPayout * (1 - pct / 100);
+  const cap = Math.max(0, fixedPayout);
+  const pct = Math.max(0, parsePercentInput(feePercent) || 0);
+  return Math.round((cap - cap * (pct / 100)) * 100) / 100;
 }
 
 const PAYOUT_DAYS = [
@@ -165,7 +171,7 @@ export function PartnerContractForm({
     shareBase,
     watch("payoutMode"),
   );
-  const netPayout = netPayoutOf(
+  const netPayout = netPayoutPreview(
     watch("fixedPayout"),
     watch("adminFeePercent") ?? "",
   );

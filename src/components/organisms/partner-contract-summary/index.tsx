@@ -79,18 +79,15 @@ export function PartnerContractSummary({
               </InfoItem>
               <InfoItem span={6} lg={4} label="Taxa da empresa sobre o repasse">
                 {contract.adminFeePercent
-                  ? `${formatPercent(contract.adminFeePercent)} · recebe até ${formatCurrency(
-                      (contract.fixedPayout ?? 0) *
-                        (1 - contract.adminFeePercent / 100),
-                    )}`
+                  ? `${formatPercent(contract.adminFeePercent)}${
+                      contract.netFixedPayout != null
+                        ? ` · recebe até ${formatCurrency(contract.netFixedPayout)}`
+                        : ""
+                    }`
                   : "—"}
               </InfoItem>
               <InfoItem span={6} lg={4} label="Conta da oficina no repasse">
-                {contract.maintenanceMode === "COST_PLUS_FEE"
-                  ? `A conta inteira + ${formatPercent(contract.maintenanceFeePercent ?? 0)}`
-                  : contract.maintenanceFeePercent
-                    ? `${formatPercent(contract.maintenanceFeePercent)} da conta da oficina`
-                    : "A empresa paga a oficina"}
+                {contract.maintenanceRule ?? "—"}
               </InfoItem>
             </>
           ) : isInvestment ? (
