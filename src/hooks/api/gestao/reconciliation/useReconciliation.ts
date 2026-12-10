@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { queryKeys } from "@/constants/query-keys";
 import { reconciliationService } from "@/services/api/gestao/reconciliation.service";
-import type { ReconciliationView } from "@/types/reconciliation";
+import type { ReconciliationAcceptInput, ReconciliationView } from "@/types/reconciliation";
 
 /** Suggestions of the Financeiro; a pix landing (bank.updated) refreshes them live. */
 export function useReconciliationSuggestions() {
@@ -44,5 +44,28 @@ export function useDismissReconciliation() {
       toast.error("Não foi possível dispensar a sugestão");
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
+  });
+}
+
+/**
+ * Accepts a suggestion through the reconciliation door, which records the
+ * bank line used (the same pix twice → 409, shown by the dialog). Refreshes
+ * what a receipt or a settlement changes: the Financeiro, the rental's
+ * billing/charges, the dashboard and the customer.
+ */
+export function useAcceptReconciliation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ input, key }: { input: ReconciliationAcceptInput; key: string }) =>
+      reconciliationService.accept(input, key),
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.finance.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.rentals.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.customers.all });
+      toast.success(result.kind === "receipt" ? "Pix registrado" : "Baixa registrada");
+    },
+    // A failure that is not a field (e.g. "already reconciled") may mean the list is stale.
+    onError: () => queryClient.invalidateQueries({ queryKey: queryKeys.finance.reconciliation() }),
   });
 }

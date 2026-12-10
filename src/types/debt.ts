@@ -124,6 +124,9 @@ export type DebtFilters = {
 export type DebtPaymentInput = {
   amount: number;
   paidAt: string;
+  /** The plan installment being paid: without `surcharge`, the server makes the excess the fee. */
+  installment?: number;
+  /** Only when the person typed it (0 included); absent = the server's split. */
   surcharge?: number;
   discount?: number;
   barcode?: string;
@@ -156,12 +159,23 @@ export type DebtPreview = {
 
 export type DebtPaymentPreviewInput = {
   amount: number;
+  /** The plan installment being paid (the server splits what passes it into fee). */
+  installment?: number;
+  /** Only when typed; absent = the server's split. */
   surcharge?: number;
   discount?: number;
 };
 
 /** What a payment would leave open (by the server). */
 export type DebtPaymentPreview = {
+  /** The fee part of the amount, as the POST will record it. */
+  surcharge: number;
+  /** The fee came from the rule (excess over the installment), not typed. */
+  surchargeAuto: boolean;
+  /** How much the amount passes the installment's open value. */
+  excess: number;
+  /** What is still open on the chosen installment (null = "outro valor"). */
+  installmentDue: number | null;
   outstanding: number;
   amortized: number;
   remaining: number;

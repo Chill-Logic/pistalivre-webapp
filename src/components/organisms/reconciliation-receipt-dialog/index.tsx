@@ -1,4 +1,3 @@
-import { useQueryClient } from "@tanstack/react-query";
 import { HandCoins } from "lucide-react";
 import { useState } from "react";
 import { Alert } from "@/components/atoms/alert";
@@ -13,9 +12,8 @@ import {
   DialogTrigger,
 } from "@/components/atoms/dialog";
 import { Spinner } from "@/components/atoms/spinner";
-import { queryKeys } from "@/constants/query-keys";
 import { moneyErrorMessage } from "@/helpers/money-errors";
-import { useAddRentReceipt } from "@/hooks/api/gestao/rentals/useBillingMutations";
+import { useAcceptReconciliation } from "@/hooks/api/gestao/reconciliation/useReconciliation";
 import { useIdempotencyKey } from "@/hooks/ui/useIdempotencyKey";
 import type { BankCredit } from "@/types/reconciliation";
 import { formatCalendarDate, formatCurrency } from "@/utils/format";
@@ -29,11 +27,11 @@ type ReconciliationReceiptDialogProps = {
 /**
  * Accepting a suggestion of a daily rental: the pix of the statement becomes
  * a "pix recebido" of the rental (value + day, as on the bank), which pays the
- * oldest open days first. One confirmation, nothing to type.
+ * oldest open days first. One confirmation, nothing to type. The receipt keeps
+ * the bank line it came from: the same pix cannot be registered twice.
  */
 export function ReconciliationReceiptDialog({ credit, rentalId, rentalCode }: ReconciliationReceiptDialogProps) {
-  const queryClient = useQueryClient();
-  const add = useAddRentReceipt(rentalId);
+  const add = useAcceptReconciliation();
   const idempotency = useIdempotencyKey();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -44,16 +42,17 @@ export function ReconciliationReceiptDialog({ credit, rentalId, rentalCode }: Re
       {
         key: idempotency.key,
         input: {
+          bankKey: credit.key,
+          targetKey: `receipt:${rentalId}`,
           amount: credit.amount,
-          receivedAt: credit.date,
-          notes: `Conciliado do extrato do Inter — ${credit.payerName}`,
+          date: credit.date,
+          payerName: credit.payerName,
         },
       },
       {
         onSuccess: () => {
           idempotency.renew();
           setOpen(false);
-          queryClient.invalidateQueries({ queryKey: queryKeys.finance.all });
         },
         onError: (e) => setError(moneyErrorMessage(e)),
       },

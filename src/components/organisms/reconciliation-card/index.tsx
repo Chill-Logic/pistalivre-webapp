@@ -22,7 +22,8 @@ import { pluralize } from "@/utils/text";
  */
 export function ReconciliationCard({ view }: { view: ReconciliationView }) {
   const dismiss = useDismissReconciliation();
-  if (view.suggestions.length === 0 && !view.error) return null;
+  const warnings = view.warnings ?? [];
+  if (view.suggestions.length === 0 && !view.error && warnings.length === 0) return null;
 
   const accept = (s: ReconSuggestion) => {
     const target = s.targets[0];
@@ -47,6 +48,7 @@ export function ReconciliationCard({ view }: { view: ReconciliationView }) {
         }}
         initial={{ paidValue: s.credit.amount, paidAt: s.credit.date }}
         trigger={{ label: "Dar baixa", variant: "default" }}
+        bankLine={{ key: s.credit.key, payerName: s.credit.payerName }}
       />
     );
   };
@@ -76,6 +78,12 @@ export function ReconciliationCard({ view }: { view: ReconciliationView }) {
           ) : (
             <Alert variant="warning">
               Não foi possível ler o extrato do Inter agora. Tente de novo em alguns minutos.
+            </Alert>
+          ))}
+        {!view.error &&
+          warnings.map((warning) => (
+            <Alert key={warning} variant="warning">
+              {warning}
             </Alert>
           ))}
         <Box className="divide-y">
