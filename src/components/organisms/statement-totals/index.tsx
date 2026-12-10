@@ -14,7 +14,8 @@ import { pluralize } from "@/utils/text";
 /**
  * Closing of the period per account: inflow, outflow, result. Truncated totals
  * say "(parcial)" — a silently cut total is worse than none. Transfers between
- * our own accounts are out of the totals and reported apart.
+ * our own accounts are out of the totals and reported apart. A source that
+ * came incomplete (the API's `warnings`) says what, above the totals.
  */
 export function StatementTotals({
   sources,
@@ -32,6 +33,13 @@ export function StatementTotals({
           {label(LABEL_MAPS.statementSource, source.source)}: {source.error}
         </Alert>
       ))}
+      {working.flatMap((source) =>
+        (source.warnings ?? []).map((warning) => (
+          <Alert key={`${source.source}:${warning}`} variant="warning">
+            {label(LABEL_MAPS.statementSource, source.source)}: {warning}
+          </Alert>
+        )),
+      )}
       <Row className="gap-y-4">
         {working.map(({ source, totals, truncated }) => {
           const partial = truncated ? " (parcial)" : "";

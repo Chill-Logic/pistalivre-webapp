@@ -19,6 +19,7 @@ import { MoneyField } from "@/components/molecules/money-field";
 import { toApiError } from "@/helpers/api-error";
 import { moneyErrorMessage } from "@/helpers/money-errors";
 import { useSettleCharge } from "@/hooks/api/gestao/charges/useChargeMutations";
+import { useAcceptReconciliation } from "@/hooks/api/gestao/reconciliation/useReconciliation";
 import { useIdempotencyKey } from "@/hooks/ui/useIdempotencyKey";
 import type { Charge } from "@/types/rental";
 import { todayInBrasilia } from "@/utils/date";
@@ -47,10 +48,18 @@ type ChargeSettleDialogProps = {
   initial?: { paidValue: number; paidAt: string };
   /** The button: defaults to an outline "Dar baixa". */
   trigger?: { label: string; variant?: "default" | "outline" };
+  /**
+   * Settling FROM a bank line ("Pix para conciliar"): goes through the
+   * reconciliation door, which records the line used (the same pix twice is
+   * refused).
+   */
+  bankLine?: { key: string; payerName: string };
 };
 
-export function ChargeSettleDialog({ charge, initial, trigger }: ChargeSettleDialogProps) {
-  const settle = useSettleCharge(charge.id, charge.rentalId);
+export function ChargeSettleDialog({ charge, initial, trigger, bankLine }: ChargeSettleDialogProps) {
+  const direct = useSettleCharge(charge.id, charge.rentalId);
+  const reconcile = useAcceptReconciliation();
+  const settle = bankLine ? reconcile : direct;
   const idempotency = useIdempotencyKey();
   const atAsaas = charge.channel === "asaas";
   const [open, setOpen] = useState(false);
@@ -79,7 +88,44 @@ export function ChargeSettleDialog({ charge, initial, trigger }: ChargeSettleDia
       next.paidAt = "A data não pode ser no futuro";
     setErrors(next);
     if (Object.keys(next).length > 0 || !paidValue) return;
-    settle.mutate(
+    const handlers = {
+      onSuccess: () => {
+        idempotency.renew();
+        setOpen(false);
+      },
+      onError: (error: unknown) => {
+        const fields = toApiError(error).fields ?? {};
+        // The reconciliation door names them amount/date.
+        const paidValueError = fields.paidValue ?? fields.amount;
+        const paidAtError = fields.paidAt ?? fields.date;
+        setErrors({
+          paidValue: paidValueError,
+          paidAt: paidAtError,
+          form:
+            paidValueError || paidAtError
+              ? undefined
+              : moneyErrorMessage(error),
+        });
+      },
+    };
+    if (bankLine) {
+      reconcile.mutate(
+        {
+          key: idempotency.key,
+          input: {
+            bankKey: bankLine.key,
+            targetKey: `settle:${charge.id}`,
+            amount: paidValue,
+            date: paidAt,
+            payerName: bankLine.payerName,
+            ...(atAsaas ? { notifyCustomer: notify } : {}),
+          },
+        },
+        handlers,
+      );
+      return;
+    }
+    direct.mutate(
       {
         key: idempotency.key,
         input: {
@@ -88,23 +134,7 @@ export function ChargeSettleDialog({ charge, initial, trigger }: ChargeSettleDia
           ...(atAsaas ? { notifyCustomer: notify } : {}),
         },
       },
-      {
-        onSuccess: () => {
-          idempotency.renew();
-          setOpen(false);
-        },
-        onError: (error) => {
-          const fields = toApiError(error).fields ?? {};
-          setErrors({
-            paidValue: fields.paidValue,
-            paidAt: fields.paidAt,
-            form:
-              fields.paidValue || fields.paidAt
-                ? undefined
-                : moneyErrorMessage(error),
-          });
-        },
-      },
+      handlers,
     );
   };
 

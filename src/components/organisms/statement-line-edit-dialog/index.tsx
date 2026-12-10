@@ -56,6 +56,7 @@ export function StatementLineEditDialog({ line }: { line: StatementLine }) {
       {
         source: line.source,
         transactionKey: line.key,
+        legacyKey: line.legacyKey,
         note: trimmed,
         internal,
         date: line.date,

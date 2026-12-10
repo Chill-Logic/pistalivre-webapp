@@ -1,6 +1,8 @@
 /** A pix that fell in the Inter account (only incoming money is reconciled). */
 export type BankCredit = {
   key: string;
+  /** The old composite key of the same line (null for most). */
+  legacyKey: string | null;
   date: string;
   amount: number;
   payerName: string;
@@ -40,4 +42,18 @@ export type ReconciliationView = {
   suggestions: ReconSuggestion[];
   /** The bank was down (or not set up): nothing to suggest, said out loud. */
   error: string | null;
+  /** The statement came incomplete (e.g. without payers): suggestions may be missing. */
+  warnings: string[];
+};
+
+/** POST /reconciliation/accept: accepts a suggestion and records the bank line used. */
+export type ReconciliationAcceptInput = {
+  bankKey: string;
+  /** `receipt:<rentalId>` or `settle:<paymentId>`. */
+  targetKey: string;
+  amount: number;
+  /** yyyy-mm-dd */
+  date: string;
+  payerName?: string;
+  notifyCustomer?: boolean;
 };
