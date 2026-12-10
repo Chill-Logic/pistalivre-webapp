@@ -20,7 +20,8 @@ export const NOTIFICATIONS_PAGE_SIZE = 30;
 /**
  * The bell, 30 at a time (scrolling to the end loads the next ones, by the
  * oldest createdAt). New notices arrive by socket (`notification.created`
- * refreshes it); the unread count comes with the first page.
+ * refreshes it, and a socket reconnection refreshes everything, so no
+ * polling); the unread count comes with the first page.
  */
 export function useNotifications() {
   return useInfiniteQuery({

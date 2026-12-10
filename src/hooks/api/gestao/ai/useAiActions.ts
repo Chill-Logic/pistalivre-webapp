@@ -4,7 +4,11 @@ import { queryKeys } from "@/constants/query-keys";
 import { errorMessage } from "@/helpers/api-error";
 import { aiService } from "@/services/api/gestao/ai.service";
 
-/** A proposal made outside (MCP) shows up on its own: the list refreshes. */
+/**
+ * A proposal made outside (MCP) shows up on its own: the list refreshes.
+ * Polling because the backend emits no socket event for AI actions yet
+ * (TODO back: an `ai_action.created`/`updated` DomainEvent would replace it).
+ */
 const REFRESH_MS = 15_000;
 
 /** "Ações da IA": the proposals waiting for this person, and confirming/cancelling them. */

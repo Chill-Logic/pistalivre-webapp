@@ -28,7 +28,11 @@ export function useTestGroupNotice() {
   });
 }
 
-/** Notices the group should have got but didn't (ADMIN). */
+/**
+ * Notices the group should have got but didn't (ADMIN). Polled because the
+ * backend emits no socket event when a group notice fails or is resent (TODO
+ * back: a `group_notice.updated` DomainEvent would replace the interval).
+ */
 export function useFailedGroupNotices() {
   return useQuery({
     queryKey: queryKeys.notifications.failedGroupNotices(),
