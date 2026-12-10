@@ -209,7 +209,7 @@ function DebtPaymentForm({
   const [paidAt, setPaidAt] = useState(() =>
     suggestedDay(initial, todayInBrasilia()),
   );
-  // Typed by hand; until then the surcharge follows the amount (below).
+  // Typed by hand; until then the server splits the amount (see the preview).
   const [typedSurcharge, setTypedSurcharge] = useState<number | null>(null);
   const [surchargeTyped, setSurchargeTyped] = useState(false);
   const [discount, setDiscount] = useState<number | null>(null);
@@ -222,31 +222,26 @@ function DebtPaymentForm({
     openInstallments.find((item) => String(item.number) === selected) ?? null;
 
   // Paying an installment with more than it asks for is the late fee: the
-  // excess fills "Multa/juros pagos" (it does not amortize). Splitting the
-  // typed amount, in cents; the balance itself is still the server's.
-  const excess =
-    current && amount
-      ? Math.max(0, Math.round(amount * 100) - Math.round(current.due * 100)) /
-        100
-      : 0;
-  const surcharge = surchargeTyped
-    ? typedSurcharge
-    : excess > 0
-      ? excess
-      : null;
-
-  // "Fica faltando X": the balance after this payment, by the server.
+  // SERVER splits it (the preview returns the fee) and applies the same rule
+  // on save. What the person types for the fee always wins (0 included).
+  const typedFee = surchargeTyped ? (typedSurcharge ?? 0) : undefined;
   const preview = useDebtPaymentPreview(
     debt.id,
     amount && amount > 0
       ? {
           amount,
-          ...(surcharge ? { surcharge } : {}),
+          ...(current ? { installment: current.number } : {}),
+          ...(typedFee !== undefined ? { surcharge: typedFee } : {}),
           ...(discount ? { discount } : {}),
         }
       : null,
   );
   const after = amount && amount > 0 ? preview.data : undefined;
+  const surcharge = surchargeTyped
+    ? typedSurcharge
+    : after?.surcharge
+      ? after.surcharge
+      : null;
 
   const pick = (value: string) => {
     setSelected(value);
@@ -303,7 +298,8 @@ function DebtPaymentForm({
         input: {
           amount,
           paidAt,
-          ...(surcharge ? { surcharge } : {}),
+          ...(current ? { installment: current.number } : {}),
+          ...(typedFee !== undefined ? { surcharge: typedFee } : {}),
           ...(discount ? { discount } : {}),
           ...(barcode.trim() ? { barcode: barcode.replace(/\s/g, "") } : {}),
           ...(notes.trim() ? { notes: notes.trim() } : {}),
@@ -450,11 +446,12 @@ function DebtPaymentForm({
               error={errors.discount}
             />
           </Col>
-          {!surchargeTyped && excess > 0 && current && (
+          {!surchargeTyped && after?.surchargeAuto && current && (
             <Col>
               <Text size="xs" tone="muted">
-                {formatCurrency(excess)} acima da parcela (
-                {formatCurrency(current.due)}) entraram como multa/juros.
+                {formatCurrency(after.excess)} acima da parcela (
+                {formatCurrency(after.installmentDue ?? current.due)}) entraram
+                como multa/juros.
               </Text>
             </Col>
           )}
