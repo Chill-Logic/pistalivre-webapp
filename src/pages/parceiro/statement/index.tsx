@@ -143,6 +143,7 @@ export function PartnerStatementPage() {
                   <PartnerAreaPayoutReceipts
                     contractId={contractId}
                     receipts={view.receipts}
+                    expenseReceipts={view.expenseReceipts}
                   />
                 }
               />

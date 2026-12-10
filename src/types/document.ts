@@ -60,6 +60,8 @@ export type DocumentOwnerType =
   | "DEBT_PAYMENT"
   /** Receipt of a payout paid to a partner. */
   | "PARTNER_PAYOUT_PAYMENT"
+  /** Receipt of a partner's expense the company paid (IPVA, fine). */
+  | "PARTNER_EXPENSE"
   | "CUSTOMER_DEBT"
   | "PAYMENT"
   | "CUSTOMER_DEBT"

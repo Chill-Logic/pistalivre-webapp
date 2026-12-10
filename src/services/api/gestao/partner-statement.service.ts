@@ -2,6 +2,8 @@ import { rethrowBlobError } from "@/helpers/api-error";
 import { http } from "@/services/http/client";
 import type {
   PartnerAccount,
+  PartnerExpense,
+  PartnerExpenseInput,
   PartnerPayoutInput,
   PartnerStatementView,
   PartnerViewAsResponse,
@@ -48,6 +50,37 @@ export const partnerStatementService = {
   async deletePayout(contractId: string, paymentId: string) {
     await http.delete(
       `/partner-contracts/${enc(contractId)}/payouts/${enc(paymentId)}`,
+    );
+  },
+  /** The partner's expenses the company paid, newest first. */
+  async expenses(contractId: string) {
+    const { data } = await http.get<{ items: PartnerExpense[] }>(
+      `/partner-contracts/${enc(contractId)}/expenses`,
+    );
+    return data.items;
+  },
+  async createExpense(contractId: string, input: PartnerExpenseInput) {
+    const { data } = await http.post<PartnerExpense>(
+      `/partner-contracts/${enc(contractId)}/expenses`,
+      input,
+    );
+    return data;
+  },
+  async updateExpense(
+    contractId: string,
+    expenseId: string,
+    input: PartnerExpenseInput,
+  ) {
+    const { data } = await http.put<PartnerExpense>(
+      `/partner-contracts/${enc(contractId)}/expenses/${enc(expenseId)}`,
+      input,
+    );
+    return data;
+  },
+  /** 204; its receipts go too. */
+  async deleteExpense(contractId: string, expenseId: string) {
+    await http.delete(
+      `/partner-contracts/${enc(contractId)}/expenses/${enc(expenseId)}`,
     );
   },
   /** ADMIN: a read-only, 2-hour partner token. */

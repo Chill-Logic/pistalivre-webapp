@@ -15,7 +15,10 @@ import { openBlobInNewTab } from "@/helpers/files";
 import { partnerViewAsUrl } from "@/helpers/partner-view-as";
 import { documentsService } from "@/services/api/gestao/documents.service";
 import { partnerStatementService } from "@/services/api/gestao/partner-statement.service";
-import type { PartnerPayoutInput } from "@/types/partner-statement";
+import type {
+  PartnerExpenseInput,
+  PartnerPayoutInput,
+} from "@/types/partner-statement";
 
 /** The account: every month (open, paid) and the payouts recorded. */
 export function usePartnerAccount(contractId: string) {
@@ -57,6 +60,9 @@ function useRefreshStatement(contractId: string) {
     });
     queryClient.invalidateQueries({
       queryKey: [...queryKeys.partners.all, "contract-statement", contractId],
+    });
+    queryClient.invalidateQueries({
+      queryKey: queryKeys.partners.contractExpenses(contractId),
     });
   };
 }
@@ -108,6 +114,65 @@ export function useDeletePartnerPayout(contractId: string) {
     onSuccess: () => {
       refresh();
       toast.success("Repasse excluído");
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  });
+}
+
+/** The partner's expenses the company paid (IPVA, fines…). */
+export function usePartnerExpenses(contractId: string) {
+  return useQuery({
+    queryKey: queryKeys.partners.contractExpenses(contractId),
+    queryFn: () => partnerStatementService.expenses(contractId),
+    enabled: Boolean(contractId),
+  });
+}
+
+/**
+ * Creates (no `expenseId`) or edits an expense, then sends the new receipts
+ * one by one. A receipt that fails keeps the expense.
+ */
+export function useSavePartnerExpense(contractId: string) {
+  const refresh = useRefreshStatement(contractId);
+  return useMutation({
+    mutationFn: ({
+      expenseId,
+      input,
+      receipts,
+    }: {
+      expenseId: string | null;
+      input: PartnerExpenseInput;
+      receipts: File[];
+    }) =>
+      saveWithAttachments({
+        save: () =>
+          expenseId
+            ? partnerStatementService.updateExpense(contractId, expenseId, input)
+            : partnerStatementService.createExpense(contractId, input),
+        files: receipts,
+        upload: (saved, file) =>
+          documentsService.upload({ type: "PARTNER_EXPENSE", id: saved.id }, file),
+      }),
+    onSuccess: ({ failed }, { expenseId }) => {
+      refresh();
+      const done = expenseId ? "Despesa salva" : "Despesa lançada";
+      if (failed.length > 0) {
+        toast.warning(
+          attachmentFailureMessage(done, failed, "Anexe de novo na despesa."),
+        );
+      } else toast.success(done);
+    },
+  });
+}
+
+export function useDeletePartnerExpense(contractId: string) {
+  const refresh = useRefreshStatement(contractId);
+  return useMutation({
+    mutationFn: (expenseId: string) =>
+      partnerStatementService.deleteExpense(contractId, expenseId),
+    onSuccess: () => {
+      refresh();
+      toast.success("Despesa excluída");
     },
     onError: (error) => toast.error(errorMessage(error)),
   });

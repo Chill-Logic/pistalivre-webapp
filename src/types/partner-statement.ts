@@ -167,6 +167,15 @@ export type PartnerStatementDocument = {
     amount: number | null;
     counted: boolean;
   }[];
+  /** The partner's expenses paid by the company in this payout's window (absent on API < 1.93.0). */
+  expenses?: {
+    id: string;
+    date: string;
+    vehicle: string;
+    description: string;
+    rental: string | null;
+    amount: number;
+  }[];
   notes: string[];
   issuedAt: string;
 };
@@ -179,7 +188,35 @@ export type PartnerStatementView = {
   next: PartnerStatementMonthLink | null;
   document: PartnerStatementDocument;
   receipts: { paymentId: string; paidAt: string; documents: DocumentFile[] }[];
+  /** Receipts of the month's expenses (absent on API < 1.93.0). */
+  expenseReceipts?: { expenseId: string; documents: DocumentFile[] }[];
   summaryText: string;
+};
+
+/** A partner's expense the company paid (IPVA paid late, a fine of his). */
+export type PartnerExpense = {
+  id: string;
+  vehicleId: string;
+  vehicle: string;
+  rentalId: string | null;
+  rentalCode: string | null;
+  customerName: string | null;
+  description: string;
+  amount: number;
+  /** "AAAA-MM-DD": the day the company paid. */
+  paidAt: string;
+  notes: string | null;
+  documents: DocumentFile[];
+};
+
+export type PartnerExpenseInput = {
+  vehicleId: string;
+  rentalId: string | null;
+  description: string;
+  amount: number;
+  /** "AAAA-MM-DD". */
+  paidAt: string;
+  notes: string | null;
 };
 
 export type PartnerPayoutInput = {

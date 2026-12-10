@@ -16,6 +16,7 @@ import {
   PartnerAccountSummary,
   PartnerAccountSummarySkeleton,
 } from "@/components/organisms/partner-account-summary";
+import { PartnerExpensesCard } from "@/components/organisms/partner-expenses-card";
 import { PartnerPayoutPaymentsCard } from "@/components/organisms/partner-payout-payments-card";
 import { PartnerPayoutRegisterDialog } from "@/components/organisms/partner-payout-register-dialog";
 import { PartnerStatementMonthNav } from "@/components/organisms/partner-statement-month-nav";
@@ -71,8 +72,13 @@ export function PartnerContractPayoutPage() {
     else toast.error("O navegador não deixou copiar");
   };
 
+  const expenseReceipts = (view?.expenseReceipts ?? []).filter(
+    (r) => r.documents.length > 0,
+  );
   const receipts =
-    view && view.receipts.some((r) => r.documents.length > 0) ? (
+    view &&
+    (view.receipts.some((r) => r.documents.length > 0) ||
+      expenseReceipts.length > 0) ? (
       <Box className="space-y-2">
         {view.receipts
           .filter((r) => r.documents.length > 0)
@@ -85,6 +91,15 @@ export function PartnerContractPayoutPage() {
               withAttach={false}
             />
           ))}
+        {expenseReceipts.map((r) => (
+          <RecordAttachments
+            key={r.expenseId}
+            owner={{ type: "PARTNER_EXPENSE", id: r.expenseId }}
+            attachments={r.documents}
+            invalidate={queryKeys.partners.contractExpenses(id)}
+            withAttach={false}
+          />
+        ))}
       </Box>
     ) : null;
 
@@ -176,6 +191,10 @@ export function PartnerContractPayoutPage() {
               <PartnerPayoutPaymentsCard
                 contractId={id}
                 payments={account.data.payments}
+              />
+              <PartnerExpensesCard
+                contractId={id}
+                vehicles={contract.data?.vehicles ?? []}
               />
             </>
           )}

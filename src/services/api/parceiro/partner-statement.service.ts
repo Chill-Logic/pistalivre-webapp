@@ -29,10 +29,15 @@ export const partnerAreaStatementService = {
     ).catch(rethrowBlobError);
     return data;
   },
-  /** A payout receipt (the file). */
-  async receipt(contractId: string, paymentId: string, documentId: string) {
+  /** A receipt (the file) of a payout or of an expense the company paid. */
+  async receipt(
+    contractId: string,
+    ownerId: string,
+    documentId: string,
+    owner: "payouts" | "expenses" = "payouts",
+  ) {
     const { data } = await http.get<Blob>(
-      `/partner/contracts/${enc(contractId)}/payouts/${enc(paymentId)}/documents/${enc(documentId)}`,
+      `/partner/contracts/${enc(contractId)}/${owner}/${enc(ownerId)}/documents/${enc(documentId)}`,
       { responseType: "blob" },
     ).catch(rethrowBlobError);
     return data;

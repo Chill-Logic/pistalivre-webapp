@@ -38,18 +38,25 @@ export function usePartnerAreaStatementPdf(contractId: string) {
   });
 }
 
-/** Opens a payout receipt. */
+/** Opens a receipt of a payout (`paymentId`) or of an expense (`expenseId`). */
 export function usePartnerAreaReceipt(contractId: string) {
   return useMutation({
     mutationFn: ({
       paymentId,
+      expenseId,
       documentId,
     }: {
-      paymentId: string;
+      paymentId?: string;
+      expenseId?: string;
       documentId: string;
     }) =>
       openBlobInNewTab(() =>
-        partnerAreaStatementService.receipt(contractId, paymentId, documentId),
+        partnerAreaStatementService.receipt(
+          contractId,
+          expenseId ?? paymentId ?? "",
+          documentId,
+          expenseId ? "expenses" : "payouts",
+        ),
       ),
     onError: (error) => toast.error(errorMessage(error)),
   });
