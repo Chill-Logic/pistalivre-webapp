@@ -1,3 +1,4 @@
+import type { ChargeSituation, PixQr } from "@/types/charge";
 import type { DocumentAttachment, DocumentFile } from "@/types/document";
 
 export type RentalStatus =
@@ -148,8 +149,12 @@ export type Charge = {
   cardPassInstallmentFee: boolean;
   cardPassAnticipation: boolean;
   amounts: ChargeAmounts;
+  /** paid | partial | overdue | open — the server's rule. */
+  situation: ChargeSituation;
+  /** Reserved here, not confirmed by Asaas yet ("Sincronizar do Asaas"). */
+  sendPending: boolean;
   invoiceUrl: string | null;
-  pix: { encodedImage: string; payload: string; expirationDate: string } | null;
+  pix: PixQr | null;
   attachments: DocumentAttachment[];
   createdAt: string;
 };

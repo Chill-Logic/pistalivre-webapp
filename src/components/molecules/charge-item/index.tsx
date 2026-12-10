@@ -9,7 +9,7 @@ import { PixQrDialog } from "@/components/molecules/pix-qr-dialog";
 import { Skeleton } from "@/components/atoms/skeleton";
 import { Text } from "@/components/atoms/text";
 import { LABEL_MAPS } from "@/constants/label-maps";
-import { chargeSituation, chargeSituationBadge } from "@/helpers/charge";
+import { chargeSituationBadge } from "@/helpers/charge";
 import { useCopy } from "@/hooks/ui/useCopy";
 import { useLabels } from "@/hooks/ui/useLabels";
 import type { Charge } from "@/types/rental";
@@ -38,8 +38,7 @@ export function ChargeItem({
 }) {
   const { label } = useLabels();
   const copy = useCopy();
-  const situation = chargeSituation(charge);
-  const badge = chargeSituationBadge(situation);
+  const badge = chargeSituationBadge(charge.situation);
   const { amounts } = charge;
   const openPix = !amounts.isPaid ? charge.pix : null;
   const pixToCopy = openPix?.payload;
@@ -115,6 +114,13 @@ export function ChargeItem({
         </Box>
       </Box>
       {meta}
+      {charge.sendPending && (
+        // The Asaas did not answer when it was issued: reserved here until
+        // "Sincronizar do Asaas" finds it there (or undoes it).
+        <Text size="xs" weight="medium" tone="foreground">
+          Aguardando confirmação do Asaas · use "Sincronizar do Asaas"
+        </Text>
+      )}
       {amounts.surcharge > 0 && (
         // Paid or not: what came on top of the principal. The daily rent has
         // no fine/interest, so there the excess is an advance.

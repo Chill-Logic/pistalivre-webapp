@@ -15,7 +15,6 @@ import { Spinner } from "@/components/atoms/spinner";
 import { Text } from "@/components/atoms/text";
 import { AttachmentList } from "@/components/molecules/attachment-list";
 import {
-  chargeSituation,
   chargeSituationBadge,
   pixImageSrc,
 } from "@/helpers/charge";
@@ -48,10 +47,10 @@ export function PortalChargeItem({
   const regenerate = useRegeneratePix();
   const checkout = useChargeCheckout();
   const [showQr, setShowQr] = useState(false);
-  const situation = chargeSituation(charge);
+  const situation = charge.situation;
   const badge = chargeSituationBadge(situation);
   const { amounts } = charge;
-  const pixExpired = usePixExpired(charge.pix?.expirationDate);
+  const pixExpired = usePixExpired(charge.pix);
   const pix =
     !readOnly && charge.open && charge.pix && !pixExpired ? charge.pix : null;
   // "Pagar" opens OUR checkout (PIX, or card when the charge accepts it); the

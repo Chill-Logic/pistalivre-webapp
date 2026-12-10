@@ -12,11 +12,9 @@ import { errorMessage } from "@/helpers/api-error";
 import { rentalsService } from "@/services/api/gestao/rentals.service";
 import type { CautionPlanItem } from "@/types/charge";
 import type { RentalDetail } from "@/types/rental";
-import { addDays, todayInBrasilia } from "@/utils/date";
 import { formatCalendarDate, formatCurrency } from "@/utils/format";
 
 /** Same antecedence as the server job (rent and caução). */
-const LOOKAHEAD_DAYS = 3;
 
 type CautionAutoToggleProps = {
   rentalId: string;
@@ -32,16 +30,15 @@ type CautionAutoToggleProps = {
  * never charged are not emitted by it — the button "Emitir cobrança" is.
  */
 function NextCharge({ plan }: { plan: CautionPlanItem[] }) {
-  const today = todayInBrasilia();
   // The day the charge falls due (pushed off Sunday/holiday), as the job reads it.
   const dueOf = (item: CautionPlanItem) => item.chargeDueDate ?? item.dueDate;
+  // `emitOn` is the server's window: null = the automation won't emit it.
   const next = plan
-    .filter((item) => !item.emitted && dueOf(item) >= today)
+    .filter((item) => item.emitOn !== null)
     .sort((a, b) => dueOf(a).localeCompare(dueOf(b)))[0];
   if (!next) {
     return <>Não há parcela futura para cobrar.</>;
   }
-  const sendOn = addDays(dueOf(next), -LOOKAHEAD_DAYS);
   return (
     <>
       <Text inline className="block">
@@ -53,7 +50,7 @@ function NextCharge({ plan }: { plan: CautionPlanItem[] }) {
           ` (a parcela de ${formatCalendarDate(next.dueDate)} cai em domingo ou feriado)`}
       </Text>
       <Text inline className="block">
-        Data da emissão: {formatCalendarDate(sendOn > today ? sendOn : today)}
+        Data da emissão: {formatCalendarDate(next.emitOn ?? dueOf(next))}
       </Text>
     </>
   );

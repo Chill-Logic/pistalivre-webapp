@@ -28,6 +28,15 @@ export interface FineReviewItem {
   amount: number;
   review: FineReview;
   discount: { status: "PENDING" | "APPLIED" | "CANCELLED"; amount: number; appliedPaymentId: string | null } | null;
+  /** What can be given back now (server's rule); 0 = nothing to act on. */
+  givable: number;
+}
+
+/** GET /finance/fine-review. */
+export interface FineReviewList {
+  items: FineReviewItem[];
+  /** Sum of `givable` ("Descontar todos"). */
+  totalGivable: number;
 }
 
 export interface FineDiscountResult {

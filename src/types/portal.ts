@@ -1,3 +1,4 @@
+import type { ChargeSituation, PixQr } from "@/types/charge";
 import type { UseMutationResult } from "@tanstack/react-query";
 import type { DocumentFile } from "@/types/document";
 import type { MaintenanceType } from "@/types/maintenance";
@@ -33,12 +34,7 @@ export type PortalProfile = {
   phone: string | null;
 };
 
-export type PixQrCode = {
-  /** Base64 PNG, without the data: prefix. */
-  encodedImage: string;
-  payload: string;
-  expirationDate: string;
-};
+export type PixQrCode = PixQr;
 
 /** A charge as the portal shows it (Asaas and manual merged, read-only). */
 export type PortalCharge = {
@@ -51,6 +47,8 @@ export type PortalCharge = {
   status: string;
   open: boolean;
   amounts: ChargeAmounts;
+  /** paid | partial | overdue | open — the server's rule. */
+  situation: ChargeSituation;
   paidAt: string | null;
   /** "Fora do Asaas · LOC-…" or the rental code. */
   meta: string | null;

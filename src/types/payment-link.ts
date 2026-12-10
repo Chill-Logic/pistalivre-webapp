@@ -79,6 +79,8 @@ export type PublicPayment = {
   /** null = does not expire (the link of one charge). */
   expiresAt: string | null;
   pix: { payload: string; encodedImage: string } | null;
+  /** The PIX did not load right now (Asaas down): the page says so. */
+  pixError: string | null;
   cardOptions: CardInstallmentOption[];
   cardBlocked: boolean;
   paidMethod: "PIX" | "CREDIT_CARD" | null;
