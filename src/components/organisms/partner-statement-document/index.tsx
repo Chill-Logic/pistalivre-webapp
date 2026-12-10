@@ -132,7 +132,7 @@ function VehiclesTable({ doc }: { doc: PartnerStatementDocument }) {
           <TableHead>Vence</TableHead>
           <TableHead className="text-right">Valor</TableHead>
           <TableHead>Situação</TableHead>
-          <TableHead className="text-right">Repasse</TableHead>
+          <TableHead className="text-right">Recebido</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
