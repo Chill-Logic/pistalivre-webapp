@@ -17,38 +17,22 @@ type ApproveVariables = {
 
 /**
  * Approves (with the maintenance it pays, or "not a maintenance") and, when
- * the pix was already sent by hand, records the payment too. If only the
- * payment fails, the approval stays and the toast says so.
+ * the pix was already sent by hand, records the payment in the SAME call — the
+ * server writes both at once, so it never ends approved without the payment.
  */
 export function useApproveReimbursement(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ link, paid, maintenanceRequestId }: ApproveVariables) => {
-      const approved = await reimbursementsService.approve(id, link, maintenanceRequestId);
-      let paidFailed = false;
-      if (paid) {
-        try {
-          await reimbursementsService.markPaid(id, paid);
-        } catch {
-          paidFailed = true;
-        }
-      }
-      return { approved, paid: Boolean(paid), paidFailed };
-    },
-    onSuccess: ({ paid, paidFailed }) => {
+    mutationFn: ({ link, paid, maintenanceRequestId }: ApproveVariables) =>
+      reimbursementsService.approve(id, link, maintenanceRequestId, paid),
+    onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.reimbursements.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.maintenances.all });
-      if (paidFailed) {
-        toast.warning(
-          "Reembolso aprovado, mas o pagamento não foi registrado. Use “Marcar como pago”.",
-        );
-      } else {
-        toast.success(
-          paid
-            ? "Reembolso aprovado e marcado como pago."
-            : "Reembolso aprovado. Falta marcar como pago depois do pix.",
-        );
-      }
+      toast.success(
+        result.status === "PAID"
+          ? "Reembolso aprovado e marcado como pago."
+          : "Reembolso aprovado. Falta marcar como pago depois do pix.",
+      );
     },
   });
 }

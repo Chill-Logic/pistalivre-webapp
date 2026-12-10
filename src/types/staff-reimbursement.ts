@@ -116,8 +116,11 @@ export type ReimbursementApprovalLink =
 
 export type ApproveReimbursementResult = {
   id: string;
-  status: "APPROVED";
+  /** PAID when it was approved already paid ("Já paguei por fora"). */
+  status: "APPROVED" | "PAID";
   maintenanceId: string | null;
   notMaintenanceReason: string | null;
   approvedAt: string;
+  paidAt: string | null;
+  paidAmount: number | null;
 };
