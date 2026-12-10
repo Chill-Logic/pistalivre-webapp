@@ -241,9 +241,8 @@ export function PartnerStatementDocumentView({
             {doc.month.periodLabel}
           </InfoItem>
           <InfoItem label="Fechamento" span={12} md={6} lg={3}>
-            {doc.closed
-              ? `Mês fechado em ${doc.closed.at}`
-              : "Em aberto: pode mudar até o pagamento"}
+            {doc.closingLabel ??
+              (doc.closed ? `Mês fechado em ${doc.closed.at}` : "Aguardando o repasse")}
           </InfoItem>
         </Row>
 

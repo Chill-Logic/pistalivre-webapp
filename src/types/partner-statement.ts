@@ -104,6 +104,8 @@ export type PartnerStatementDocument = {
     detail: string | null;
   };
   closed: { at: string } | null;
+  /** The "Fechamento" field (absent on API < 1.88.0). */
+  closingLabel?: string;
   draft: boolean;
   vehicles: {
     title: string;
