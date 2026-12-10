@@ -131,3 +131,13 @@ export function supportTime(value: string) {
     timeZone: "America/Sao_Paulo",
   });
 }
+
+/** The newest message the customer sent (marking the conversation read follows it). */
+export function lastCustomerMessageId(
+  messages: Pick<SupportMessage, "id" | "author">[],
+): string | null {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    if (messages[i].author === "CUSTOMER") return messages[i].id;
+  }
+  return null;
+}

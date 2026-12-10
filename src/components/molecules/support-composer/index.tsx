@@ -10,10 +10,17 @@ type SupportComposerProps = {
   pending: boolean;
   /** Resolves true when the text may be cleared (sent, or recorded as failed). */
   onSend: (text: string) => Promise<boolean>;
+  /** Every change of the text ("digitando…" for the customer). */
+  onTextChange?: (text: string) => void;
 };
 
 /** Reply box: Enter sends, Shift+Enter breaks the line. Grows with the text. */
-export function SupportComposer({ placeholder, pending, onSend }: SupportComposerProps) {
+export function SupportComposer({
+  placeholder,
+  pending,
+  onSend,
+  onTextChange,
+}: SupportComposerProps) {
   const [text, setText] = useState("");
   const trimmed = text.trim();
 
@@ -32,7 +39,10 @@ export function SupportComposer({ placeholder, pending, onSend }: SupportCompose
     <Box className="flex items-end gap-2">
       <Textarea
         value={text}
-        onChange={(event) => setText(event.target.value)}
+        onChange={(event) => {
+          setText(event.target.value);
+          onTextChange?.(event.target.value);
+        }}
         onKeyDown={onKeyDown}
         placeholder={placeholder}
         aria-label="Responder ao cliente"

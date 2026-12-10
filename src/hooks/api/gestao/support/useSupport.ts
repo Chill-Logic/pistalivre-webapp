@@ -6,10 +6,12 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
+import { useCallback, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { queryKeys } from "@/constants/query-keys";
 import {
   SUPPORT_PAGE_SIZE,
+  SUPPORT_TYPING_PING_MS,
   SUPPORT_TAKEN_MESSAGE,
   SUPPORT_TAKEN_TOAST_ID,
 } from "@/constants/support";
@@ -182,4 +184,69 @@ export function useSendSupportMessage(id: string) {
       toast.error(errorMessage(error));
     },
   });
+}
+
+/**
+ * "digitando…" for the customer while someone writes in the reply box: a
+ * ping at most every few seconds while the text changes, and "stopped" when
+ * the box empties, the message goes or the conversation closes. Best effort:
+ * a failed ping never bothers whoever is typing.
+ */
+export function useSupportTyping(id: string, enabled: boolean) {
+  const lastPing = useRef(0);
+  const ping = useCallback(
+    (typing: boolean) => {
+      void supportService.typing(id, typing).catch(() => undefined);
+    },
+    [id],
+  );
+  const stop = useCallback(() => {
+    if (!lastPing.current) return;
+    lastPing.current = 0;
+    ping(false);
+  }, [ping]);
+  const onText = useCallback(
+    (text: string) => {
+      if (!enabled) return;
+      if (!text.trim()) return stop();
+      const now = Date.now();
+      if (now - lastPing.current < SUPPORT_TYPING_PING_MS) return;
+      lastPing.current = now;
+      ping(true);
+    },
+    [enabled, ping, stop],
+  );
+  // Leaving the conversation (or it closing) ends the "digitando…".
+  useEffect(() => stop, [stop]);
+  useEffect(() => {
+    if (!enabled) stop();
+  }, [enabled, stop]);
+  return { onText, stop };
+}
+
+/**
+ * The conversation is on screen: the customer's newest messages get the blue
+ * ticks. Once per new customer message, only while the tab is visible.
+ */
+export function useMarkSupportRead(
+  id: string,
+  lastCustomerMessageId: string | null,
+  enabled: boolean,
+) {
+  const marked = useRef<string | null>(null);
+  useEffect(() => {
+    if (!enabled || !lastCustomerMessageId) return;
+    const mark = () => {
+      if (document.visibilityState !== "visible") return;
+      const key = `${id}:${lastCustomerMessageId}`;
+      if (marked.current === key) return;
+      marked.current = key;
+      void supportService.markRead(id).catch(() => {
+        marked.current = null; // try again on the next chance
+      });
+    };
+    mark();
+    document.addEventListener("visibilitychange", mark);
+    return () => document.removeEventListener("visibilitychange", mark);
+  }, [id, lastCustomerMessageId, enabled]);
 }

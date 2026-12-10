@@ -23,6 +23,7 @@ import {
   canAssumeSupport,
   isImageAttachment,
   isSupportProviderError,
+  lastCustomerMessageId,
   supportContactName,
   supportDayLabel,
   supportEventText,
@@ -34,7 +35,9 @@ import { useFileActions } from "@/hooks/api/comum/files/useFileActions";
 import {
   useAssumeSupportTicket,
   useGiveBackSupportTicket,
+  useMarkSupportRead,
   useSendSupportMessage,
+  useSupportTyping,
 } from "@/hooks/api/gestao/support/useSupport";
 import { useNow } from "@/hooks/ui/useNow";
 import { useStickToBottom } from "@/hooks/ui/useStickToBottom";
@@ -99,6 +102,14 @@ export function SupportConversation({
 
   const name = supportContactName(ticket);
   const closed = ticket.status === "CLOSED";
+  // What the customer sees on WhatsApp: "digitando…" while someone writes
+  // here, and the blue ticks once the conversation is open on screen.
+  const typing = useSupportTyping(ticket.id, !closed);
+  useMarkSupportRead(
+    ticket.id,
+    lastCustomerMessageId(ticket.messages),
+    !closed,
+  );
   const withTeam = ticket.status === "HUMAN";
   const busy = assume.isPending || giveBack.isPending;
   const owner = withTeam
@@ -108,6 +119,8 @@ export function SupportConversation({
     : null;
 
   const onSend = async (text: string) => {
+    // Before it goes: otherwise "digitando…" could come back after the reply.
+    typing.stop();
     try {
       await send.mutateAsync(text);
       return true;
@@ -241,6 +254,7 @@ export function SupportConversation({
             key={ticket.id}
             pending={send.isPending}
             onSend={onSend}
+            onTextChange={typing.onText}
             placeholder={
               withTeam
                 ? "Escreva a resposta, ela sai com o seu nome (Enter envia, Shift+Enter quebra a linha)"

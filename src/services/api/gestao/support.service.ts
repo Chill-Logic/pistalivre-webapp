@@ -65,6 +65,17 @@ export const supportService = {
     );
     return data;
   },
+  /** "digitando…" for the customer while someone writes (true) / stopped (false). */
+  async typing(id: string, typing: boolean) {
+    await http.post(`/support/tickets/${id}/typing`, { typing });
+  },
+  /** Blue ticks on the customer's unanswered messages (the conversation was opened). */
+  async markRead(id: string) {
+    const { data } = await http.post<{ read: number }>(
+      `/support/tickets/${id}/read`,
+    );
+    return data;
+  },
   async metrics(period: SupportMetricsPeriod) {
     const { data } = await http.get<SupportMetrics>("/support/metrics", {
       params: { period },

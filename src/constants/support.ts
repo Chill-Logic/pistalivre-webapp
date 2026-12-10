@@ -3,6 +3,13 @@ import type { SupportCounts, SupportMetricsPeriod, SupportStatusFilter } from "@
 /** Conversations per page of the list (the API caps it too). */
 export const SUPPORT_PAGE_SIZE = 30;
 
+/**
+ * How often the reply box tells the customer "digitando…" while the text
+ * changes. The bridge keeps it ~8 s after each ping, so a steady typist
+ * never blinks and a pause fades it.
+ */
+export const SUPPORT_TYPING_PING_MS = 5_000;
+
 /** Waiting longer than this for the team = highlighted in the list. */
 export const SUPPORT_WAIT_ALERT_MINUTES = 15;
 
