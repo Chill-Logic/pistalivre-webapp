@@ -22,6 +22,7 @@ import {
 import { List, ListItem } from "@/components/atoms/list";
 import { Spinner } from "@/components/atoms/spinner";
 import { Text } from "@/components/atoms/text";
+import { HelpTip } from "@/components/molecules/help-tip";
 import { SelectField } from "@/components/molecules/select-field";
 import { useSaveAiPermissions } from "@/hooks/api/gestao/ai/useAi";
 import type { AiPermissions } from "@/types/ai";
@@ -35,12 +36,14 @@ export function AiUserPermissions({ data }: { data: AiPermissions }) {
   const { label } = useLabels();
   return (
     <Card>
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-base">Ajustes por pessoa</CardTitle>
-        <Text size="sm" tone="muted">
-          Cada pessoa usa o padrão do papel dela; aqui você libera ou tira
-          ferramentas de alguém específico.
-        </Text>
+      <CardHeader>
+        <Box className="flex items-center gap-1">
+          <CardTitle className="text-base">Ajustes por pessoa</CardTitle>
+          <HelpTip label="Como funciona">
+            Cada pessoa usa o padrão do papel dela; aqui você libera ou tira
+            ferramentas de alguém específico.
+          </HelpTip>
+        </Box>
       </CardHeader>
       <CardContent>
         <List className="divide-y">

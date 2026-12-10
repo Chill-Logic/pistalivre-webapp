@@ -2,7 +2,6 @@ import { Fragment, useState } from "react";
 import { LABEL_MAPS } from "@/constants/label-maps";
 import { useLabels } from "@/hooks/ui/useLabels";
 import { Badge } from "@/components/atoms/badge";
-import { Alert } from "@/components/atoms/alert";
 import { Box } from "@/components/atoms/box";
 import { Button } from "@/components/atoms/button";
 import {
@@ -22,6 +21,7 @@ import {
   TableRow,
 } from "@/components/atoms/table";
 import { Text } from "@/components/atoms/text";
+import { HelpTip } from "@/components/molecules/help-tip";
 import { AI_TOOL_KIND_LABELS } from "@/constants/ai";
 import { useSaveAiPermissions } from "@/hooks/api/gestao/ai/useAi";
 import type { AiPermissions, AiToolKind } from "@/types/ai";
@@ -49,6 +49,24 @@ export function AiRolePermissions({ data }: { data: AiPermissions }) {
   const ROLES = options(LABEL_MAPS.userRole).map((o) => ({ key: o.value, label: o.label }));
   const [draft, setDraft] = useState<Record<string, string[]>>(data.roles);
 
+  const changedRoles = ROLES.filter(
+    (r) => !sameSet(draft[r.key] ?? [], data.roles[r.key] ?? []),
+  );
+  const [saving, setSaving] = useState(false);
+  // One button for every role: saving one never drops the other's changes.
+  const saveAll = async () => {
+    setSaving(true);
+    try {
+      for (const r of changedRoles) {
+        await save.mutateAsync({ role: r.key, tools: draft[r.key] ?? [] });
+      }
+    } catch {
+      // The mutation already shows the error; the unsaved roles stay marked.
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const toggle = (role: string, tool: string, on: boolean) =>
     setDraft((current) => ({
       ...current,
@@ -59,21 +77,15 @@ export function AiRolePermissions({ data }: { data: AiPermissions }) {
 
   return (
     <Card>
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-base">Ferramentas por papel</CardTitle>
-        <Text size="sm" tone="muted">
-          O padrão de cada papel. Leitura consulta dados; rascunho só edita o
-          documento aberto no editor; escrita muda dados, sempre depois que a
-          pessoa confirma.
-        </Text>
+      <CardHeader>
+        <Box className="flex items-center gap-1">
+          <CardTitle className="text-base">Ferramentas por papel</CardTitle>
+          <HelpTip label="Como funciona">
+            {"O padrão de cada papel (a pessoa ainda pode ser ajustada abaixo).\nLeitura consulta; rascunho edita o documento aberto; escrita muda dados depois que a pessoa confirma.\nSensíveis e de escrita começam desligadas. Nenhuma movimenta dinheiro."}
+          </HelpTip>
+        </Box>
       </CardHeader>
       <CardContent className="space-y-4">
-        <Alert variant="info" role="note">
-          Ferramentas sensíveis e todas as de escrita começam desligadas: só
-          valem depois que você marcar. Uma ferramenta nova segue o padrão dela
-          até você salvar o papel de novo. Nenhuma ferramenta movimenta
-          dinheiro.
-        </Alert>
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
@@ -101,6 +113,7 @@ export function AiRolePermissions({ data }: { data: AiPermissions }) {
                       <TableCell className="min-w-64 whitespace-normal">
                         <Box className="flex flex-wrap items-center gap-2">
                           <Text weight="medium">{tool.title}</Text>
+                          <HelpTip label={`Sobre ${tool.title}`}>{tool.description}</HelpTip>
                           <Badge variant={KIND_BADGE[tool.kind]}>
                             {AI_TOOL_KIND_LABELS[tool.kind]}
                           </Badge>
@@ -113,9 +126,6 @@ export function AiRolePermissions({ data }: { data: AiPermissions }) {
                             </Text>
                           )}
                         </Box>
-                        <Text size="xs" tone="muted">
-                          {tool.description}
-                        </Text>
                       </TableCell>
                       {ROLES.map((r) => (
                         <TableCell key={r.key} className="text-center">
@@ -135,29 +145,15 @@ export function AiRolePermissions({ data }: { data: AiPermissions }) {
             )}
           </TableBody>
         </Table>
-        <Box className="flex flex-wrap justify-end gap-2">
-          {ROLES.map((r) => {
-            const changed = !sameSet(
-              draft[r.key] ?? [],
-              data.roles[r.key] ?? [],
-            );
-            return (
-              <Button
-                key={r.key}
-                type="button"
-                variant={changed ? "default" : "outline"}
-                disabled={!changed || save.isPending}
-                onClick={() =>
-                  save.mutate({ role: r.key, tools: draft[r.key] ?? [] })
-                }
-              >
-                {save.isPending && save.variables?.role === r.key && (
-                  <Spinner className="text-primary-foreground" />
-                )}
-                Salvar {r.label.toLowerCase()}
-              </Button>
-            );
-          })}
+        <Box className="flex justify-end">
+          <Button
+            type="button"
+            disabled={changedRoles.length === 0 || saving}
+            onClick={saveAll}
+          >
+            {saving && <Spinner className="text-primary-foreground" />}
+            Salvar
+          </Button>
         </Box>
       </CardContent>
     </Card>

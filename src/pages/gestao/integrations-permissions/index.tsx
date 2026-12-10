@@ -24,7 +24,7 @@ export function IntegrationsPermissionsPage() {
   }
   return (
     <Box className="space-y-4 md:space-y-6">
-      <AiRolePermissions key={JSON.stringify(permissions.data.roles)} data={permissions.data} />
+      <AiRolePermissions data={permissions.data} />
       <AiUserPermissions data={permissions.data} />
     </Box>
   );
