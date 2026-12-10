@@ -114,7 +114,7 @@ export function MaintenanceForm({
           odometerPhoto: needsOdometer ? odometer[0] : undefined,
         },
         {
-          onSuccess: ({ saved }) => onSaved(saved),
+          onSuccess: ({ record }) => onSaved(record),
           onError: (error) => {
             const fields = toApiError(error).fields ?? {};
             if (fields.odometerPhoto) setOdometerError(fields.odometerPhoto);

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { queryKeys } from "@/constants/query-keys";
+import { attachmentFailureMessage, saveWithAttachments } from "@/helpers/attachments";
 import { documentsService } from "@/services/api/gestao/documents.service";
 import { standaloneChargesService } from "@/services/api/gestao/standalone-charges.service";
 import type {
@@ -58,29 +59,21 @@ type ManualVariables = {
 export function useCreateManualCharge() {
   const refresh = useRefreshEverywhere();
   return useMutation({
-    mutationFn: async ({ input, key, receipts }: ManualVariables) => {
-      const charge = await standaloneChargesService.createManual(input, key);
-      let failed = 0;
-      for (const file of receipts) {
-        try {
-          await documentsService.upload(
-            { type: "PAYMENT", id: charge.id },
-            file,
-          );
-        } catch {
-          failed += 1;
-        }
-      }
-      return { charge, failed };
-    },
-    onSuccess: ({ charge, failed }) => {
+    mutationFn: ({ input, key, receipts }: ManualVariables) =>
+      saveWithAttachments({
+        save: () => standaloneChargesService.createManual(input, key),
+        files: receipts,
+        upload: (charge, file) =>
+          documentsService.upload({ type: "PAYMENT", id: charge.id }, file),
+      }),
+    onSuccess: ({ record: charge, failed }) => {
       refresh();
       const what = charge.amounts.isPaid
         ? "Recebimento registrado"
         : "Cobrança registrada em aberto";
-      if (failed > 0) {
+      if (failed.length > 0) {
         toast.warning(
-          `${what}, mas ${failed === 1 ? "1 comprovante não subiu" : `${failed} comprovantes não subiram`}. Anexe de novo na cobrança.`,
+          attachmentFailureMessage(what, failed, "Anexe de novo na cobrança."),
         );
       } else {
         toast.success(what);
