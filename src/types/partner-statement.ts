@@ -107,8 +107,8 @@ export type PartnerStatementDocument = {
     detail: string | null;
   };
   closed: { at: string } | null;
-  /** The "Fechamento" field (absent on API < 1.89.0). */
-  closingLabel?: string;
+  /** The "Fechamento" field; null in the running month (absent on API < 1.89.0). */
+  closingLabel?: string | null;
   draft: boolean;
   vehicles: {
     title: string;

@@ -252,10 +252,11 @@ export function PartnerStatementDocumentView({
           <InfoItem label="Competência" span={6} md={6} lg={3}>
             {doc.month.periodLabel}
           </InfoItem>
-          <InfoItem label="Fechamento" span={12} md={6} lg={3}>
-            {doc.closingLabel ??
-              (doc.closed ? `Mês fechado em ${doc.closed.at}` : "Aguardando o repasse")}
-          </InfoItem>
+          {doc.closingLabel !== null && (
+            <InfoItem label="Fechamento" span={12} md={6} lg={3}>
+              {doc.closingLabel ?? (doc.closed ? `Fechado em ${doc.closed.at}` : "Em aberto")}
+            </InfoItem>
+          )}
         </Row>
 
         <Section title="Demonstrativo por veículo">
