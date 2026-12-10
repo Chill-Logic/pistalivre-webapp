@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useSearchParams } from "react-router-dom";
 import { RealmShellSkeleton } from "./RequireAuth";
+import { SessionUnreachable } from "@/components/organisms/session-unreachable";
 import { homeOf, realmOfKind, safeRedirect } from "@/helpers/safe-redirect";
 import { useSession } from "@/hooks/auth/useSession";
 import { useHostRealmRedirect } from "@/hooks/ui/useHostRealmRedirect";
@@ -18,6 +19,11 @@ export function RedirectIfAuthenticated({ realm }: { realm: Realm }) {
 
   if (wrongHost) return null;
   if (session.status === "loading") return <RealmShellSkeleton realm={realm} />;
+  // A saved session the server could not confirm yet: logging in again would
+  // fail the same way, so wait for the server instead of showing the form.
+  if (session.status === "unreachable") {
+    return <SessionUnreachable retry={session.retry} retrying={session.retrying} />;
+  }
   if (session.status === "authenticated") {
     const userRealm = realmOfKind(session.user.kind);
     const target =
