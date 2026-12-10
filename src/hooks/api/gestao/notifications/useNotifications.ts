@@ -31,8 +31,6 @@ export function useNotifications() {
     getNextPageParam: (last) =>
       last.items.length < NOTIFICATIONS_PAGE_SIZE ? undefined : last.items[last.items.length - 1]?.createdAt,
     staleTime: 60_000,
-    // A missed socket (sleeping laptop, flaky 4G) still catches up.
-    refetchInterval: 5 * 60_000,
   });
 }
 
