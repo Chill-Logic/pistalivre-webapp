@@ -142,6 +142,7 @@ Documento vivo para a sessão (Claude) que assumir o frontend. Atualize ao passa
 
 - **Extrato do parceiro: previsto** (1.75.0, 10/12/2026, backend 1.89.0): linha `FORECAST` ("Previsto · vence dd/mm", uma por
 - **Extrato do parceiro por cobrança** (1.76.0, 10/12/2026, backend 1.90.0): o dono "não entendeu nada" do extrato por dias. Agora cada veículo lista as cobranças de cada locatário (Cobrança · Vence · Valor · Situação · Repasse), com o previsto em itálico e "entra em <mês>"/"entra quando pagar"; frase-resumo no topo (`headline`). Celular: cards por cobrança. Meses congelados antigos (sem `rentals`) seguem com as linhas de dia.
+- **Repasse por competência + ajuste detalhado** (1.77.0, 10/12/2026, backend 1.91.0): o dono estranhou o Daniel não chegar a R$ 1.000 alugado o mês todo; agora o dia conta no mês dele. Cobrança paga depois do repasse aparece num bloco "Ajuste de <mês>" com uma linha por cobrança (locatário · período, veículo · "Paga em dd/mm · N dias de <mês>", valor) e o total: "só ler, pagar, dar baixa".
   cobrança; diária = uma linha) em cinza e itálico, fora dos totais; mês em andamento com Recebido até hoje + Previsto + Total
   previsto, e "Recebido … · previsto …" na lista de meses (`runningForecast`). "Fechamento" vem do servidor (`closingLabel`).
   Textos enxutos a pedido do dono ("muita poluição textual").

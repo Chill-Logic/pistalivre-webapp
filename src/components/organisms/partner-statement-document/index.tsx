@@ -375,6 +375,34 @@ export function PartnerStatementDocumentView({
           )}
         </Section>
 
+        {(doc.adjustments ?? []).map((adjustment) => (
+          <Section key={adjustment.title} title={adjustment.title}>
+            <List className="divide-y rounded-lg border px-3">
+              {adjustment.rows.map((row, index) => (
+                <ListItem
+                  key={index}
+                  className="flex items-start justify-between gap-3 py-2"
+                >
+                  <Box className="min-w-0">
+                    <Text>
+                      {row.customer}
+                      {row.period && ` · ${row.period}`}
+                    </Text>
+                    <Text size="xs" tone="muted">
+                      {[row.vehicle, row.detail].filter(Boolean).join(" · ")}
+                    </Text>
+                  </Box>
+                  <Amount value={row.amount} />
+                </ListItem>
+              ))}
+              <ListItem className="flex items-center justify-between gap-3 py-2">
+                <Text weight="semibold">Total do ajuste</Text>
+                <Amount value={adjustment.total} strong />
+              </ListItem>
+            </List>
+          </Section>
+        ))}
+
         <Section title="Resumo do mês">
           <List className="divide-y md:ml-auto md:max-w-md">
             {doc.summary.map((line, index) => (

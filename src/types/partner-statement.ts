@@ -93,6 +93,19 @@ export type PartnerStatementLine = {
   amount: number | null;
 };
 
+/** "Ajuste de <mês>": the charges of a paid month that came in later. */
+export type PartnerStatementAdjustment = {
+  title: string;
+  rows: {
+    customer: string;
+    period: string | null;
+    vehicle: string | null;
+    detail: string | null;
+    amount: number;
+  }[];
+  total: number;
+};
+
 /** One customer charge in the statement and what it gives the partner this month. */
 export type PartnerStatementCharge = {
   period: string;
@@ -141,6 +154,8 @@ export type PartnerStatementDocument = {
     /** What the forecast charges add when paid. */
     forecast?: number;
   }[];
+  /** Closed months that changed after the payout, charge by charge (absent on API < 1.91.0). */
+  adjustments?: PartnerStatementAdjustment[];
   summary: { label: string; detail: string | null; amount: number; strong: boolean }[];
   payments: { paidAt: string; amount: number; total: number; notes: string | null }[];
   maintenances: {
