@@ -1,4 +1,10 @@
-import { Car, FileSignature, LayoutDashboard, UserRound } from "lucide-react";
+import {
+  Car,
+  FileSignature,
+  LayoutDashboard,
+  ReceiptText,
+  UserRound,
+} from "lucide-react";
 import type { BadgeVariantProps } from "@/components/atoms/badge/variants";
 import type { NavItem } from "@/constants/navigation";
 import { ROUTES } from "@/constants/routes";
@@ -56,5 +62,6 @@ export const PARTNER_NAV_ITEMS: NavItem[] = [
   },
   { label: "Veículos", to: ROUTES.partnerAreaVehicles, icon: Car },
   { label: "Locações", to: ROUTES.partnerAreaRentals, icon: FileSignature },
+  { label: "Extrato", to: ROUTES.partnerAreaStatement, icon: ReceiptText },
   { label: "Perfil", to: ROUTES.partnerAreaProfile, icon: UserRound },
 ];

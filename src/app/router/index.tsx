@@ -122,6 +122,8 @@ import {
   PartnerHomePage,
   PartnerLoginPage,
   PartnerProfilePage,
+  PartnerStatementPage,
+  PartnerViewAsPage,
   PartnerRentalPage,
   PartnerRentalStatementPage,
   PartnerVehiclePage,
@@ -145,6 +147,8 @@ import type { Realm } from "@/types/auth";
 
 /** Partner area: read only, the partner's vehicles and their rentals. */
 const partnerRoutes: RouteObject[] = [
+  // "Ver como o parceiro" (admin): takes the token, then the guards apply.
+  { path: ROUTES.partnerAreaViewAs, element: <PartnerViewAsPage /> },
   {
     element: <RedirectIfAuthenticated realm="parceiro" />,
     children: [
@@ -164,6 +168,7 @@ const partnerRoutes: RouteObject[] = [
         element: <PartnerRentalStatementPage />,
       },
       { path: ROUTES.partnerAreaProfile, element: <PartnerProfilePage /> },
+      { path: ROUTES.partnerAreaStatement, element: <PartnerStatementPage /> },
     ],
   },
 ];

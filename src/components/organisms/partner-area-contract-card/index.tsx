@@ -1,4 +1,6 @@
+import { ReceiptText } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Button } from "@/components/atoms/button";
 import { Box } from "@/components/atoms/box";
 import {
   Card,
@@ -85,6 +87,12 @@ export function PartnerAreaContractCard({
           {contract.hasDocument && (
             <PartnerAreaContractPdfButton contractId={contract.id} />
           )}
+          <Button asChild variant="outline" size="sm">
+            <Link to={routeTo.partnerAreaStatement(contract.id)}>
+              <ReceiptText />
+              Extrato de repasse
+            </Link>
+          </Button>
         </Box>
       </CardHeader>
       <CardContent className="space-y-6">

@@ -23,17 +23,6 @@ export function usePartner(id: string) {
   });
 }
 
-/** A month's payout ("YYYY-MM"); switching months keeps the old one on screen (faded). */
-export function usePartnerContractPayout(id: string, month: string) {
-  const query = useQuery({
-    queryKey: queryKeys.partners.contractPayout(id, month),
-    queryFn: () => partnersService.payout(id, month),
-    enabled: Boolean(id),
-    placeholderData: keepPreviousData,
-  });
-  return { ...query, isRefreshing: query.isFetching && !query.isPending };
-}
-
 /** The contract's PDF, if it was generated. */
 export function usePartnerContractDocument(id: string) {
   return useQuery({

@@ -1,0 +1,137 @@
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { toast } from "sonner";
+import { queryKeys } from "@/constants/query-keys";
+import { errorMessage } from "@/helpers/api-error";
+import {
+  attachmentFailureMessage,
+  saveWithAttachments,
+} from "@/helpers/attachments";
+import { openBlobInNewTab } from "@/helpers/files";
+import { partnerViewAsUrl } from "@/helpers/partner-view-as";
+import { documentsService } from "@/services/api/gestao/documents.service";
+import { partnerStatementService } from "@/services/api/gestao/partner-statement.service";
+import type { PartnerPayoutInput } from "@/types/partner-statement";
+
+/** The account: every month (open, paid) and the payouts recorded. */
+export function usePartnerAccount(contractId: string) {
+  const query = useQuery({
+    queryKey: queryKeys.partners.contractAccount(contractId),
+    queryFn: () => partnerStatementService.account(contractId),
+    enabled: Boolean(contractId),
+  });
+  return { ...query, isRefreshing: query.isFetching && !query.isPending };
+}
+
+/** One month's statement (null = the server's default month). */
+export function usePartnerStatement(contractId: string, month: string | null) {
+  const query = useQuery({
+    queryKey: queryKeys.partners.contractStatement(contractId, month),
+    queryFn: () => partnerStatementService.statement(contractId, month),
+    enabled: Boolean(contractId),
+    placeholderData: keepPreviousData,
+  });
+  return { ...query, isRefreshing: query.isFetching && !query.isPending };
+}
+
+/** Opens the month's statement PDF in a new tab. */
+export function usePartnerStatementPdf(contractId: string) {
+  return useMutation({
+    mutationFn: (month: string) =>
+      openBlobInNewTab(() =>
+        partnerStatementService.statementPdf(contractId, month),
+      ),
+    onError: (error) => toast.error(errorMessage(error)),
+  });
+}
+
+function useRefreshStatement(contractId: string) {
+  const queryClient = useQueryClient();
+  return () => {
+    queryClient.invalidateQueries({
+      queryKey: queryKeys.partners.contractAccount(contractId),
+    });
+    queryClient.invalidateQueries({
+      queryKey: [...queryKeys.partners.all, "contract-statement", contractId],
+    });
+  };
+}
+
+/**
+ * Records a payout paid outside the system, then sends the receipts one by
+ * one (they belong to the payment). A receipt that fails keeps the payment.
+ */
+export function useRegisterPartnerPayout(contractId: string) {
+  const refresh = useRefreshStatement(contractId);
+  return useMutation({
+    mutationFn: ({
+      input,
+      receipts,
+    }: {
+      input: PartnerPayoutInput;
+      receipts: File[];
+    }) =>
+      saveWithAttachments({
+        save: () => partnerStatementService.registerPayout(contractId, input),
+        files: receipts,
+        upload: (saved, file) =>
+          documentsService.upload(
+            { type: "PARTNER_PAYOUT_PAYMENT", id: saved.id },
+            file,
+          ),
+      }),
+    onSuccess: ({ failed }) => {
+      refresh();
+      if (failed.length > 0) {
+        toast.warning(
+          attachmentFailureMessage(
+            "Repasse registrado",
+            failed,
+            "Anexe de novo no pagamento, embaixo do extrato.",
+          ),
+        );
+      } else toast.success("Repasse registrado");
+    },
+  });
+}
+
+/** Deletes a payout recorded by mistake (the months it closed reopen). */
+export function useDeletePartnerPayout(contractId: string) {
+  const refresh = useRefreshStatement(contractId);
+  return useMutation({
+    mutationFn: (paymentId: string) =>
+      partnerStatementService.deletePayout(contractId, paymentId),
+    onSuccess: () => {
+      refresh();
+      toast.success("Repasse excluído");
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  });
+}
+
+/**
+ * "Ver como o parceiro" (admin): asks for a read-only partner token and opens
+ * the partner area with it in a new tab (opened before the request, so the
+ * browser doesn't block it as a pop-up).
+ */
+export function useViewAsPartner() {
+  return useMutation({
+    mutationFn: async (partnerId: string) => {
+      const tab = window.open("", "_blank");
+      try {
+        const { token } = await partnerStatementService.viewAs(partnerId);
+        const url = partnerViewAsUrl(token);
+        if (tab) tab.location.href = url;
+        else window.location.href = url;
+      } catch (error) {
+        tab?.close();
+        throw error;
+      }
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  });
+}

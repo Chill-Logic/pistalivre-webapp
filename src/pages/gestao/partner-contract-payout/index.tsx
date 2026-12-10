@@ -1,115 +1,186 @@
-import { Car, Copy } from "lucide-react";
-import { useParams } from "react-router-dom";
+import { Copy, FileDown } from "lucide-react";
+import { useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Box } from "@/components/atoms/box";
 import { Button } from "@/components/atoms/button";
 import { Col, Row } from "@/components/atoms/grid";
+import { Spinner } from "@/components/atoms/spinner";
 import { BackLink } from "@/components/molecules/back-link";
-import { EmptyState } from "@/components/molecules/empty-state";
-import { MonthYearSelect } from "@/components/molecules/month-year-select";
 import { PageHeader } from "@/components/molecules/page-header";
 import { SkeletonRegion } from "@/components/molecules/skeleton-region";
 import {
-  PartnerPayoutSummary,
-  PartnerPayoutSummarySkeleton,
-} from "@/components/organisms/partner-payout-summary";
+  PartnerAccountMonths,
+  PartnerAccountMonthsSkeleton,
+} from "@/components/organisms/partner-account-months";
 import {
-  PartnerPayoutVehicleCard,
-  PartnerPayoutVehicleCardSkeleton,
-} from "@/components/organisms/partner-payout-vehicle-card";
+  PartnerAccountSummary,
+  PartnerAccountSummarySkeleton,
+} from "@/components/organisms/partner-account-summary";
+import { PartnerPayoutPaymentsCard } from "@/components/organisms/partner-payout-payments-card";
+import { PartnerPayoutRegisterDialog } from "@/components/organisms/partner-payout-register-dialog";
+import { PartnerStatementMonthNav } from "@/components/organisms/partner-statement-month-nav";
+import {
+  PartnerStatementDocumentSkeleton,
+  PartnerStatementDocumentView,
+} from "@/components/organisms/partner-statement-document";
 import { QueryError } from "@/components/organisms/query-error";
+import { RecordAttachments } from "@/components/organisms/record-attachments";
 import { routeTo } from "@/constants/routes";
+import { queryKeys } from "@/constants/query-keys";
 import { copyToClipboard } from "@/helpers/clipboard";
+import { usePartnerContract } from "@/hooks/api/gestao/partners/usePartners";
 import {
-  usePartnerContract,
-  usePartnerContractPayout,
-} from "@/hooks/api/gestao/partners/usePartners";
-import { useExpenseMonthFilter } from "@/hooks/ui/useExpenseMonthFilter";
+  usePartnerAccount,
+  usePartnerStatement,
+  usePartnerStatementPdf,
+} from "@/hooks/api/gestao/partners/usePartnerStatement";
 import { cn } from "@/utils/cn";
 
 /**
- * "Calcular repasse": the payout of a calendar month of a partner contract, in
- * any status (a draft is a simulation over real data). The server applies the
- * contract's terms to what really happened — vehicles, rentals' paid days,
- * maintenance — and this screen shows it per vehicle, with the summary to copy.
- * The payout itself is always made outside the system.
+ * "Extrato do parceiro" (10/12/2026, owner: "um extrato bem profissional,
+ * tipo o da Localiza"): every month of the contract with its situation
+ * (open, paid, partly paid), the month's statement as a document (the same
+ * as the PDF), the payouts recorded and "Registrar repasse pago". The system
+ * only records: the payout is always paid outside. `?mes=AAAA-MM` picks the
+ * month (none = the oldest open one).
  */
 export function PartnerContractPayoutPage() {
   const { id = "" } = useParams();
-  const { month, setMonth } = useExpenseMonthFilter();
+  const [params, setParams] = useSearchParams();
+  const month = params.get("mes");
   const contract = usePartnerContract(id);
-  const payout = usePartnerContractPayout(id, month);
-  const data = payout.data;
+  const account = usePartnerAccount(id);
+  const statement = usePartnerStatement(id, month);
+  const pdf = usePartnerStatementPdf(id);
+  const view = statement.data;
 
-  const firstYear = contract.data ? Number(contract.data.startDate.slice(0, 4)) : Number(month.slice(0, 4));
-  const lastYear = Math.max(new Date().getFullYear() + 1, Number(month.slice(0, 4)));
-  const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i);
+  const select = (key: string) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.set("mes", key);
+        return next;
+      },
+      { replace: true },
+    );
 
   const copy = async () => {
-    if (!data) return;
-    const ok = await copyToClipboard(data.summaryText);
+    if (!view) return;
+    const ok = await copyToClipboard(view.summaryText);
     if (ok) toast.success("Resumo copiado");
     else toast.error("O navegador não deixou copiar");
   };
+
+  const receipts =
+    view && view.receipts.some((r) => r.documents.length > 0) ? (
+      <Box className="space-y-2">
+        {view.receipts
+          .filter((r) => r.documents.length > 0)
+          .map((r) => (
+            <RecordAttachments
+              key={r.paymentId}
+              owner={{ type: "PARTNER_PAYOUT_PAYMENT", id: r.paymentId }}
+              attachments={r.documents}
+              invalidate={queryKeys.partners.contractAccount(id)}
+              withAttach={false}
+            />
+          ))}
+      </Box>
+    ) : null;
 
   return (
     <Box className="space-y-4 md:space-y-6">
       <BackLink
         to={routeTo.partnerContract(id)}
-        label={contract.data ? `${contract.data.code} · ${contract.data.partner.name}` : "Contrato"}
-      />
-      <PageHeader
-        title="Repasse do parceiro"
-        actions={
-          <Button size="sm" variant="outline" onClick={copy} disabled={!data}>
-            <Copy />
-            Copiar resumo
-          </Button>
+        label={
+          contract.data
+            ? `${contract.data.code} · ${contract.data.partner.name}`
+            : "Contrato"
         }
       />
-      <MonthYearSelect month={month} years={years} onChange={setMonth} />
-
-      {payout.isError ? (
-        <QueryError error={payout.error} onRetry={() => payout.refetch()} />
-      ) : !data ? (
-        <SkeletonRegion label="Calculando o repasse…">
-          <Box className="space-y-4 md:space-y-6">
-            <PartnerPayoutSummarySkeleton />
-            <Row className="gap-y-4">
-              {[0, 1].map((i) => (
-                <Col key={i} span={12} lg={6}>
-                  <PartnerPayoutVehicleCardSkeleton />
-                </Col>
-              ))}
-            </Row>
+      <PageHeader
+        title="Extrato do parceiro"
+        actions={
+          <Box className="flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" onClick={copy} disabled={!view}>
+              <Copy />
+              Copiar resumo
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!view || pdf.isPending}
+              onClick={() => view && pdf.mutate(view.key)}
+            >
+              {pdf.isPending ? <Spinner /> : <FileDown />}
+              PDF
+            </Button>
+            {account.data && (
+              <PartnerPayoutRegisterDialog
+                contractId={id}
+                account={account.data}
+                defaultMonth={view?.key ?? null}
+              />
+            )}
           </Box>
+        }
+      />
+
+      {account.isError ? (
+        <QueryError error={account.error} onRetry={() => account.refetch()} />
+      ) : !account.data ? (
+        <SkeletonRegion label="Carregando o extrato…">
+          <PartnerAccountSummarySkeleton />
         </SkeletonRegion>
       ) : (
-        <Box
-          aria-busy={payout.isRefreshing}
-          className={cn(
-            "space-y-4 transition-opacity md:space-y-6",
-            payout.isRefreshing && "pointer-events-none opacity-60",
-          )}
-        >
-          <PartnerPayoutSummary statement={data} />
-          {data.vehicles.length === 0 ? (
-            <EmptyState
-              icon={Car}
-              title="Nenhum veículo com movimento"
-              description="Neste mês nenhum veículo do contrato teve locação, pagamento ou manutenção."
-            />
-          ) : (
-            <Row className="gap-y-4">
-              {data.vehicles.map((vehicle) => (
-                <Col key={vehicle.vehicleId} span={12} lg={6}>
-                  <PartnerPayoutVehicleCard vehicle={vehicle} isFixed={data.mode === "FIXED"} />
-                </Col>
-              ))}
-            </Row>
-          )}
-        </Box>
+        <PartnerAccountSummary account={account.data} />
       )}
+
+      <Row className="gap-y-4">
+        <Col span={12} lg={8} className="space-y-3 lg:order-2">
+          {statement.isError ? (
+            <QueryError
+              error={statement.error}
+              onRetry={() => statement.refetch()}
+            />
+          ) : !view ? (
+            <SkeletonRegion label="Montando o extrato do mês…">
+              <PartnerStatementDocumentSkeleton />
+            </SkeletonRegion>
+          ) : (
+            <Box
+              aria-busy={statement.isRefreshing}
+              className={cn(
+                "space-y-3 transition-opacity",
+                statement.isRefreshing && "pointer-events-none opacity-60",
+              )}
+            >
+              <PartnerStatementMonthNav view={view} onSelect={select} />
+              <PartnerStatementDocumentView
+                document={view.document}
+                receipts={receipts}
+              />
+            </Box>
+          )}
+        </Col>
+        <Col span={12} lg={4} className="space-y-4 lg:order-1">
+          {!account.data ? (
+            <PartnerAccountMonthsSkeleton />
+          ) : (
+            <>
+              <PartnerAccountMonths
+                months={account.data.months}
+                selected={view?.key ?? null}
+                onSelect={select}
+              />
+              <PartnerPayoutPaymentsCard
+                contractId={id}
+                payments={account.data.payments}
+              />
+            </>
+          )}
+        </Col>
+      </Row>
     </Box>
   );
 }

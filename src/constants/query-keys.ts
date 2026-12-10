@@ -164,6 +164,10 @@ export const queryKeys = {
       [...queryKeys.partnerArea.all, "vehicle", id] as const,
     rental: (id: string) =>
       [...queryKeys.partnerArea.all, "rental", id] as const,
+    account: (contractId: string) =>
+      [...queryKeys.partnerArea.all, "account", contractId] as const,
+    statement: (contractId: string, month: string | null) =>
+      [...queryKeys.partnerArea.all, "statement", contractId, month] as const,
   },
   finance: {
     all: ["finance"] as const,
@@ -325,6 +329,10 @@ export const queryKeys = {
       [...queryKeys.partners.all, "contract", id] as const,
     contractDocument: (id: string) =>
       [...queryKeys.partners.all, "contract-document", id] as const,
+    contractAccount: (id: string) =>
+      [...queryKeys.partners.all, "contract-account", id] as const,
+    contractStatement: (id: string, month: string | null) =>
+      [...queryKeys.partners.all, "contract-statement", id, month] as const,
     contractPayout: (id: string, month: string) =>
       [...queryKeys.partners.all, "contract-payout", id, month] as const,
     contractProposals: (id: string) =>

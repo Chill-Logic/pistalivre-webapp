@@ -1,0 +1,154 @@
+import type { DocumentFile } from "@/types/document";
+
+/** A month of the partner's account (server: core/partners/partner-account). */
+export type PartnerAccountMonthStatus =
+  | "RUNNING"
+  | "NO_PAYOUT"
+  | "OPEN"
+  | "PARTIAL"
+  | "PAID";
+
+export type PartnerStatementTone = "neutral" | "success" | "warning" | "danger";
+
+export type PartnerAccountMonth = {
+  /** "AAAA-MM". */
+  key: string;
+  year: number;
+  month: number;
+  label: string;
+  status: PartnerAccountMonthStatus;
+  statusLabel: string;
+  tone: PartnerStatementTone;
+  payout: number;
+  /** Only the running month: what it adds up to today. */
+  runningPayout: number | null;
+  paid: number;
+  missing: number;
+  dueDate: string | null;
+  overdue: boolean;
+  closed: boolean;
+  closedAt: string | null;
+  paidDays: number;
+  vehicles: number;
+};
+
+export type PartnerPayoutAllocation = {
+  paymentId: string;
+  year: number;
+  month: number;
+  monthLabel: string;
+  amount: number;
+};
+
+export type PartnerPayoutPayment = {
+  id: string;
+  paidAt: string;
+  amount: number;
+  /** "AAAA-MM". */
+  reference: string;
+  referenceLabel: string;
+  notes: string | null;
+  allocations: PartnerPayoutAllocation[];
+  credit: number;
+  closedMonths: { year: number; month: number }[];
+  documents: DocumentFile[];
+};
+
+export type PartnerAccount = {
+  contract: {
+    id: string;
+    code: string;
+    status: string;
+    type: string;
+    typeLabel: string;
+    payoutDay: number | null;
+    startDate: string;
+  };
+  totals: {
+    payout: number;
+    paid: number;
+    balance: number;
+    credit: number;
+    openMonths: number;
+    overdueMonths: number;
+  };
+  firstOpenMonth: { year: number; month: number } | null;
+  /** Newest first. */
+  months: PartnerAccountMonth[];
+  /** Newest first. */
+  payments: PartnerPayoutPayment[];
+};
+
+export type PartnerStatementLine = {
+  kind: "EARN" | "DEDUCT" | "INFO";
+  description: string;
+  detail: string | null;
+  quantity: number | null;
+  unitLabel: string | null;
+  unitValue: number | null;
+  /** Signed; null on INFO lines. */
+  amount: number | null;
+};
+
+/** The month's statement, ready to draw (the same model as the PDF). */
+export type PartnerStatementDocument = {
+  audience: "staff" | "partner";
+  company: { name: string; document: string | null };
+  partner: { name: string; document: string | null };
+  contract: { code: string; typeLabel: string; ruleText: string };
+  month: { year: number; month: number; label: string; periodLabel: string };
+  status: {
+    code: PartnerAccountMonthStatus;
+    label: string;
+    tone: PartnerStatementTone;
+    detail: string | null;
+  };
+  closed: { at: string } | null;
+  draft: boolean;
+  vehicles: {
+    title: string;
+    plate: string;
+    contractLabel: string;
+    lines: PartnerStatementLine[];
+    subtotal: number;
+  }[];
+  summary: { label: string; detail: string | null; amount: number; strong: boolean }[];
+  payments: { paidAt: string; amount: number; total: number; notes: string | null }[];
+  maintenances: {
+    date: string;
+    vehicle: string;
+    description: string;
+    /** null for the partner (who paid is not his business). */
+    payerLabel: string | null;
+    amount: number | null;
+    counted: boolean;
+  }[];
+  notes: string[];
+  issuedAt: string;
+};
+
+export type PartnerStatementMonthLink = { key: string; label: string };
+
+export type PartnerStatementView = {
+  key: string;
+  previous: PartnerStatementMonthLink | null;
+  next: PartnerStatementMonthLink | null;
+  document: PartnerStatementDocument;
+  receipts: { paymentId: string; paidAt: string; documents: DocumentFile[] }[];
+  summaryText: string;
+};
+
+export type PartnerPayoutInput = {
+  /** "AAAA-MM": the month the payout refers to (ended). */
+  month: string;
+  amount: number;
+  /** "AAAA-MM-DD". */
+  paidAt: string;
+  notes: string | null;
+};
+
+export type PartnerViewAsResponse = {
+  token: string;
+  expiresIn: number;
+  partner: { id: string; name: string };
+};

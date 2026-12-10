@@ -58,6 +58,8 @@ export type DocumentOwnerType =
   | "PROPOSAL"
   | "DEBT"
   | "DEBT_PAYMENT"
+  /** Receipt of a payout paid to a partner. */
+  | "PARTNER_PAYOUT_PAYMENT"
   | "CUSTOMER_DEBT"
   | "PAYMENT"
   | "CUSTOMER_DEBT"

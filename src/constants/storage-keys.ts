@@ -1,5 +1,7 @@
 export const STORAGE_KEYS = {
   authToken: "pl:auth-token",
+  /** sessionStorage (this tab only): the admin's "Ver como o parceiro" token. */
+  viewAsToken: "pl:view-as-token",
   theme: "pl:theme",
   /** Until when (ms) the "Ative as notificações" invite stays hidden on this device. */
   pushInviteSnooze: "pl:push_invite_snooze",

@@ -18,6 +18,7 @@ import {
   DocumentsCardSkeleton,
 } from "@/components/organisms/documents-card";
 import { PartnerDeleteButton } from "@/components/organisms/partner-delete-button";
+import { PartnerViewAsButton } from "@/components/organisms/partner-view-as-button";
 import {
   PartnerSummary,
   PartnerSummarySkeleton,
@@ -40,7 +41,8 @@ export function PartnerDetailPage() {
       <Box className="flex items-center justify-between gap-2">
         <BackLink to={backTo} label="Parceiros" />
         {partner.data && (
-          <Box className="flex gap-2">
+          <Box className="flex flex-wrap justify-end gap-2">
+            <PartnerViewAsButton partnerId={partner.data.id} />
             <Button asChild variant="ghost" size="sm">
               <Link to={routeTo.editPartner(partner.data.id)}>
                 <Pencil />

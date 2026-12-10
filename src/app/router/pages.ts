@@ -477,6 +477,14 @@ export const PartnerRentalStatementPage = lazyPage(
   () => import("@/pages/parceiro/rental-statement"),
   "PartnerRentalStatementPage",
 );
+export const PartnerStatementPage = lazyPage(
+  () => import("@/pages/parceiro/statement"),
+  "PartnerStatementPage",
+);
+export const PartnerViewAsPage = lazyPage(
+  () => import("@/pages/parceiro/view-as"),
+  "PartnerViewAsPage",
+);
 export const PartnerProfilePage = lazyPage(
   () => import("@/pages/parceiro/profile"),
   "PartnerProfilePage",

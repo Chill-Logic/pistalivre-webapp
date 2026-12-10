@@ -7,6 +7,7 @@ import { OfflineBanner } from "@/components/molecules/offline-banner";
 import { PartnerAreaBottomNav } from "@/components/organisms/partner-area-bottom-nav";
 import { PartnerAreaHeader } from "@/components/organisms/partner-area-header";
 import { PartnerAreaSidebar } from "@/components/organisms/partner-area-sidebar";
+import { PartnerAreaViewAsBanner } from "@/components/organisms/partner-area-view-as-banner";
 import { TopProgressBar } from "@/components/organisms/top-progress-bar";
 import { PageSkeleton } from "@/components/templates/page-skeleton";
 import type { AuthUser } from "@/types/auth";
@@ -23,6 +24,7 @@ export function PartnerShell({ user }: { user: AuthUser }) {
       <TopProgressBar />
       <PartnerAreaSidebar />
       <Box className="flex min-w-0 flex-1 flex-col">
+        <PartnerAreaViewAsBanner name={user.name} />
         <PartnerAreaHeader user={user} />
         <OfflineBanner />
         <Main className="w-full flex-1 px-4 pb-24 pt-4 md:px-8 md:pb-8 md:pt-6">

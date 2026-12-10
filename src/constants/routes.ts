@@ -156,6 +156,9 @@ export const ROUTES = {
   partnerAreaRental: `${PARTNER}/locacoes/:id`,
   partnerAreaRentalStatement: `${PARTNER}/locacoes/:id/extrato`,
   partnerAreaProfile: `${PARTNER}/perfil`,
+  partnerAreaStatement: `${PARTNER}/extrato`,
+  /** Opened by the admin's "Ver como o parceiro" (token in the #fragment). */
+  partnerAreaViewAs: `${PARTNER}/ver-como`,
 } as const;
 
 /** Addresses that moved: the old path keeps working (shared links). */
@@ -257,6 +260,8 @@ export const routeTo = {
     `${PORTAL}/locacoes/${id}/vistorias/nova`,
   partnerAreaVehicle: (id: string) => `${PARTNER}/veiculos/${id}`,
   partnerAreaRental: (id: string) => `${PARTNER}/locacoes/${id}`,
+  partnerAreaStatement: (contractId: string) =>
+    `${ROUTES.partnerAreaStatement}?contrato=${encodeURIComponent(contractId)}`,
   partnerAreaRentalStatement: (id: string) =>
     `${PARTNER}/locacoes/${id}/extrato`,
 };

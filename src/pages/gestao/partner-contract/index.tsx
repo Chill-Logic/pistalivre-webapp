@@ -1,4 +1,4 @@
-import { Calculator, FileText, Pencil } from "lucide-react";
+import { FileText, Pencil, ReceiptText } from "lucide-react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Box } from "@/components/atoms/box";
 import { Button } from "@/components/atoms/button";
@@ -60,8 +60,8 @@ export function PartnerContractPage() {
           <Box className="flex flex-wrap justify-end gap-2">
             <Button asChild variant="outline" size="sm">
               <Link to={routeTo.partnerContractPayout(data.id)}>
-                <Calculator />
-                Calcular repasse
+                <ReceiptText />
+                Extrato do parceiro
               </Link>
             </Button>
             {data.status === "DRAFT" && (

@@ -126,6 +126,20 @@ Documento vivo para a sessão (Claude) que assumir o frontend. Atualize ao passa
   manutenção com **Tipo** Preventiva | Corretiva (`kind`, rótulos `MAINTENANCE_REQUEST_KIND_LABELS`; a ajuda da
   corretiva diz que é por conta do cliente na regra nova). Validado com print em 390/1366 (dados de teste desfeitos).
 
+- **Extrato do parceiro + repasse pago** (1.73.0, 10/12/2026, backend 1.86.0, branch `feat/extrato-do-parceiro`): a
+  tela `/gestao/parceiros/contratos/:id/repasse` virou **Extrato do parceiro** no estilo do demonstrativo da Localiza:
+  4 números (`PartnerAccountSummary`), lista de meses com a situação (`PartnerAccountMonths`, `?mes=AAAA-MM`), o mês como
+  documento (`PartnerStatementDocumentView`, igual ao PDF), **Registrar repasse pago** (`PartnerPayoutRegisterDialog`:
+  mês de referência, valor, dia, comprovante; abate do mais antigo e fecha os meses = "congela ao pagar") e os
+  **Repasses pagos** (`PartnerPayoutPaymentsCard`, anexar comprovante depois, excluir reabre os meses). O sistema só
+  registra: o pix é por fora. Área do parceiro: **Extrato** no menu e no card do contrato (`/parceiro/extrato`,
+  `?contrato=`), com os comprovantes; o parceiro vê o aluguel sem multa/juros e toda manutenção sem pagador nem
+  reembolso (regra do servidor). **Ver como o parceiro** (ADMIN, ficha do parceiro): abre a área do parceiro em outra
+  aba com um token só leitura de 2 h (`/parceiro/ver-como#t=`), guardado em `sessionStorage` só naquela aba
+  (`authToken.startViewAs`; não mexe no login do admin nem segue as outras abas), com faixa "Você está vendo a área
+  como…" e rascunhos visíveis. `PageHeader` agora quebra as ações em outra linha no celular. Saíram
+  `partner-payout-summary`, `partner-payout-vehicle-card` e `usePartnerContractPayout`.
+
 ## Organização (pedido do dono)
 
 - `pages/`, `hooks/api/` e `services/api/` são divididos **por domínio**: `gestao/`, `cliente/` e `comum/`. Os **componentes são compartilhados** (`components/` único).
