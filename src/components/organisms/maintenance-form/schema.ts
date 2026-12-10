@@ -24,6 +24,7 @@ export const maintenanceFormSchema = z.object({
   cost: z.number().nullable(),
   provider: z.string().max(120),
   description: z.string().max(2000),
+  paidBy: z.enum(["COMPANY", "CUSTOMER", "CUSTOMER_REIMBURSABLE"]),
 });
 
 export type MaintenanceFormValues = z.infer<typeof maintenanceFormSchema>;
@@ -38,6 +39,7 @@ export const MAINTENANCE_FORM_FIELDS = [
   "cost",
   "provider",
   "description",
+  "paidBy",
 ] as const;
 
 export type MaintenanceFormContext = {
@@ -65,6 +67,7 @@ export function maintenanceFormDefaults(
       cost: maintenance.cost,
       provider: maintenance.provider ?? "",
       description: maintenance.description ?? "",
+      paidBy: maintenance.paidBy,
     };
   }
   return {
@@ -79,6 +82,7 @@ export function maintenanceFormDefaults(
     cost: null,
     provider: "",
     description: context.request?.description ?? "",
+    paidBy: "COMPANY",
   };
 }
 
@@ -105,6 +109,7 @@ export function toMaintenanceInput(
     cost: values.cost,
     provider: values.provider.trim() || null,
     description: values.description.trim() || null,
+    paidBy: values.paidBy,
     ...(isNew && maintenanceRequestId ? { maintenanceRequestId } : {}),
   };
 }

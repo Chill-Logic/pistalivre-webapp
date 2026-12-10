@@ -29,6 +29,7 @@ export function MaintenanceSummary({
   const { label } = useLabels();
   const services = serviceLines(maintenance, label);
   const byCustomer = maintenance.registeredBy === "CUSTOMER";
+  const paidByCustomer = maintenance.paidBy !== "COMPANY";
 
   return (
     <Card>
@@ -38,7 +39,7 @@ export function MaintenanceSummary({
             {label(LABEL_MAPS.maintenanceType, maintenance.type)} ·{" "}
             {formatCalendarDate(maintenance.performedAt)}
           </Heading>
-          {byCustomer && <Badge variant="warning">Paga pelo locatário</Badge>}
+          {paidByCustomer && <Badge variant="warning">Paga pelo locatário</Badge>}
         </Box>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -77,13 +78,16 @@ export function MaintenanceSummary({
           <InfoItem md={4} label="Oficina">
             {maintenance.provider}
           </InfoItem>
+          <InfoItem md={4} label="Quem pagou">
+            {label(LABEL_MAPS.maintenancePaidBy, maintenance.paidBy)}
+          </InfoItem>
           <InfoItem
-            md={6}
+            md={4}
             label={byCustomer ? "Registrada pelo locatário" : "Registrada por"}
           >
             {maintenance.performedByName}
           </InfoItem>
-          <InfoItem md={6} label="Lançada em">
+          <InfoItem md={4} label="Lançada em">
             {formatDateTime(maintenance.createdAt)}
           </InfoItem>
         </Row>

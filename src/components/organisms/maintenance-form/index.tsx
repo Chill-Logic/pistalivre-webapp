@@ -280,6 +280,21 @@ export function MaintenanceForm({
                   )}
                 />
               </Col>
+              <Col md={6}>
+                <Controller
+                  control={control}
+                  name="paidBy"
+                  render={({ field }) => (
+                    <SelectField
+                      label="Quem pagou"
+                      value={field.value}
+                      onChange={field.onChange}
+                      options={options(LABEL_MAPS.maintenancePaidBy)}
+                      error={errors.paidBy?.message}
+                    />
+                  )}
+                />
+              </Col>
             </Row>
           </Box>
 

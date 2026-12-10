@@ -51,7 +51,7 @@ export function MaintenanceCard({
           <Box className="flex items-baseline justify-between gap-2">
             <Text size="xs" tone="muted">
               {formatCalendarDate(maintenance.performedAt)}
-              {maintenance.registeredBy === "CUSTOMER" && " · pelo locatário"}
+              {maintenance.paidBy !== "COMPANY" && " · paga pelo locatário"}
             </Text>
             <Text weight="semibold" className="tabular-nums">
               {maintenance.cost !== null
