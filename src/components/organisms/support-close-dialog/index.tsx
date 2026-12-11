@@ -23,6 +23,8 @@ type SupportCloseDialogProps = {
   ticketId: string;
   contactName: string;
   protocol: string;
+  /** Outline next to "Assumir" (the Livrinho has it); solid when it's yours. */
+  variant?: "default" | "outline";
 };
 
 /**
@@ -33,6 +35,7 @@ export function SupportCloseDialog({
   ticketId,
   contactName,
   protocol,
+  variant = "default",
 }: SupportCloseDialogProps) {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
@@ -67,7 +70,7 @@ export function SupportCloseDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
-        <Button size="sm">
+        <Button size="sm" variant={variant}>
           <CheckCircle2 />
           Encerrar atendimento
         </Button>

@@ -185,22 +185,24 @@ export function SupportConversation({
             </Button>
           )}
           {withTeam && !readOnly && (
-            <>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => giveBack.mutate()}
-                disabled={busy}
-              >
-                {giveBack.isPending ? <Spinner /> : <Undo2 />}
-                Devolver ao Livrinho
-              </Button>
-              <SupportCloseDialog
-                ticketId={ticket.id}
-                contactName={name}
-                protocol={ticket.protocol}
-              />
-            </>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => giveBack.mutate()}
+              disabled={busy}
+            >
+              {giveBack.isPending ? <Spinner /> : <Undo2 />}
+              Devolver ao Livrinho
+            </Button>
+          )}
+          {/* Also while the Livrinho has it (or it waits): close what's solved without assuming. */}
+          {!closed && !readOnly && (
+            <SupportCloseDialog
+              ticketId={ticket.id}
+              contactName={name}
+              protocol={ticket.protocol}
+              variant={withTeam ? "default" : "outline"}
+            />
           )}
           {onOpenAside && (
             <Button size="sm" variant="outline" onClick={onOpenAside}>

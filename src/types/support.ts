@@ -108,7 +108,7 @@ export type SupportPreviousTicket = {
   closedAt: string | null;
 };
 
-export type SupportCloseReason = "RESOLVED" | "BOT_IDLE" | "TIMEOUT";
+export type SupportCloseReason = "RESOLVED" | "BOT_DONE" | "BOT_IDLE" | "TIMEOUT";
 
 export type SupportTicketDetail = SupportTicketListItem & {
   /** Someone else's (an admin looking): read only — no reply box, no actions. */
