@@ -1,3 +1,4 @@
+import { VehicleMileage } from "@/components/molecules/vehicle-mileage";
 import { Box } from "@/components/atoms/box";
 import { Card, CardContent, CardHeader } from "@/components/atoms/card";
 import { Col, Row } from "@/components/atoms/grid";
@@ -10,7 +11,6 @@ import { VehicleStatusBadge } from "@/components/molecules/vehicle-status-badge"
 import { routeTo } from "@/constants/routes";
 import { effectiveVehicleStatus, vehicleName } from "@/helpers/vehicle";
 import type { Vehicle, VehiclePartnerRef } from "@/types/vehicle";
-import { formatMileage } from "@/utils/format";
 import { formatPlate } from "@/utils/plate";
 
 export function VehicleSummary({ vehicle }: { vehicle: Vehicle }) {
@@ -36,9 +36,7 @@ export function VehicleSummary({ vehicle }: { vehicle: Vehicle }) {
             {vehicle.category.name}
           </InfoItem>
           <InfoItem span={6} md={4} label="Km atual">
-            {vehicle.currentMileage !== null
-              ? formatMileage(vehicle.currentMileage)
-              : "Sem leitura"}
+            <VehicleMileage vehicle={vehicle} empty="Sem leitura" />
           </InfoItem>
           <InfoItem span={6} md={4} label="Cor">
             {vehicle.color}

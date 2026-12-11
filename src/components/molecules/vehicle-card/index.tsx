@@ -8,7 +8,7 @@ import { Text } from "@/components/atoms/text";
 import { TextLink } from "@/components/molecules/text-link";
 import { VehicleStatusBadge } from "@/components/molecules/vehicle-status-badge";
 import { routeTo } from "@/constants/routes";
-import { effectiveVehicleStatus, vehicleName } from "@/helpers/vehicle";
+import { effectiveVehicleStatus, reportedMileageText, vehicleName } from "@/helpers/vehicle";
 import type { Vehicle } from "@/types/vehicle";
 import { formatMileage } from "@/utils/format";
 import { formatPlate } from "@/utils/plate";
@@ -21,6 +21,7 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
     vehicle.year,
     vehicle.currentMileage !== null && formatMileage(vehicle.currentMileage),
   ].filter(Boolean);
+  const reported = reportedMileageText(vehicle.reportedMileage);
 
   // The whole card opens the vehicle (stretched link); the renter is its own
   // link to the rental, above it (a link can't sit inside another).
@@ -48,6 +49,11 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
         <Text size="xs" tone="muted" truncate>
           {details.join(" · ")}
         </Text>
+        {reported && (
+          <Text size="xs" tone="muted" truncate title={reported.hint}>
+            {reported.text}
+          </Text>
+        )}
         {vehicle.activeRental && (
           <Text size="xs" tone="muted" truncate>
             Com{" "}

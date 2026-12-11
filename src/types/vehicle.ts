@@ -41,6 +41,8 @@ export type Vehicle = {
   status: VehicleStatus;
   /** Latest reading across inspections and maintenances. */
   currentMileage: number | null;
+  /** A bigger km the customer typed on a request still open (not checked yet). */
+  reportedMileage: ReportedMileage | null;
   activeRental: ActiveRental | null;
   /** In whose name the document is (null = the company). */
   titleHolder: VehiclePartnerRef | null;
@@ -144,3 +146,9 @@ export type VehicleFilters = {
 
 /** Body of POST/PUT /vehicles and PATCH /vehicles/:id/status: no `documents`. */
 export type VehicleWrite = Omit<VehicleDetail, "documents">;
+
+export type ReportedMileage = {
+  mileage: number;
+  at: string;
+  source: "REIMBURSEMENT" | "MAINTENANCE_REQUEST";
+};

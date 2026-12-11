@@ -1,3 +1,4 @@
+import { VehicleMileage } from "@/components/molecules/vehicle-mileage";
 import { CarFront } from "lucide-react";
 import { Badge } from "@/components/atoms/badge";
 import { Box } from "@/components/atoms/box";
@@ -12,7 +13,6 @@ import {
 import { routeTo } from "@/constants/routes";
 import { effectiveVehicleStatus, vehicleName } from "@/helpers/vehicle";
 import type { Vehicle } from "@/types/vehicle";
-import { formatMileage } from "@/utils/format";
 import { formatPlate } from "@/utils/plate";
 
 const COLUMNS: DataTableColumn<Vehicle>[] = [
@@ -58,10 +58,7 @@ const COLUMNS: DataTableColumn<Vehicle>[] = [
   {
     header: "Km",
     align: "right",
-    cell: (vehicle) =>
-      vehicle.currentMileage !== null
-        ? formatMileage(vehicle.currentMileage)
-        : "—",
+    cell: (vehicle) => <VehicleMileage vehicle={vehicle} align="right" />,
     skeleton: "w-16",
   },
   {
