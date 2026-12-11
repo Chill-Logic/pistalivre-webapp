@@ -233,3 +233,30 @@ export type PartnerViewAsResponse = {
   expiresIn: number;
   partner: { id: string; name: string };
 };
+
+/** One line of the partner's box (newest first), with the box balance after it. */
+export type PartnerSavingsMovement =
+  | { kind: "SEPARATED"; id: string; date: string; amount: number; notes: string | null; balance: number }
+  | { kind: "PAYOUT"; id: string; date: string; amount: number; fromBox: number; fromCash: number; balance: number };
+
+/**
+ * "Caixinha do parceiro" (gestão only): the partner's money set apart from
+ * the company's cash. `toSave` = what is his and still mixed in the cash.
+ */
+export type PartnerSavings = {
+  received: number;
+  paid: number;
+  owed: number;
+  saved: number;
+  toSave: number;
+  overSaved: number;
+  totalSeparated: number;
+  movements: PartnerSavingsMovement[];
+};
+
+export type PartnerSavingsInput = {
+  amount: number;
+  /** YYYY-MM-DD */
+  savedAt: string;
+  notes: string | null;
+};

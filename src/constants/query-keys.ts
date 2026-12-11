@@ -335,6 +335,8 @@ export const queryKeys = {
       [...queryKeys.partners.all, "contract-statement", id, month] as const,
     contractExpenses: (id: string) =>
       [...queryKeys.partners.all, "contract-expenses", id] as const,
+    contractSavings: (id: string) =>
+      [...queryKeys.partners.all, "contract-savings", id] as const,
     contractPayout: (id: string, month: string) =>
       [...queryKeys.partners.all, "contract-payout", id, month] as const,
     contractProposals: (id: string) =>

@@ -5,6 +5,8 @@ import type {
   PartnerExpense,
   PartnerExpenseInput,
   PartnerPayoutInput,
+  PartnerSavings,
+  PartnerSavingsInput,
   PartnerStatementView,
   PartnerViewAsResponse,
 } from "@/types/partner-statement";
@@ -82,6 +84,27 @@ export const partnerStatementService = {
     await http.delete(
       `/partner-contracts/${enc(contractId)}/expenses/${enc(expenseId)}`,
     );
+  },
+  /** "Caixinha do parceiro": what is his, what was set apart, what is left. */
+  async savings(contractId: string) {
+    const { data } = await http.get<PartnerSavings>(
+      `/partner-contracts/${enc(contractId)}/savings`,
+    );
+    return data;
+  },
+  /** Records money set apart OUTSIDE the system → the box after it. */
+  async createSaving(contractId: string, input: PartnerSavingsInput) {
+    const { data } = await http.post<PartnerSavings>(
+      `/partner-contracts/${enc(contractId)}/savings`,
+      input,
+    );
+    return data;
+  },
+  async deleteSaving(contractId: string, entryId: string) {
+    const { data } = await http.delete<PartnerSavings>(
+      `/partner-contracts/${enc(contractId)}/savings/${enc(entryId)}`,
+    );
+    return data;
   },
   /** ADMIN: a read-only, 2-hour partner token. */
   async viewAs(partnerId: string) {

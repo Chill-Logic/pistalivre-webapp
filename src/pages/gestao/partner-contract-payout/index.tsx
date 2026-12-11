@@ -17,6 +17,7 @@ import {
   PartnerAccountSummarySkeleton,
 } from "@/components/organisms/partner-account-summary";
 import { PartnerExpensesCard } from "@/components/organisms/partner-expenses-card";
+import { PartnerSavingsCard } from "@/components/organisms/partner-savings-card";
 import { PartnerPayoutPaymentsCard } from "@/components/organisms/partner-payout-payments-card";
 import { PartnerPayoutRegisterDialog } from "@/components/organisms/partner-payout-register-dialog";
 import { PartnerStatementMonthNav } from "@/components/organisms/partner-statement-month-nav";
@@ -183,6 +184,7 @@ export function PartnerContractPayoutPage() {
             <PartnerAccountMonthsSkeleton />
           ) : (
             <>
+              <PartnerSavingsCard contractId={id} />
               <PartnerAccountMonths
                 months={account.data.months}
                 selected={view?.key ?? null}

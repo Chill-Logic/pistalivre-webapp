@@ -18,6 +18,7 @@ import { partnerStatementService } from "@/services/api/gestao/partner-statement
 import type {
   PartnerExpenseInput,
   PartnerPayoutInput,
+  PartnerSavingsInput,
 } from "@/types/partner-statement";
 
 /** The account: every month (open, paid) and the payouts recorded. */
@@ -63,6 +64,10 @@ function useRefreshStatement(contractId: string) {
     });
     queryClient.invalidateQueries({
       queryKey: queryKeys.partners.contractExpenses(contractId),
+    });
+    // A payout or an expense changes what is left to set apart.
+    queryClient.invalidateQueries({
+      queryKey: queryKeys.partners.contractSavings(contractId),
     });
   };
 }
@@ -196,6 +201,42 @@ export function useViewAsPartner() {
         tab?.close();
         throw error;
       }
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  });
+}
+
+/** "Caixinha do parceiro": what is his, set apart and still to set apart. */
+export function usePartnerSavings(contractId: string) {
+  return useQuery({
+    queryKey: queryKeys.partners.contractSavings(contractId),
+    queryFn: () => partnerStatementService.savings(contractId),
+    enabled: Boolean(contractId),
+  });
+}
+
+/** Records money set apart outside the system (the box comes back updated). */
+export function useCreatePartnerSaving(contractId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: PartnerSavingsInput) =>
+      partnerStatementService.createSaving(contractId, input),
+    onSuccess: (savings) => {
+      queryClient.setQueryData(queryKeys.partners.contractSavings(contractId), savings);
+      toast.success("Separação registrada");
+    },
+  });
+}
+
+/** Deletes a separation launched by mistake. */
+export function useDeletePartnerSaving(contractId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (entryId: string) =>
+      partnerStatementService.deleteSaving(contractId, entryId),
+    onSuccess: (savings) => {
+      queryClient.setQueryData(queryKeys.partners.contractSavings(contractId), savings);
+      toast.success("Separação excluída");
     },
     onError: (error) => toast.error(errorMessage(error)),
   });
