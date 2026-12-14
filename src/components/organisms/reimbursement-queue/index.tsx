@@ -5,6 +5,7 @@ import { Heading } from "@/components/atoms/heading";
 import { Skeleton } from "@/components/atoms/skeleton";
 import { Text } from "@/components/atoms/text";
 import { EmptyState } from "@/components/molecules/empty-state";
+import { WhatsAppNoticeLine } from "@/components/molecules/whatsapp-notice-line";
 import {
   StaffReimbursementCard,
   StaffReimbursementCardSkeleton,
@@ -14,6 +15,7 @@ import { ReimbursementApproveDialog } from "@/components/organisms/reimbursement
 import { ReimbursementPaidDialog } from "@/components/organisms/reimbursement-paid-dialog";
 import { ReimbursementRejectDialog } from "@/components/organisms/reimbursement-reject-dialog";
 import { queryKeys } from "@/constants/query-keys";
+import { useNotifyReimbursement } from "@/hooks/api/gestao/reimbursements/useNotifyReimbursement";
 import type {
   ReimbursementMissingItem,
   StaffReimbursement,
@@ -58,6 +60,11 @@ export function ReimbursementQueue({
                     reimbursement={reimbursement}
                     missingItems={missingItems}
                   />
+                }
+                notice={
+                  reimbursement.status === "PAID" && (
+                    <ReimbursementNotice reimbursement={reimbursement} />
+                  )
                 }
               />
             </Col>
@@ -116,6 +123,22 @@ function ReimbursementActions({
         />
       )}
     </>
+  );
+}
+
+/** Paid: "Avisado no WhatsApp em …" and the button to tell the customer (again). */
+function ReimbursementNotice({
+  reimbursement,
+}: {
+  reimbursement: StaffReimbursement;
+}) {
+  const notify = useNotifyReimbursement(reimbursement.id);
+  return (
+    <WhatsAppNoticeLine
+      notifiedAt={reimbursement.notifiedAt}
+      onNotify={() => notify.mutate()}
+      isPending={notify.isPending}
+    />
   );
 }
 

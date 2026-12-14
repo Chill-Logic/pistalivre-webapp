@@ -16,6 +16,7 @@ import { Spinner } from "@/components/atoms/spinner";
 import { DateField } from "@/components/molecules/date-field";
 import { FilePicker } from "@/components/molecules/file-picker";
 import { MoneyField } from "@/components/molecules/money-field";
+import { SwitchField } from "@/components/molecules/switch-field";
 import { TextareaField } from "@/components/molecules/textarea-field";
 import { toApiError } from "@/helpers/api-error";
 import { useMarkReimbursementPaid } from "@/hooks/api/gestao/reimbursements/useMarkReimbursementPaid";
@@ -38,8 +39,9 @@ type Errors = {
 
 /**
  * Records a refund the staff already paid OUTSIDE the system (pix sent by
- * hand in Asaas or the bank). Nothing is sent from here: it is a record,
- * with the receipt attached.
+ * hand in Asaas or the bank). No money leaves from here: it is a record,
+ * with the receipt attached. "Avisar no WhatsApp" (on by default) then tells
+ * the customer: value and receipts.
  */
 export function ReimbursementPaidDialog({
   reimbursementId,
@@ -52,6 +54,7 @@ export function ReimbursementPaidDialog({
   const [paidAmount, setPaidAmount] = useState<number | null>(amount);
   const [note, setNote] = useState("");
   const [receipts, setReceipts] = useState<File[]>([]);
+  const [notify, setNotify] = useState(true);
   const [errors, setErrors] = useState<Errors>({});
   const markPaid = useMarkReimbursementPaid(reimbursementId);
 
@@ -63,6 +66,7 @@ export function ReimbursementPaidDialog({
     setPaidAmount(amount);
     setNote("");
     setReceipts([]);
+    setNotify(true);
     setErrors({});
   };
 
@@ -79,7 +83,7 @@ export function ReimbursementPaidDialog({
     if (Object.keys(next).length > 0 || !paidAmount) return;
 
     markPaid.mutate(
-      { paidAt, paidAmount, note: note.trim() || null, receipts },
+      { paidAt, paidAmount, note: note.trim() || null, receipts, notify },
       {
         onSuccess: () => setOpen(false),
         onError: (error) => {
@@ -145,6 +149,13 @@ export function ReimbursementPaidDialog({
             label="Anexar comprovante"
             files={receipts}
             onChange={setReceipts}
+          />
+          <SwitchField
+            label="Avisar no WhatsApp"
+            hint="O cliente recebe o valor e os comprovantes."
+            checked={notify}
+            onChange={setNotify}
+            disabled={markPaid.isPending}
           />
           {errors.form && <Alert>{errors.form}</Alert>}
           <DialogFooter>

@@ -1,6 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { queryKeys } from "@/constants/query-keys";
+import {
+  sendWhatsAppNotice,
+  toastWhatsAppNotice,
+} from "@/helpers/whatsapp-notice";
 import { reimbursementsService } from "@/services/api/gestao/reimbursements.service";
 import type {
   MarkReimbursementPaidInput,
@@ -13,6 +17,8 @@ type ApproveVariables = {
   paid: MarkReimbursementPaidInput | null;
   /** The open maintenance request the customer paid for: closes with the approval. */
   maintenanceRequestId?: string;
+  /** "Avisar no WhatsApp", when it ends paid. */
+  notify?: boolean;
 };
 
 /**
@@ -23,9 +29,15 @@ type ApproveVariables = {
 export function useApproveReimbursement(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ link, paid, maintenanceRequestId }: ApproveVariables) =>
-      reimbursementsService.approve(id, link, maintenanceRequestId, paid),
-    onSuccess: (result) => {
+    mutationFn: async ({ link, paid, maintenanceRequestId, notify }: ApproveVariables) => {
+      const result = await reimbursementsService.approve(id, link, maintenanceRequestId, paid);
+      const notice = await sendWhatsAppNotice(
+        Boolean(notify) && result.status === "PAID",
+        () => reimbursementsService.notify(id),
+      );
+      return { result, notice };
+    },
+    onSuccess: ({ result, notice }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.reimbursements.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.maintenances.all });
       toast.success(
@@ -33,6 +45,7 @@ export function useApproveReimbursement(id: string) {
           ? "Reembolso aprovado e marcado como pago."
           : "Reembolso aprovado. Falta marcar como pago depois do pix.",
       );
+      toastWhatsAppNotice(notice);
     },
   });
 }

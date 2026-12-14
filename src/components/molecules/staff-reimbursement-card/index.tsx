@@ -27,10 +27,13 @@ import {
 export function StaffReimbursementCard({
   reimbursement,
   actions,
+  notice,
 }: {
   reimbursement: StaffReimbursement;
   /** Review buttons (pending: reject/approve; approved: reject/paid; failed: paid). */
   actions?: ReactNode;
+  /** Paid: whether the customer was told on WhatsApp, with the button to tell them. */
+  notice?: ReactNode;
 }) {
   const { label } = useLabels();
   const { view, download } = useFileActions();
@@ -145,6 +148,7 @@ export function StaffReimbursementCard({
             )}
           </Box>
         )}
+        {reimbursement.paidAt && notice}
 
         {reimbursement.staffNote && (
           <Text size="xs" tone="muted" className="whitespace-pre-line break-words">

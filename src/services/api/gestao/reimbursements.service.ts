@@ -7,6 +7,7 @@ import type {
   RejectReimbursementInput,
   StaffReimbursements,
 } from "@/types/staff-reimbursement";
+import type { WhatsAppNoticeResult } from "@/types/whatsapp-notice";
 
 /**
  * Review queue: approve (saying which maintenance it pays), reject, and
@@ -43,5 +44,12 @@ export const reimbursementsService = {
   },
   async markPaid(id: string, input: MarkReimbursementPaidInput) {
     await http.post(`/reimbursements/${id}/paid`, input);
+  },
+  /** Tells the customer on WhatsApp that it was paid (value + receipts). 409 not paid / no phone; 502 WhatsApp failed. */
+  async notify(id: string) {
+    const { data } = await http.post<WhatsAppNoticeResult>(
+      `/reimbursements/${id}/notify`,
+    );
+    return data;
   },
 };

@@ -129,3 +129,19 @@ export function formatMinutes(minutes: number) {
 export function firstName(fullName: string) {
   return fullName.trim().split(/\s+/)[0] ?? "";
 }
+
+/** "14/12 às 10:30", in Brasília time. */
+export function formatDayAtTime(value: string | Date) {
+  const date = new Date(value);
+  const day = date.toLocaleDateString("pt-BR", {
+    timeZone: BRASILIA,
+    day: "2-digit",
+    month: "2-digit",
+  });
+  const time = date.toLocaleTimeString("pt-BR", {
+    timeZone: BRASILIA,
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  return `${day} às ${time}`;
+}

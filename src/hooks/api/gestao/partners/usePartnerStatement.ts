@@ -12,6 +12,10 @@ import {
   saveWithAttachments,
 } from "@/helpers/attachments";
 import { openBlobInNewTab } from "@/helpers/files";
+import {
+  sendWhatsAppNotice,
+  toastWhatsAppNotice,
+} from "@/helpers/whatsapp-notice";
 import { partnerViewAsUrl } from "@/helpers/partner-view-as";
 import { documentsService } from "@/services/api/gestao/documents.service";
 import { partnerStatementService } from "@/services/api/gestao/partner-statement.service";
@@ -75,27 +79,36 @@ function useRefreshStatement(contractId: string) {
 /**
  * Records a payout paid outside the system, then sends the receipts one by
  * one (they belong to the payment). A receipt that fails keeps the payment.
+ * With `notify`, the partner then gets it on WhatsApp (value, receipts and the
+ * statement PDF); a failure there keeps the payment too.
  */
 export function useRegisterPartnerPayout(contractId: string) {
   const refresh = useRefreshStatement(contractId);
   return useMutation({
-    mutationFn: ({
+    mutationFn: async ({
       input,
       receipts,
+      notify,
     }: {
       input: PartnerPayoutInput;
       receipts: File[];
-    }) =>
-      saveWithAttachments({
+      notify: boolean;
+    }) => {
+      const saved = await saveWithAttachments({
         save: () => partnerStatementService.registerPayout(contractId, input),
         files: receipts,
-        upload: (saved, file) =>
+        upload: (payout, file) =>
           documentsService.upload(
-            { type: "PARTNER_PAYOUT_PAYMENT", id: saved.id },
+            { type: "PARTNER_PAYOUT_PAYMENT", id: payout.id },
             file,
           ),
-      }),
-    onSuccess: ({ failed }) => {
+      });
+      const notice = await sendWhatsAppNotice(notify, () =>
+        partnerStatementService.notifyPayout(contractId, saved.record.id),
+      );
+      return { ...saved, notice };
+    },
+    onSuccess: ({ failed, notice }) => {
       refresh();
       if (failed.length > 0) {
         toast.warning(
@@ -106,7 +119,25 @@ export function useRegisterPartnerPayout(contractId: string) {
           ),
         );
       } else toast.success("Repasse registrado");
+      toastWhatsAppNotice(notice);
     },
+  });
+}
+
+/** "Avisar no WhatsApp" on a payout already recorded (value, receipts, statement PDF). */
+export function useNotifyPartnerPayout(contractId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (paymentId: string) =>
+      partnerStatementService.notifyPayout(contractId, paymentId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.partners.contractAccount(contractId),
+      });
+      toast.success("Avisado no WhatsApp");
+    },
+    onError: (error) =>
+      toast.error(`Não avisou no WhatsApp: ${errorMessage(error)}`),
   });
 }
 

@@ -54,6 +54,8 @@ export type PartnerPayoutPayment = {
   credit: number;
   closedMonths: { year: number; month: number }[];
   documents: DocumentFile[];
+  /** When the partner got it on WhatsApp (absent on API < 1.97.0). */
+  notifiedAt?: string | null;
 };
 
 export type PartnerAccount = {

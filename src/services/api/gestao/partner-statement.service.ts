@@ -10,6 +10,7 @@ import type {
   PartnerStatementView,
   PartnerViewAsResponse,
 } from "@/types/partner-statement";
+import type { WhatsAppNoticeResult } from "@/types/whatsapp-notice";
 
 const enc = encodeURIComponent;
 
@@ -46,6 +47,16 @@ export const partnerStatementService = {
       id: string;
       closedMonths: { year: number; month: number }[];
     }>(`/partner-contracts/${enc(contractId)}/payouts`, input);
+    return data;
+  },
+  /**
+   * Sends the partner, on WhatsApp, the payout: value, receipts and the
+   * statement PDF. 409 no phone; 502 WhatsApp failed.
+   */
+  async notifyPayout(contractId: string, paymentId: string) {
+    const { data } = await http.post<WhatsAppNoticeResult>(
+      `/partner-contracts/${enc(contractId)}/payouts/${enc(paymentId)}/notify`,
+    );
     return data;
   },
   /** 204; the months it closed reopen. 409 if a later month is closed. */

@@ -6,16 +6,21 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/atoms/car
 import { List, ListItem } from "@/components/atoms/list";
 import { Text } from "@/components/atoms/text";
 import { ConfirmDialog } from "@/components/molecules/confirm-dialog";
+import { WhatsAppNoticeLine } from "@/components/molecules/whatsapp-notice-line";
 import { RecordAttachments } from "@/components/organisms/record-attachments";
 import { queryKeys } from "@/constants/query-keys";
-import { useDeletePartnerPayout } from "@/hooks/api/gestao/partners/usePartnerStatement";
+import {
+  useDeletePartnerPayout,
+  useNotifyPartnerPayout,
+} from "@/hooks/api/gestao/partners/usePartnerStatement";
 import type { PartnerPayoutPayment } from "@/types/partner-statement";
 import { formatCalendarDate, formatCurrency } from "@/utils/format";
 
 /**
  * The payouts recorded (newest first): what each paid, which months it
  * closed, the receipts (attach later is fine: it usually comes after the
- * money). A wrong one is deleted and the months it closed reopen.
+ * money). A wrong one is deleted and the months it closed reopen. Each one
+ * says whether the partner got it on WhatsApp, with the button to send it.
  */
 export function PartnerPayoutPaymentsCard({
   contractId,
@@ -25,6 +30,7 @@ export function PartnerPayoutPaymentsCard({
   payments: PartnerPayoutPayment[];
 }) {
   const remove = useDeletePartnerPayout(contractId);
+  const notify = useNotifyPartnerPayout(contractId);
   const [confirming, setConfirming] = useState<string | null>(null);
   if (payments.length === 0) return null;
   return (
@@ -85,6 +91,11 @@ export function PartnerPayoutPaymentsCard({
                 owner={{ type: "PARTNER_PAYOUT_PAYMENT", id: payment.id }}
                 attachments={payment.documents}
                 invalidate={queryKeys.partners.contractAccount(contractId)}
+              />
+              <WhatsAppNoticeLine
+                notifiedAt={payment.notifiedAt}
+                onNotify={() => notify.mutate(payment.id)}
+                isPending={notify.isPending && notify.variables === payment.id}
               />
             </ListItem>
           ))}

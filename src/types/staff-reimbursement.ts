@@ -45,6 +45,8 @@ export type StaffReimbursement = {
   paidAt: string | null;
   paidAmount: number | null;
   paidNote: string | null;
+  /** When the customer was told on WhatsApp it was paid (absent on API < 1.97.0). */
+  notifiedAt?: string | null;
   reviewedAt: string | null;
   createdAt: string;
 };

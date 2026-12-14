@@ -28,6 +28,7 @@ import { MoneyField } from "@/components/molecules/money-field";
 import { RemoteCombobox } from "@/components/molecules/remote-combobox";
 import { SegmentedField } from "@/components/molecules/segmented-field";
 import { SelectField } from "@/components/molecules/select-field";
+import { SwitchField } from "@/components/molecules/switch-field";
 import { TextareaField } from "@/components/molecules/textarea-field";
 import { LABEL_MAPS } from "@/constants/label-maps";
 import { toApiError } from "@/helpers/api-error";
@@ -105,6 +106,7 @@ export function ReimbursementApproveDialog({
     reimbursement.amount,
   );
   const [paidNote, setPaidNote] = useState("");
+  const [notify, setNotify] = useState(true);
   const [errors, setErrors] = useState<Errors>({});
 
   const approve = useApproveReimbursement(reimbursement.id);
@@ -149,6 +151,7 @@ export function ReimbursementApproveDialog({
     setPaidAt(todayInBrasilia());
     setPaidAmount(reimbursement.amount);
     setPaidNote("");
+    setNotify(true);
     setErrors({});
     setRequestId(null);
   };
@@ -213,6 +216,7 @@ export function ReimbursementApproveDialog({
           alreadyPaid && paidAmount
             ? { paidAt, paidAmount, note: paidNote.trim() || null }
             : null,
+        notify: alreadyPaid && notify,
         maintenanceRequestId:
           mode !== "NONE" && requestId && requestId !== NO_REQUEST ? requestId : undefined,
       },
@@ -498,6 +502,15 @@ export function ReimbursementApproveDialog({
                   />
                 </Col>
               </Row>
+            )}
+            {alreadyPaid && (
+              <SwitchField
+                label="Avisar no WhatsApp"
+                hint="O cliente recebe o valor e os comprovantes."
+                checked={notify}
+                onChange={setNotify}
+                disabled={approve.isPending}
+              />
             )}
           </Box>
 

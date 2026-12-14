@@ -19,6 +19,7 @@ import { DateField } from "@/components/molecules/date-field";
 import { FilePicker } from "@/components/molecules/file-picker";
 import { MoneyField } from "@/components/molecules/money-field";
 import { SelectField } from "@/components/molecules/select-field";
+import { SwitchField } from "@/components/molecules/switch-field";
 import { TextareaField } from "@/components/molecules/textarea-field";
 import { toApiError } from "@/helpers/api-error";
 import { useRegisterPartnerPayout } from "@/hooks/api/gestao/partners/usePartnerStatement";
@@ -39,7 +40,8 @@ function openUpTo(account: PartnerAccount, key: string) {
  * "Registrar repasse pago": the payout the company paid OUTSIDE the system
  * (the system never pays). The value pays the open months oldest first, and
  * the ended months up to the reference CLOSE (their statement stops
- * changing). The receipt goes with it.
+ * changing). The receipt goes with it, and "Avisar no WhatsApp" (on by
+ * default) sends the partner the value, the receipts and the statement PDF.
  */
 export function PartnerPayoutRegisterDialog({
   contractId,
@@ -59,6 +61,7 @@ export function PartnerPayoutRegisterDialog({
   const [paidAt, setPaidAt] = useState("");
   const [notes, setNotes] = useState("");
   const [receipts, setReceipts] = useState<File[]>([]);
+  const [notify, setNotify] = useState(true);
   const [errors, setErrors] = useState<Errors>({});
 
   const openMonths = month ? openUpTo(account, month) : [];
@@ -88,6 +91,7 @@ export function PartnerPayoutRegisterDialog({
     setPaidAt(todayInBrasilia());
     setNotes("");
     setReceipts([]);
+    setNotify(true);
   };
 
   const onSubmit = (event: FormEvent) => {
@@ -100,7 +104,7 @@ export function PartnerPayoutRegisterDialog({
     setErrors(next);
     if (Object.keys(next).length > 0 || !amount) return;
     register.mutate(
-      { input: { month, amount, paidAt, notes: notes.trim() || null }, receipts },
+      { input: { month, amount, paidAt, notes: notes.trim() || null }, receipts, notify },
       {
         onSuccess: () => setOpen(false),
         onError: (error) => {
@@ -185,6 +189,15 @@ export function PartnerPayoutRegisterDialog({
                 className="min-h-16"
                 value={notes}
                 onChange={(event) => setNotes(event.target.value)}
+                disabled={register.isPending}
+              />
+            </Col>
+            <Col span={12}>
+              <SwitchField
+                label="Avisar no WhatsApp"
+                hint="O parceiro recebe o valor, os comprovantes e o extrato em PDF."
+                checked={notify}
+                onChange={setNotify}
                 disabled={register.isPending}
               />
             </Col>
