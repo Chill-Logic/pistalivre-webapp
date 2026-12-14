@@ -44,7 +44,7 @@ type SupportTicketAsideProps = {
 export function SupportTicketAside({ ticket, hrefFor, className }: SupportTicketAsideProps) {
   return (
     <Card className={cn("scrollbar-quiet min-h-0 divide-y overflow-y-auto", className)}>
-      <AsideSection title="Cliente">
+      <AsideSection title={!ticket.customer && ticket.partner ? "Parceiro" : "Cliente"}>
         {ticket.customer ? (
           <Box className="space-y-1">
             <TextLink to={routeTo.customer(ticket.customer.id)}>{ticket.customer.name}</TextLink>
@@ -55,6 +55,13 @@ export function SupportTicketAside({ ticket, hrefFor, className }: SupportTicket
                 : ""}
             </Text>
             <CustomerOpenCharges customerId={ticket.customer.id} />
+          </Box>
+        ) : ticket.partner ? (
+          <Box className="space-y-1">
+            <TextLink to={routeTo.partner(ticket.partner.id)}>{ticket.partner.name}</TextLink>
+            <Text size="xs" tone="muted" className="tabular-nums">
+              Parceiro · {supportPhone(ticket.phone)}
+            </Text>
           </Box>
         ) : (
           <Box className="space-y-1">

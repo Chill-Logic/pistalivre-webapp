@@ -164,7 +164,7 @@ export function SupportConversation({
           </Box>
           <Text size="xs" tone="muted" className="mt-1 tabular-nums">
             {[
-              !ticket.customer && "Sem cadastro",
+              !ticket.customer && (ticket.partner ? "Parceiro" : "Sem cadastro"),
               supportPhone(ticket.phone),
               `Protocolo ${ticket.protocol}`,
               owner,

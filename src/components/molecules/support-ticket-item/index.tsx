@@ -62,7 +62,7 @@ export function SupportTicketItem({
         <SupportStatusBadge status={ticket.status} label={ticket.statusLabel} />
         {!ticket.customer && (
           <Text inline size="xs" tone="muted">
-            Sem cadastro
+            {ticket.partner ? "Parceiro" : "Sem cadastro"}
           </Text>
         )}
         <Text inline size="xs" tone="muted" className="tabular-nums">

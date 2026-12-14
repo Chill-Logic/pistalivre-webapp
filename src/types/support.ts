@@ -34,6 +34,8 @@ export type SupportTicketListItem = {
   /** The WhatsApp profile name (no registration needed). */
   contactName: string | null;
   customer: SupportPerson | null;
+  /** Not a customer but a partner (payout notices). Absent on older APIs. */
+  partner?: SupportPerson | null;
   assignedUser: SupportPerson | null;
   openedAt: string;
   lastMessageAt: string;
