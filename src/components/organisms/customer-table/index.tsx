@@ -53,6 +53,7 @@ function columns(
         <CustomerStatusBadge
           status={customer.status}
           isTest={customer.isTest}
+          suspect={customer.suspect}
         />
       ),
       skeletonShape: "pill",

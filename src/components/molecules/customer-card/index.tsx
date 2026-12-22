@@ -35,6 +35,7 @@ export function CustomerCard({ customer, footer }: CustomerCardProps) {
             <CustomerStatusBadge
               status={customer.status}
               isTest={customer.isTest}
+              suspect={customer.suspect}
             />
           </Box>
           <Text size="xs" tone="muted" mono>

@@ -22,6 +22,7 @@ export function CustomerSummary({ customer }: { customer: CustomerDetail }) {
           <CustomerStatusBadge
             status={customer.status}
             isTest={customer.isTest}
+            suspect={customer.suspect}
           />
         </Box>
       </CardHeader>

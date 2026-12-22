@@ -31,6 +31,7 @@ import {
   CustomerBillingCardSkeleton,
 } from "@/components/organisms/customer-billing-card";
 import { CustomerDeleteButton } from "@/components/organisms/customer-delete-button";
+import { CustomerSafetyCard } from "@/components/organisms/customer-safety-card";
 import {
   CustomerInvoicesCard,
   CustomerInvoicesCardSkeleton,
@@ -164,7 +165,14 @@ export function CustomerDetailPage() {
               rentals={customer.data.rentals}
             />
           }
-          flags={<CustomerFlagsCard customer={customer.data} />}
+          flags={
+            <Box className="space-y-4">
+              {customer.data.safety && (
+                <CustomerSafetyCard customerId={customer.data.id} safety={customer.data.safety} />
+              )}
+              <CustomerFlagsCard customer={customer.data} />
+            </Box>
+          }
           wallet={<CustomerWalletCard customer={customer.data} />}
           notifications={<CustomerNotificationsCard customer={customer.data} />}
           signatures={

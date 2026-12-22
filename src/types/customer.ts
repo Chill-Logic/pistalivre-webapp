@@ -13,6 +13,8 @@ export type CustomerListItem = {
   document: string;
   status: CustomerStatus;
   isTest: boolean;
+  /** Came from a suspect lead through the site; its files are in quarantine (API 1.99.0). */
+  suspect?: boolean;
   /** Has a linked Asaas customer (billing/NF ready). */
   asaasLinked: boolean;
   lastLoginAt: string | null;
@@ -70,7 +72,22 @@ export type EmergencyContact = {
   email: string | null;
 };
 
+/** Suspect mark, quarantined files and portal access (GET /customers/:id). */
+export type CustomerSafety = {
+  suspect: { at: string; reason: string | null; leadId: string | null } | null;
+  trustedAt: string | null;
+  /** Files hidden from every screen (sent by a suspect lead; may be malicious). */
+  quarantinedFiles: number;
+  portal: {
+    blocked: { at: string; reason: string | null } | null;
+    /** The portal only opens for whoever has a rental. */
+    hasRental: boolean;
+    allowed: boolean;
+  };
+};
+
 export type CustomerDetail = CustomerListItem & {
+  safety?: CustomerSafety;
   nationality: string | null;
   maritalStatus: string | null;
   profession: string | null;

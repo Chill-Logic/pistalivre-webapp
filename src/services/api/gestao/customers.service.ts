@@ -37,6 +37,16 @@ export const customersService = {
     const { data } = await http.get<CustomerDetail>(`/customers/${id}`);
     return data;
   },
+  /** ADMIN: trust a suspect customer — the mark goes and the quarantined files come back. */
+  async trust(id: string) {
+    const { data } = await http.post<{ released: number }>(`/customers/${id}/trust`);
+    return data;
+  },
+  /** Suspends (or lifts) the customer's portal access; open sessions fall at once. */
+  async setPortalBlocked(id: string, blocked: boolean, reason?: string | null) {
+    if (blocked) await http.post(`/customers/${id}/portal-block`, { reason: reason ?? null });
+    else await http.delete(`/customers/${id}/portal-block`);
+  },
   /** Read-through of the Asaas customers, matched by CPF. */
   async asaasDirectory() {
     const { data } = await http.get<AsaasDirectory>(
