@@ -58,6 +58,7 @@ export function LeadCapturePage() {
               {form.data || form.isError ? (
                 <LeadStartForm
                   models={form.data?.models ?? []}
+                  turnstileSiteKey={form.data?.turnstileSiteKey}
                   submitLabel="Quero alugar"
                   phoneLabel="WhatsApp / telefone"
                   onStarted={(token) => setSent({ token })}

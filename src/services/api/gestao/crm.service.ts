@@ -66,6 +66,19 @@ export const crmService = {
     });
     return data;
   },
+  /** Blocks the IPs/browser ids this lead (and, optionally, the linked) sent from. */
+  async blockLead(id: string, input: { includeLinked: boolean; reason: string | null }) {
+    const { data } = await http.post<{ created: number; detail: LeadDetail }>(
+      `/crm/leads/${id}/block`,
+      input,
+    );
+    return data;
+  },
+  /** Lifts the active blocks matching this lead. */
+  async unblockLead(id: string) {
+    const { data } = await http.delete<LeadDetail>(`/crm/leads/${id}/block`);
+    return data;
+  },
   /** Answers with the NEW lead (the copy), not the reopened one. */
   async reopen(id: string, reason: string) {
     const { data } = await http.post<LeadDetail>(`/crm/leads/${id}/reopen`, {

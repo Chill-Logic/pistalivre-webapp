@@ -4,6 +4,8 @@ import type { SelectOption } from "@/helpers/select";
 export type LeadFormInfo = {
   companyName: string;
   models: { id: string; label: string }[];
+  /** Cloudflare Turnstile ("não sou robô"); null = the challenge is off. */
+  turnstileSiteKey?: string | null;
 };
 
 /** One visit's campaign attribution (UTMs, referrer, landing). */
@@ -27,6 +29,8 @@ export type StartQuestionnaireInput = {
   ref: string | null;
   /** Honeypot: people never fill it. */
   website: string;
+  /** Cloudflare Turnstile token, when the challenge is on. */
+  turnstileToken?: string | null;
   first: LeadTouch;
   last: LeadTouch;
 };
@@ -96,10 +100,14 @@ export type RegistrationInput = {
 export type PreRegistrationInfo = {
   companyName: string;
   options: { maritalStatus: string[]; defaultNationality: string };
+  /** Cloudflare Turnstile ("não sou robô"); null = the challenge is off. */
+  turnstileSiteKey?: string | null;
 };
 
 /** The registration with everything the contract needs, plus the documents. */
 export type PreRegistrationInput = RegistrationInput & {
+  /** Cloudflare Turnstile token, when the challenge is on. */
+  turnstileToken?: string | null;
   proofOfAddressFile: File | null;
   otherFiles: File[];
 };

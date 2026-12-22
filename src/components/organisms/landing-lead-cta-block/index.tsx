@@ -78,6 +78,7 @@ export function LandingLeadCtaBlock({
         ) : form.data || form.isError ? (
           <LeadStartForm
             models={form.data?.models ?? []}
+                  turnstileSiteKey={form.data?.turnstileSiteKey}
             submitLabel={buttonLabel}
             phoneLabel="WhatsApp"
             onStarted={setToken}

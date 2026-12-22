@@ -33,6 +33,7 @@ export function QuestionnaireStartPage() {
           {form.data || form.isError ? (
             <LeadStartForm
               models={form.data?.models ?? []}
+                  turnstileSiteKey={form.data?.turnstileSiteKey}
               submitLabel="Começar"
               phoneLabel="WhatsApp"
               onStarted={onStarted}

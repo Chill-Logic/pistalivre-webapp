@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { Alert } from "@/components/atoms/alert";
+import { Turnstile } from "@/components/atoms/turnstile";
 import { Box } from "@/components/atoms/box";
 import { Button } from "@/components/atoms/button";
 import { Form } from "@/components/atoms/form";
@@ -93,6 +94,8 @@ type QuestionnaireRegistrationFormProps = {
   submitLabel?: string;
   /** Rejects with the API error, shown on the fields it names. */
   onSubmit: (input: PreRegistrationInput) => Promise<unknown>;
+  /** Cloudflare Turnstile site key (pre-registration only); null = no challenge. */
+  turnstileSiteKey?: string | null;
 };
 
 /**
@@ -109,6 +112,7 @@ export function QuestionnaireRegistrationForm({
   pending,
   submitLabel = "Enviar meus dados",
   onSubmit,
+  turnstileSiteKey,
 }: QuestionnaireRegistrationFormProps) {
   const pre = variant === "pre-registration";
   /** Desktop width of a field — only in the pre-registration's wide layout (the questionnaire stays narrow). */
@@ -151,6 +155,8 @@ export function QuestionnaireRegistrationForm({
   });
 
   const [formError, setFormError] = useState<string | null>(null);
+  const [humanToken, setHumanToken] = useState<string | null>(null);
+  const [humanReset, setHumanReset] = useState(0);
 
   const lookupCep = (masked: string) => {
     if (onlyDigits(masked).length !== 8) return;
@@ -183,9 +189,14 @@ export function QuestionnaireRegistrationForm({
       const missing = missingFiles();
       setFileErrors(missing);
       if (Object.keys(missing).length) return;
+      if (turnstileSiteKey && !humanToken) {
+        setFormError("Só um instante: estamos confirmando que você não é um robô. Tente de novo em alguns segundos.");
+        return;
+      }
       try {
         await onSubmit({
           ...values,
+          ...(turnstileSiteKey ? { turnstileToken: humanToken } : {}),
           birthDate: brDateToDay(values.birthDate) ?? "",
           cnhFile: cnh[0] ?? null,
           proofOfAddressFile: proof[0] ?? null,
@@ -200,6 +211,8 @@ export function QuestionnaireRegistrationForm({
           otherFiles: fields.otherFiles,
         });
         setFormError(applyApiErrors(error, setError, FIELDS));
+        // Each check token is single-use: get a new one for the next try.
+        if (turnstileSiteKey) setHumanReset((n) => n + 1);
       }
     },
     // Field errors show on the fields; the documents are checked on the same click.
@@ -461,6 +474,9 @@ export function QuestionnaireRegistrationForm({
         </Row>
       )}
 
+      {turnstileSiteKey && (
+        <Turnstile siteKey={turnstileSiteKey} onToken={setHumanToken} resetSignal={humanReset} />
+      )}
       {formError && <Alert>{formError}</Alert>}
 
       <Button type="submit" size={pre ? "lg" : "default"} className={pre ? "w-full lg:ml-auto lg:flex lg:w-auto lg:min-w-64" : "w-full"} disabled={pending}>

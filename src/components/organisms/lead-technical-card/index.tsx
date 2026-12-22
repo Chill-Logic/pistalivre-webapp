@@ -6,6 +6,7 @@ import { Text } from "@/components/atoms/text";
 import { CollapsibleCard } from "@/components/molecules/collapsible-card";
 import { InfoItem } from "@/components/molecules/info-item";
 import { LeadStatusBadge } from "@/components/molecules/lead-status-badge";
+import { LeadBlockPanel } from "@/components/organisms/lead-block-panel";
 import { routeTo } from "@/constants/routes";
 import {
   leadQualityLabel,
@@ -74,6 +75,8 @@ export function LeadTechnicalCard({ lead }: { lead: LeadDetail }) {
             )}
           </InfoItem>
         </Row>
+
+        {technical.block && <LeadBlockPanel leadId={lead.id} block={technical.block} />}
 
         {technical.events.length === 0 ? (
           <Text size="sm" tone="muted">

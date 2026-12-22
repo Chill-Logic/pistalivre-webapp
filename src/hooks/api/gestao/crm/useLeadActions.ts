@@ -56,6 +56,29 @@ export function useLeadActions(id: string) {
     },
   });
 
+  /** Block on the public forms; errors stay with the dialog. */
+  const block = useMutation({
+    mutationFn: (input: { includeLinked: boolean; reason: string | null }) =>
+      crmService.blockLead(id, input),
+    onSuccess: ({ created, detail }) => {
+      refresh(detail);
+      toast.success(
+        created > 0
+          ? "Bloqueado: esses envios não chegam mais ao CRM"
+          : "Já estava bloqueado",
+      );
+    },
+  });
+
+  const unblock = useMutation({
+    mutationFn: () => crmService.unblockLead(id),
+    onSuccess: (lead) => {
+      refresh(lead);
+      toast.success("Desbloqueado");
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  });
+
   const questionnaire = useMutation({
     mutationFn: () => crmService.questionnaire(id),
     onSuccess: (lead) => {
@@ -75,5 +98,5 @@ export function useLeadActions(id: string) {
     onError: (error) => toast.error(errorMessage(error)),
   });
 
-  return { notes, status, lost, reopen, questionnaire, remove };
+  return { notes, status, lost, reopen, questionnaire, remove, block, unblock };
 }

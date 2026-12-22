@@ -9,6 +9,7 @@ import { Form } from "@/components/atoms/form";
 import { Input } from "@/components/atoms/input";
 import { Skeleton } from "@/components/atoms/skeleton";
 import { Spinner } from "@/components/atoms/spinner";
+import { Turnstile } from "@/components/atoms/turnstile";
 import { CreatableCombobox } from "@/components/molecules/creatable-combobox";
 import { FormField } from "@/components/molecules/form-field";
 import { MaskedField } from "@/components/molecules/masked-field";
@@ -46,6 +47,8 @@ type LeadStartFormProps = {
   phoneLabel: string;
   /** The session's token (null = the honeypot caught a bot). */
   onStarted: (token: string | null) => void;
+  /** Cloudflare Turnstile site key (from the API); null = no challenge. */
+  turnstileSiteKey?: string | null;
 };
 
 /**
@@ -57,10 +60,13 @@ export function LeadStartForm({
   submitLabel,
   phoneLabel,
   onStarted,
+  turnstileSiteKey,
 }: LeadStartFormProps) {
   const start = useStartQuestionnaire();
   const { first, last, ref } = useAttribution();
   const [formError, setFormError] = useState<string | null>(null);
+  const [humanToken, setHumanToken] = useState<string | null>(null);
+  const [humanReset, setHumanReset] = useState(0);
   const {
     control,
     register,
@@ -74,6 +80,10 @@ export function LeadStartForm({
 
   const onSubmit = handleSubmit((values) => {
     setFormError(null);
+    if (turnstileSiteKey && !humanToken) {
+      setFormError("Só um instante: estamos confirmando que você não é um robô. Tente de novo em alguns segundos.");
+      return;
+    }
     // A model we have goes by id; anything else is a suggestion.
     const model = models.find((option) => option.label === values.vehicle);
     start.mutate(
@@ -85,15 +95,19 @@ export function LeadStartForm({
         desiredVehicle: model ? null : values.vehicle || null,
         ref: ref || null,
         website: values.website,
+        turnstileToken: humanToken,
         first,
         last,
       },
       {
         onSuccess: onStarted,
-        onError: (error) =>
+        onError: (error) => {
+          // Each check token is single-use: get a new one for the next try.
+          if (turnstileSiteKey) setHumanReset((n) => n + 1);
           setFormError(
             applyApiErrors(error, setError, ["name", "phone", "email"]),
-          ),
+          );
+        },
       },
     );
   });
@@ -157,6 +171,13 @@ export function LeadStartForm({
               createLabel="Sugerir"
             />
           )}
+        />
+      )}
+      {turnstileSiteKey && (
+        <Turnstile
+          siteKey={turnstileSiteKey}
+          onToken={setHumanToken}
+          resetSignal={humanReset}
         />
       )}
       {formError && <Alert>{formError}</Alert>}

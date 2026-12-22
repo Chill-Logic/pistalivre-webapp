@@ -154,6 +154,7 @@ export function PreRegistrationPage() {
                   options={info.data?.options ?? { maritalStatus: [], defaultNationality: "Brasileiro(a)" }}
                   pending={submit.isPending}
                   submitLabel="Enviar pré-cadastro"
+                  turnstileSiteKey={info.data?.turnstileSiteKey}
                   onSubmit={(input) =>
                     submit.mutateAsync(input).then((whatsappUrl) => {
                       setDone({ whatsappUrl });

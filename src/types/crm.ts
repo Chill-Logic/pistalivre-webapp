@@ -221,6 +221,31 @@ export type LeadTechnical = {
   linked: LeadLinked[];
   /** DB-IP attribution (license). */
   networkSource: string;
+  /** Block on the public forms (since API 1.98.0). */
+  block?: LeadBlockState;
+};
+
+/** An active block on the public forms (IP for 90 days, or the browser id). */
+export type PublicBlock = {
+  id: string;
+  kind: "IP" | "VISITOR";
+  kindLabel: string;
+  value: string;
+  reason: string | null;
+  sourceLeadId: string | null;
+  expiresAt: string | null;
+  createdAt: string;
+};
+
+export type LeadBlockState = {
+  /** Blocked now (matching this lead's IPs/browser ids). */
+  active: PublicBlock[];
+  /** How many IPs/browser ids "Bloquear" would block for this lead. */
+  keys: number;
+  /** Leads tied by the same device/internet (never by phone/e-mail)... */
+  linkedLeads: number;
+  /** ...and the extra IPs/browser ids they add. */
+  linkedKeys: number;
 };
 
 export type LeadFilters = {
