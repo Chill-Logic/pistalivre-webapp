@@ -96,6 +96,12 @@ export type RentalBilling = {
     nextAmount: number | null;
     /** Days before the due date the job issues a rent charge (daily 0, weekly 3, monthly 10). */
     leadDays: number;
+    /** Contract end (yyyy-mm-dd, null = open): the automation bills up to it and stops. */
+    endsOn?: string | null;
+    /** Days until the end (0 = today, negative = passed); null = open. */
+    daysToEnd?: number | null;
+    /** Active with the end behind: billing stopped until the rental ends or the date is extended. */
+    termExpired?: boolean;
     /** 1st charge left for "near the due date": the job issues it on `issueOn`. */
     pendingFirstCharge: {
       dueDate: string;

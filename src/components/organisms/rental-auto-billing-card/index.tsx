@@ -1,6 +1,7 @@
 import { PowerOff } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Alert } from "@/components/atoms/alert";
 import { Badge } from "@/components/atoms/badge";
 import { Box } from "@/components/atoms/box";
 import { Button } from "@/components/atoms/button";
@@ -111,6 +112,25 @@ export function RentalAutoBillingCard({ rentalId }: { rentalId: string }) {
             {autoBilling.nextAmount != null &&
               ` · ${formatCurrency(autoBilling.nextAmount)}`}
           </Text>
+        )}
+        {autoBilling.termExpired && autoBilling.endsOn ? (
+          <Alert variant="warning" role="note">
+            O contrato terminou em {formatCalendarDate(autoBilling.endsOn)} e a
+            cobrança parou. Encerre a locação ou estenda a data de fim (editar a
+            locação) para voltar a cobrar.
+          </Alert>
+        ) : (
+          autoBilling.enabled &&
+          autoBilling.endsOn && (
+            <Text size="sm" tone="muted">
+              Cobra até {formatCalendarDate(autoBilling.endsOn)}
+              {autoBilling.daysToEnd != null &&
+                autoBilling.daysToEnd <= 7 &&
+                (autoBilling.daysToEnd === 0
+                  ? " · termina hoje"
+                  : ` · termina em ${autoBilling.daysToEnd} ${autoBilling.daysToEnd === 1 ? "dia" : "dias"}`)}
+            </Text>
+          )
         )}
         {!autoBilling.enabled && !autoBilling.canEnable && (
           <Text size="sm" tone="muted">

@@ -4,6 +4,7 @@ import type { BadgeVariantProps } from "@/components/atoms/badge/variants";
 import { CLOSED_RENTAL_STATUSES } from "@/constants/rental";
 import type { RentalStatus } from "@/types/rental";
 import { formatCurrency } from "@/utils/format";
+import { calendarDay, todayInBrasilia } from "@/utils/date";
 
 type Variant = BadgeVariantProps["variant"];
 
@@ -22,6 +23,14 @@ const RENTAL_STATUS_VARIANT: Record<RentalStatus, Variant> = {
 
 export function rentalStatusVariant(status: RentalStatus): Variant {
   return RENTAL_STATUS_VARIANT[status] ?? "neutral";
+}
+
+/**
+ * Active with the contract end date already behind (Brasília): the rent
+ * automation stopped at the end — someone has to end the rental or extend it.
+ */
+export function isTermExpired(rental: { status: RentalStatus; endDate: string | null }, today = todayInBrasilia()) {
+  return rental.status === "ACTIVE" && rental.endDate != null && calendarDay(rental.endDate) < today;
 }
 
 /** Returned, cancelled or withdrawn: nothing else happens on it. */

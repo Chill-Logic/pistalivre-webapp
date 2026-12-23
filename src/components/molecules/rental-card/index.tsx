@@ -5,6 +5,7 @@ import { Box } from "@/components/atoms/box";
 import { Card } from "@/components/atoms/card";
 import { Skeleton } from "@/components/atoms/skeleton";
 import { Text } from "@/components/atoms/text";
+import { RentalTermBadge } from "@/components/molecules/rental-term-badge";
 import { RentalStatusBadge } from "@/components/molecules/rental-status-badge";
 import { LABEL_MAPS } from "@/constants/label-maps";
 import { routeTo } from "@/constants/routes";
@@ -35,7 +36,10 @@ export function RentalCard({ rental }: { rental: RentalListItem }) {
             <Text size="base" weight="semibold" mono>
               {rental.code}
             </Text>
-            <RentalStatusBadge status={rental.status} />
+            <Box className="flex flex-wrap justify-end gap-1">
+              <RentalStatusBadge status={rental.status} />
+              <RentalTermBadge rental={rental} />
+            </Box>
           </Box>
           <Text weight="medium" truncate>
             {rental.customer.name}

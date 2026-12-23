@@ -8,6 +8,7 @@ import { Heading } from "@/components/atoms/heading";
 import { Skeleton } from "@/components/atoms/skeleton";
 import { Text } from "@/components/atoms/text";
 import { InfoItem } from "@/components/molecules/info-item";
+import { RentalTermBadge } from "@/components/molecules/rental-term-badge";
 import { RentalStatusBadge } from "@/components/molecules/rental-status-badge";
 import { TextLink } from "@/components/molecules/text-link";
 import { LABEL_MAPS } from "@/constants/label-maps";
@@ -34,6 +35,7 @@ export function RentalSummary({ rental }: { rental: RentalDetail }) {
               <Badge variant="outline">Retroativa</Badge>
             )}
             <RentalStatusBadge status={rental.status} />
+            <RentalTermBadge rental={rental} />
           </Box>
         </Box>
       </CardHeader>

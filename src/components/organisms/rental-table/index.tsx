@@ -3,6 +3,7 @@ import { Box } from "@/components/atoms/box";
 import { Badge } from "@/components/atoms/badge";
 import { Text } from "@/components/atoms/text";
 import { EmptyState } from "@/components/molecules/empty-state";
+import { RentalTermBadge } from "@/components/molecules/rental-term-badge";
 import { RentalStatusBadge } from "@/components/molecules/rental-status-badge";
 import {
   DataTable,
@@ -74,6 +75,7 @@ export function RentalTable({
       cell: (rental) => (
         <Box className="flex flex-wrap items-center gap-1.5">
           <RentalStatusBadge status={rental.status} />
+          <RentalTermBadge rental={rental} />
           {rental.unsignedContract && (
             <Badge variant="warning" title="Locação ativa sem contrato assinado">
               Sem assinatura
