@@ -5,7 +5,7 @@ import { formatCurrency } from "@/utils/format";
 
 const months = (n: number) => `${n} ${n === 1 ? "mês" : "meses"}`;
 
-/** The account at a glance: payout of the ended months, paid, open, credit. */
+/** The account at a glance: open balance, total payout of the ended months, paid, credit. */
 export function PartnerAccountSummary({ account }: { account: PartnerAccount }) {
   const { totals } = account;
   return (
@@ -24,9 +24,9 @@ export function PartnerAccountSummary({ account }: { account: PartnerAccount }) 
       </Col>
       <Col span={6} md={3}>
         <StatCard
-          label="A repassar"
+          label="Repasse total"
           value={formatCurrency(totals.payout)}
-          hint="Meses terminados"
+          hint="Soma dos meses terminados"
         />
       </Col>
       <Col span={6} md={3}>

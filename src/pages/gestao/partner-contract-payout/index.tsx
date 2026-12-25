@@ -44,7 +44,7 @@ import { cn } from "@/utils/cn";
  * (open, paid, partly paid), the month's statement as a document (the same
  * as the PDF), the payouts recorded and "Registrar repasse pago". The system
  * only records: the payout is always paid outside. `?mes=AAAA-MM` picks the
- * month (none = the oldest open one).
+ * month (none = the oldest open one, else the current one).
  */
 export function PartnerContractPayoutPage() {
   const { id = "" } = useParams();
