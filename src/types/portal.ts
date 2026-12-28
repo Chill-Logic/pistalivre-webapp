@@ -211,7 +211,7 @@ export type ReimbursementRequestInput = {
   proof: PurchaseProof;
 };
 
-/** Required on the oil change and the refund since 28/12/2026. */
+/** Required on the refund, optional on the oil change (28/12/2026). */
 export type PurchaseProof = {
   /** Invoice or receipt. */
   receipts: File[];
@@ -260,10 +260,10 @@ export type InspectionSubmitInput = {
   checksOk: string[];
 };
 
-/** POST /me/rentals/:id/oil-changes (CUSTOMER_OIL): km + dashboard photo required. */
+/** POST /me/rentals/:id/oil-changes (CUSTOMER_OIL): nothing is required. */
 export type OilChangeInput = {
-  mileage: number;
-  odometerPhoto: File;
+  mileage?: number;
+  odometerPhoto?: File;
   /** yyyy-mm-dd; the API defaults to today. */
   performedAt?: string;
   proof: PurchaseProof;

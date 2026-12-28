@@ -18,7 +18,9 @@ type OilChangeItemProps = {
 export function OilChangeItem({ change, intervalKm, audience }: OilChangeItemProps) {
   const since =
     change.kmSincePrevious === null
-      ? "Primeira troca registrada"
+      ? change.daysSincePrevious === null
+        ? "Primeira troca registrada"
+        : `${pluralize(change.daysSincePrevious, "dia", "dias")} desde a anterior`
       : `${formatMileage(change.kmSincePrevious)} desde a anterior${
           change.daysSincePrevious !== null
             ? ` (${pluralize(change.daysSincePrevious, "dia", "dias")})`

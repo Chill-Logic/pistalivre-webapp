@@ -20,7 +20,7 @@ import { DateField } from "@/components/molecules/date-field";
 import { FilePicker } from "@/components/molecules/file-picker";
 import { FormField } from "@/components/molecules/form-field";
 import { PurchaseProofFields } from "@/components/molecules/purchase-proof-fields";
-import { NO_PROOF, purchaseProofErrors } from "@/helpers/purchase-proof";
+import { NO_PROOF } from "@/helpers/purchase-proof";
 import { toApiError } from "@/helpers/api-error";
 import { useRegisterOilChange } from "@/hooks/api/cliente/rentals/useRegisterOilChange";
 import { todayInBrasilia } from "@/utils/date";
@@ -36,8 +36,8 @@ type Errors = {
 
 /**
  * "Registrar troca de óleo" (portal, rule "cliente cuida do óleo"): the km
- * and the dashboard photo, the invoice or receipt and the payment proof are
- * required; the day defaults to today. It goes into his care history.
+ * the dashboard photo, the invoice or receipt and the payment proof are all
+ * optional (the team's call, 28/12/2026); the day defaults to today. It goes into his care history.
  */
 export function OilChangeDialog({
   rentalId,
@@ -71,9 +71,6 @@ export function OilChangeDialog({
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const next: Errors = {};
-    if (!Number(mileage)) next.mileage = "Informe o km que está no painel";
-    if (!odometer[0]) next.odometerPhoto = "Envie a foto do painel";
-    Object.assign(next, purchaseProofErrors(proof));
     if (performedAt && performedAt > todayInBrasilia()) {
       next.performedAt = "A data não pode ser no futuro";
     }
@@ -81,7 +78,7 @@ export function OilChangeDialog({
     if (Object.keys(next).length) return;
     register
       .mutateAsync({
-        mileage: Number(mileage),
+        mileage: Number(mileage) || undefined,
         odometerPhoto: odometer[0],
         performedAt: performedAt || undefined,
         proof,
@@ -119,7 +116,7 @@ export function OilChangeDialog({
       <DialogContent size="lg">
         <DialogTitle>Registrar troca de óleo</DialogTitle>
         <DialogDescription>
-          Trocou o óleo? Registre aqui: fica no histórico de cuidados do veículo. Tenha em mãos a foto do painel, a nota ou recibo e o comprovante de pagamento.
+          Trocou o óleo? Registre aqui: fica no histórico de cuidados do veículo. Nada é obrigatório: preencha o que tiver.
         </DialogDescription>
         <Form onSubmit={submit} noValidate className="space-y-4">
           <Row className="gap-y-4">
@@ -156,7 +153,7 @@ export function OilChangeDialog({
               disabled={isPending}
             />
             <Text size="xs" tone={errors.odometerPhoto ? "destructive" : "muted"}>
-              {errors.odometerPhoto ?? "Obrigatória: uma foto em que dê para ler o km."}
+              {errors.odometerPhoto ?? "Opcional: uma foto em que dê para ler o km."}
             </Text>
           </Box>
           <PurchaseProofFields
@@ -164,6 +161,7 @@ export function OilChangeDialog({
             onChange={setProof}
             errors={errors}
             disabled={isPending}
+            optional
           />
           {errors.form && <Alert>{errors.form}</Alert>}
           <DialogFooter>

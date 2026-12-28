@@ -83,11 +83,11 @@ export const portalWritesService = {
     );
     return data;
   },
-  /** "Registrar troca de óleo" (rule CUSTOMER_OIL): km, dashboard photo and proofs required. */
+  /** "Registrar troca de óleo" (rule CUSTOMER_OIL): nothing is required. */
   async registerOilChange(rentalId: string, input: OilChangeInput) {
     const body = new FormData();
-    body.append("mileage", String(input.mileage));
-    body.append("odometerPhoto", input.odometerPhoto);
+    if (input.mileage) body.append("mileage", String(input.mileage));
+    if (input.odometerPhoto) body.append("odometerPhoto", input.odometerPhoto);
     if (input.performedAt) body.append("performedAt", input.performedAt);
     appendPurchaseProof(body, input.proof);
     const { data } = await http.post<{ id: string }>(
