@@ -32,7 +32,7 @@ export function OilChangeBanner({
             {showVehicle && ` (${formatPlate(rental.vehicle.plate)})`}
           </Text>
           <Text size="sm" tone="muted">
-            Informe o km e envie a foto do painel. Fica no seu histórico.
+            Envie o km, a foto do painel, a nota ou recibo e o comprovante de pagamento.
           </Text>
         </Box>
       </Box>

@@ -1,4 +1,5 @@
 import { appendInspectionFields } from "@/helpers/inspection";
+import { appendPurchaseProof } from "@/helpers/purchase-proof";
 import { http } from "@/services/http/client";
 import type { DocumentFile } from "@/types/document";
 import type {
@@ -18,7 +19,7 @@ import type {
  * and inspections. Files go as multipart; a maintenance or an inspection is
  * one event, so all its files go in the same request.
  */
-/** Multipart: the dashboard photo goes with the request (both required). */
+/** Multipart: the dashboard photo and the proofs go with the request (all required). */
 function toReimbursementForm(input: ReimbursementRequestInput) {
   const body = new FormData();
   body.append("rentalId", input.rentalId);
@@ -28,6 +29,7 @@ function toReimbursementForm(input: ReimbursementRequestInput) {
   if (input.maintenanceId) body.append("maintenanceId", input.maintenanceId);
   body.append("mileage", String(input.mileage));
   body.append("odometerPhoto", input.odometerPhoto);
+  appendPurchaseProof(body, input.proof);
   return body;
 }
 
@@ -39,12 +41,6 @@ export const portalWritesService = {
       amount: number;
     }>("/me/reimbursements", toReimbursementForm(input));
     return data;
-  },
-  /** One file per request, only while the request is pending. */
-  async attachReimbursementReceipt(id: string, file: File) {
-    const body = new FormData();
-    body.append("file", file);
-    await http.post(`/me/reimbursements/${id}/documents`, body);
   },
   /** "Envio concluído": every receipt is up, the team can be told. */
   async submitReimbursement(id: string) {
@@ -87,13 +83,13 @@ export const portalWritesService = {
     );
     return data;
   },
-  /** "Registrar troca de óleo" (rule CUSTOMER_OIL): km + dashboard photo required. */
+  /** "Registrar troca de óleo" (rule CUSTOMER_OIL): km, dashboard photo and proofs required. */
   async registerOilChange(rentalId: string, input: OilChangeInput) {
     const body = new FormData();
     body.append("mileage", String(input.mileage));
     body.append("odometerPhoto", input.odometerPhoto);
     if (input.performedAt) body.append("performedAt", input.performedAt);
-    for (const file of input.files) body.append("files", file);
+    appendPurchaseProof(body, input.proof);
     const { data } = await http.post<{ id: string }>(
       `/me/rentals/${rentalId}/oil-changes`,
       body,

@@ -81,7 +81,7 @@ export function PortalRentalSections({
               pinned
               empty={
                 canWrite
-                  ? "Trocou o óleo? Registre aqui com o km e a foto do painel: fica no histórico de cuidados do veículo."
+                  ? "Trocou o óleo? Registre aqui com a foto do painel, a nota ou recibo e o comprovante de pagamento."
                   : "Nenhuma troca de óleo registrada."
               }
               isEmpty={oil.changes.length === 0}

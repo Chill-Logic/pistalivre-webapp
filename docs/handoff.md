@@ -126,6 +126,9 @@ Documento vivo para a sessão (Claude) que assumir o frontend. Atualize ao passa
   manutenção com **Tipo** Preventiva | Corretiva (`kind`, rótulos `MAINTENANCE_REQUEST_KIND_LABELS`; a ajuda da
   corretiva diz que é por conta do cliente na regra nova). Validado com print em 390/1366 (dados de teste desfeitos).
 
+- **Nota ou recibo + comprovante de pagamento obrigatórios** (1.87.0, 28/12/2026, back 1.101.0, pedido da equipe):
+  `PurchaseProofFields` na troca de óleo e no pedido de reembolso; tudo vai na mesma requisição (`receipt`,
+  `paymentProof`). No reembolso de manutenção registrada, só o comprovante (a nota é a da manutenção).
 - **Banner da troca de óleo + "Pode pedir reembolso"** (1.86.0, 28/12/2026, back 1.100.0): na `CUSTOMER_OIL`, a home do
   portal abre com `OilChangeBanner` e a locação com "Trocas de óleo" no topo (`ListCard pinned` = não vai para "Ainda sem
   registros"). A janela "Regra de manutenção" ganhou o switch "Pode pedir reembolso" (`allowsReimbursement`, nasce

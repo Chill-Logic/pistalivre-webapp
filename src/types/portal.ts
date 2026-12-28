@@ -208,7 +208,16 @@ export type ReimbursementRequestInput = {
   /** Km on the dashboard — required (with the photo) since 30/11/2026. */
   mileage: number;
   odometerPhoto: File;
+  proof: PurchaseProof;
 };
+
+/** Required on the oil change and the refund since 28/12/2026. */
+export type PurchaseProof = {
+  /** Invoice or receipt. */
+  receipts: File[];
+  paymentProofs: File[];
+};
+export type PurchaseProofErrors = { receipt?: string; paymentProof?: string };
 
 /** What the renter can attach files to (GET /me/document-categories). */
 export type PortalAttachOwner = "MAINTENANCE" | "REIMBURSEMENT";
@@ -257,6 +266,5 @@ export type OilChangeInput = {
   odometerPhoto: File;
   /** yyyy-mm-dd; the API defaults to today. */
   performedAt?: string;
-  /** The receipt, optional. */
-  files: File[];
+  proof: PurchaseProof;
 };

@@ -85,7 +85,7 @@ export function MaintenanceReportDialog({ rentalId }: { rentalId: string }) {
     if (performedAt && performedAt > todayInBrasilia()) {
       next.performedAt = "A data não pode ser no futuro";
     }
-    if (files.length === 0) next.files = "Anexe o recibo ou comprovante";
+    if (files.length === 0) next.files = "Anexe a nota fiscal ou o recibo";
     if (!fromRequest && !Number(mileage))
       next.mileage = "Informe o km que está no painel";
     if (!fromRequest && !odometer[0])
@@ -140,8 +140,8 @@ export function MaintenanceReportDialog({ rentalId }: { rentalId: string }) {
       <DialogContent size="lg">
         <DialogTitle>Registrar manutenção</DialogTitle>
         <DialogDescription>
-          Pagou um serviço no veículo do seu bolso? Registre com o recibo e
-          depois peça o reembolso.
+          Pagou um serviço no veículo do seu bolso? Registre com a nota ou
+          o recibo. O comprovante de pagamento vai no pedido de reembolso.
         </DialogDescription>
         <Form onSubmit={onSubmit} noValidate className="space-y-4">
           <TextareaField
@@ -233,7 +233,7 @@ export function MaintenanceReportDialog({ rentalId }: { rentalId: string }) {
           )}
           <Box className="space-y-1">
             <FilePicker
-              label="Anexar recibo"
+              label="Nota fiscal ou recibo"
               files={files}
               onChange={(next) => {
                 setFiles(next);

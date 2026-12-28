@@ -21,7 +21,9 @@ import { FormField } from "@/components/molecules/form-field";
 import { MoneyField } from "@/components/molecules/money-field";
 import { SelectField } from "@/components/molecules/select-field";
 import { TextareaField } from "@/components/molecules/textarea-field";
+import { PurchaseProofFields } from "@/components/molecules/purchase-proof-fields";
 import { LABEL_MAPS } from "@/constants/label-maps";
+import { NO_PROOF, purchaseProofErrors } from "@/helpers/purchase-proof";
 import { toApiError } from "@/helpers/api-error";
 import { useMyWallet } from "@/hooks/api/cliente/finance/useMyWallet";
 import { useRequestReimbursement } from "@/hooks/api/cliente/finance/useRequestReimbursement";
@@ -49,6 +51,8 @@ type Errors = {
   reason?: string;
   mileage?: string;
   odometerPhoto?: string;
+  receipt?: string;
+  paymentProof?: string;
   form?: string;
 };
 
@@ -77,7 +81,7 @@ export function ReimbursementRequestDialog({
   const [walletMethodId, setWalletMethodId] = useState("");
   const [amount, setAmount] = useState<number | null>(null);
   const [reason, setReason] = useState("");
-  const [receipts, setReceipts] = useState<File[]>([]);
+  const [proof, setProof] = useState(NO_PROOF);
   const [mileage, setMileage] = useState("");
   const [odometer, setOdometer] = useState<File[]>([]);
   const [errors, setErrors] = useState<Errors>({});
@@ -93,7 +97,7 @@ export function ReimbursementRequestDialog({
     setWalletMethodId((keys.find((key) => key.isDefault) ?? keys[0])?.id ?? "");
     setAmount(null);
     setReason(defaultReason);
-    setReceipts([]);
+    setProof(NO_PROOF);
     setMileage("");
     setOdometer([]);
     setErrors({});
@@ -108,6 +112,7 @@ export function ReimbursementRequestDialog({
     if (!reason.trim()) next.reason = "Explique o motivo do reembolso";
     if (!Number(mileage)) next.mileage = "Informe o km que está no painel";
     if (!odometer[0]) next.odometerPhoto = "Envie a foto do painel";
+    Object.assign(next, purchaseProofErrors(proof, Boolean(maintenanceId)));
     setErrors(next);
     if (Object.keys(next).length) return;
 
@@ -120,7 +125,7 @@ export function ReimbursementRequestDialog({
         maintenanceId,
         mileage: Number(mileage),
         odometerPhoto: odometer[0],
-        receipts,
+        proof,
       },
       {
         onSuccess: () => setOpen(false),
@@ -133,7 +138,9 @@ export function ReimbursementRequestDialog({
             fields.amount ||
             fields.reason ||
             fields.mileage ||
-            fields.odometerPhoto;
+            fields.odometerPhoto ||
+            fields.receipt ||
+            fields.paymentProof;
           setErrors({
             rentalId: fields.rentalId,
             walletMethodId: fields.walletMethodId,
@@ -141,6 +148,8 @@ export function ReimbursementRequestDialog({
             reason: fields.reason,
             mileage: fields.mileage,
             odometerPhoto: fields.odometerPhoto,
+            receipt: fields.receipt,
+            paymentProof: fields.paymentProof,
             form: placed ? undefined : apiError.message,
           });
         },
@@ -280,16 +289,13 @@ export function ReimbursementRequestDialog({
                 </Text>
               </Col>
             </Row>
-            <Box className="space-y-1">
-              <FilePicker
-                label="Anexar recibo"
-                files={receipts}
-                onChange={setReceipts}
-              />
-              <Text size="xs" tone="muted">
-                Opcional: foto ou arquivo do recibo ajuda a aprovar mais rápido.
-              </Text>
-            </Box>
+            <PurchaseProofFields
+              value={proof}
+              onChange={setProof}
+              errors={errors}
+              disabled={request.isPending}
+              receiptOnRecord={Boolean(maintenanceId)}
+            />
             {errors.form && <Alert>{errors.form}</Alert>}
             <DialogFooter>
               <DialogClose asChild>

@@ -19,6 +19,8 @@ import { Text } from "@/components/atoms/text";
 import { DateField } from "@/components/molecules/date-field";
 import { FilePicker } from "@/components/molecules/file-picker";
 import { FormField } from "@/components/molecules/form-field";
+import { PurchaseProofFields } from "@/components/molecules/purchase-proof-fields";
+import { NO_PROOF, purchaseProofErrors } from "@/helpers/purchase-proof";
 import { toApiError } from "@/helpers/api-error";
 import { useRegisterOilChange } from "@/hooks/api/cliente/rentals/useRegisterOilChange";
 import { todayInBrasilia } from "@/utils/date";
@@ -26,14 +28,16 @@ import { todayInBrasilia } from "@/utils/date";
 type Errors = {
   mileage?: string;
   odometerPhoto?: string;
+  receipt?: string;
+  paymentProof?: string;
   performedAt?: string;
   form?: string;
 };
 
 /**
  * "Registrar troca de óleo" (portal, rule "cliente cuida do óleo"): the km
- * and the dashboard photo are required, the day defaults to today and the
- * receipt is optional. It goes into his care history.
+ * and the dashboard photo, the invoice or receipt and the payment proof are
+ * required; the day defaults to today. It goes into his care history.
  */
 export function OilChangeDialog({
   rentalId,
@@ -49,7 +53,7 @@ export function OilChangeDialog({
   const [mileage, setMileage] = useState("");
   const [odometer, setOdometer] = useState<File[]>([]);
   const [performedAt, setPerformedAt] = useState("");
-  const [receipts, setReceipts] = useState<File[]>([]);
+  const [proof, setProof] = useState(NO_PROOF);
   const [errors, setErrors] = useState<Errors>({});
   const isPending = register.isPending;
 
@@ -60,7 +64,7 @@ export function OilChangeDialog({
     setMileage("");
     setOdometer([]);
     setPerformedAt("");
-    setReceipts([]);
+    setProof(NO_PROOF);
     setErrors({});
   };
 
@@ -69,6 +73,7 @@ export function OilChangeDialog({
     const next: Errors = {};
     if (!Number(mileage)) next.mileage = "Informe o km que está no painel";
     if (!odometer[0]) next.odometerPhoto = "Envie a foto do painel";
+    Object.assign(next, purchaseProofErrors(proof));
     if (performedAt && performedAt > todayInBrasilia()) {
       next.performedAt = "A data não pode ser no futuro";
     }
@@ -79,7 +84,7 @@ export function OilChangeDialog({
         mileage: Number(mileage),
         odometerPhoto: odometer[0],
         performedAt: performedAt || undefined,
-        files: receipts,
+        proof,
       })
       .then(() => setOpen(false))
       .catch((error) => {
@@ -88,9 +93,15 @@ export function OilChangeDialog({
         setErrors({
           mileage: fields.mileage,
           odometerPhoto: fields.odometerPhoto,
+          receipt: fields.receipt,
+          paymentProof: fields.paymentProof,
           performedAt: fields.performedAt,
           form:
-            fields.mileage || fields.odometerPhoto || fields.performedAt
+            fields.mileage ||
+            fields.odometerPhoto ||
+            fields.receipt ||
+            fields.paymentProof ||
+            fields.performedAt
               ? undefined
               : apiError.message,
         });
@@ -108,7 +119,7 @@ export function OilChangeDialog({
       <DialogContent size="lg">
         <DialogTitle>Registrar troca de óleo</DialogTitle>
         <DialogDescription>
-          Trocou o óleo? Registre aqui: fica no histórico de cuidados do veículo. O km e a foto do painel são obrigatórios.
+          Trocou o óleo? Registre aqui: fica no histórico de cuidados do veículo. Tenha em mãos a foto do painel, a nota ou recibo e o comprovante de pagamento.
         </DialogDescription>
         <Form onSubmit={submit} noValidate className="space-y-4">
           <Row className="gap-y-4">
@@ -130,6 +141,9 @@ export function OilChangeDialog({
                 onChange={setPerformedAt}
                 error={errors.performedAt}
               />
+              <Text size="xs" tone="muted" className="mt-1">
+                Em branco, vale o dia de hoje.
+              </Text>
             </Col>
           </Row>
           <Box className="space-y-1">
@@ -145,18 +159,12 @@ export function OilChangeDialog({
               {errors.odometerPhoto ?? "Obrigatória: uma foto em que dê para ler o km."}
             </Text>
           </Box>
-          <Box className="space-y-1">
-            <FilePicker
-              label="Nota ou recibo"
-              accept="image/*,application/pdf"
-              files={receipts}
-              onChange={setReceipts}
-              disabled={isPending}
-            />
-            <Text size="xs" tone="muted">
-              Opcional. Sem o dia da troca, vale o de hoje.
-            </Text>
-          </Box>
+          <PurchaseProofFields
+            value={proof}
+            onChange={setProof}
+            errors={errors}
+            disabled={isPending}
+          />
           {errors.form && <Alert>{errors.form}</Alert>}
           <DialogFooter>
             <DialogClose asChild>
