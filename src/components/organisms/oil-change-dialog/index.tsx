@@ -35,7 +35,15 @@ type Errors = {
  * and the dashboard photo are required, the day defaults to today and the
  * receipt is optional. It goes into his care history.
  */
-export function OilChangeDialog({ rentalId }: { rentalId: string }) {
+export function OilChangeDialog({
+  rentalId,
+  triggerLabel = "Registrar troca",
+  triggerVariant = "default",
+}: {
+  rentalId: string;
+  triggerLabel?: string;
+  triggerVariant?: "default" | "outline";
+}) {
   const register = useRegisterOilChange(rentalId);
   const [open, setOpen] = useState(false);
   const [mileage, setMileage] = useState("");
@@ -92,9 +100,9 @@ export function OilChangeDialog({ rentalId }: { rentalId: string }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
+        <Button variant={triggerVariant} size="sm">
           <Droplet />
-          Registrar troca
+          {triggerLabel}
         </Button>
       </DialogTrigger>
       <DialogContent size="lg">

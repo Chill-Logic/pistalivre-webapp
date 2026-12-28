@@ -9,6 +9,7 @@ import { MaintenanceRequestKindBadge } from "@/components/molecules/maintenance-
 import { MaintenanceRequestStatusBadge } from "@/components/molecules/maintenance-request-status-badge";
 import { OilChangeItem } from "@/components/molecules/oil-change-item";
 import { SelectField } from "@/components/molecules/select-field";
+import { SwitchField } from "@/components/molecules/switch-field";
 import { ListCard, ListCardSkeleton, ListRowSkeleton } from "@/components/organisms/list-card";
 import { QueryError } from "@/components/organisms/query-error";
 import { LABEL_MAPS } from "@/constants/label-maps";
@@ -18,13 +19,13 @@ import type { MaintenanceRule, RentalDetail } from "@/types/rental";
 import { formatCalendarDate, formatDate, formatMileage } from "@/utils/format";
 import { pluralize } from "@/utils/text";
 
-type RuleRental = Pick<RentalDetail, "id" | "maintenanceRule">;
+type RuleRental = Pick<RentalDetail, "id" | "maintenanceRule" | "allowsReimbursement">;
 
 const RULE_EFFECT: Record<MaintenanceRule, string> = {
   COMPANY:
-    "O portal do cliente volta a mostrar o reembolso: ele registra o que pagou e pede de volta.",
+    "O portal do cliente mostra o reembolso: ele registra o que pagou e pede de volta.",
   CUSTOMER_OIL:
-    "O portal do cliente deixa de mostrar o reembolso (e não aceita pedido) e ganha \"Trocas de óleo\", onde ele registra cada troca com o km e a foto do painel. O contrato não muda: vale o que foi assinado.",
+    "O portal do cliente mostra \"Trocas de óleo\", onde ele registra cada troca com o km e a foto do painel. O contrato não muda: vale o que foi assinado.",
 };
 
 /**
@@ -55,6 +56,9 @@ export function RentalCareHistoryCard({ rental }: { rental: RuleRental }) {
         <Badge variant={rental.maintenanceRule === "CUSTOMER_OIL" ? "warning" : "neutral"}>
           {label(LABEL_MAPS.maintenanceRule, rental.maintenanceRule)}
         </Badge>
+        {rental.maintenanceRule === "CUSTOMER_OIL" && rental.allowsReimbursement && (
+          <Badge variant="neutral">Pode pedir reembolso</Badge>
+        )}
         {oil.kmSinceLastChange !== null && oil.kmSinceLastChange > 0 && (
           <Text size="xs" tone={oil.overdue ? "destructive" : "muted"} className="tabular-nums">
             {formatMileage(oil.kmSinceLastChange)} desde a última troca de óleo
@@ -136,6 +140,9 @@ function MaintenanceRuleControl({ rental }: { rental: RuleRental }) {
   const setRule = useSetMaintenanceRule(rental.id);
   const [open, setOpen] = useState(false);
   const [rule, setRuleValue] = useState<MaintenanceRule>(rental.maintenanceRule);
+  // The switch only exists on "cliente cuida do óleo", where it starts off.
+  const savedRefunds = rental.maintenanceRule === "CUSTOMER_OIL" && rental.allowsReimbursement;
+  const [refunds, setRefunds] = useState(savedRefunds);
 
   return (
     <ConfirmDialog
@@ -143,7 +150,9 @@ function MaintenanceRuleControl({ rental }: { rental: RuleRental }) {
       onOpenChange={(next) => {
         if (setRule.isPending) return;
         setOpen(next);
-        if (next) setRuleValue(rental.maintenanceRule);
+        if (!next) return;
+        setRuleValue(rental.maintenanceRule);
+        setRefunds(savedRefunds);
       }}
       trigger={
         <Button type="button" size="sm" variant="outline">
@@ -164,16 +173,26 @@ function MaintenanceRuleControl({ rental }: { rental: RuleRental }) {
           <Text size="sm" tone="muted">
             {RULE_EFFECT[rule]}
           </Text>
+          {rule === "CUSTOMER_OIL" && (
+            <SwitchField
+              label="Pode pedir reembolso"
+              hint="Para despesa que a equipe autorizou (ex.: pastilha de freio). Desligado, o portal não mostra o reembolso."
+              checked={refunds}
+              onChange={setRefunds}
+              disabled={setRule.isPending}
+            />
+          )}
         </Box>
       }
       confirmLabel="Salvar"
       isPending={setRule.isPending}
       onConfirm={() => {
-        if (rule === rental.maintenanceRule) {
+        const allowsReimbursement = rule === "CUSTOMER_OIL" ? refunds : undefined;
+        if (rule === rental.maintenanceRule && refunds === savedRefunds) {
           setOpen(false);
           return;
         }
-        setRule.mutate(rule, { onSuccess: () => setOpen(false) });
+        setRule.mutate({ rule, allowsReimbursement }, { onSuccess: () => setOpen(false) });
       }}
     />
   );

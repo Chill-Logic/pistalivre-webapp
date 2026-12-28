@@ -14,8 +14,10 @@ import type {
 
 /** The renter's view of a rental: no internal source/notes/billing. */
 export type PortalRental = RentalListItem & {
-  /** CUSTOMER_OIL = no refunds on this rental. */
+  /** CUSTOMER_OIL = he registers his oil changes (banner on the home). */
   maintenanceRule: MaintenanceRule;
+  /** false = no "Pedir reembolso" on this rental. */
+  allowsReimbursement: boolean;
   paymentMethod: string | null;
   paymentWeekday: number | null;
   caution: Caution | null;
@@ -134,6 +136,7 @@ export type PortalInspection = {
 export type PortalRentalSections = {
   status: RentalStatus;
   maintenanceRule: MaintenanceRule;
+  allowsReimbursement: boolean;
   oilIntervalKm: number;
   /** CUSTOMER_OIL only (null otherwise): his oil changes, oldest first. */
   oil: {

@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { queryKeys } from "@/constants/query-keys";
 import { errorMessage } from "@/helpers/api-error";
 import { rentalsService } from "@/services/api/gestao/rentals.service";
-import type { MaintenanceRule, RentalDetail } from "@/types/rental";
+import type { MaintenanceRuleInput, RentalDetail } from "@/types/rental";
 
 /** The rental's care history (oil changes, revisions, requests). */
 export function useCareHistory(rentalId: string) {
@@ -18,16 +18,22 @@ export function useCareHistory(rentalId: string) {
 export function useSetMaintenanceRule(rentalId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (rule: MaintenanceRule) => rentalsService.setMaintenanceRule(rentalId, rule),
+    mutationFn: (input: MaintenanceRuleInput) => rentalsService.setMaintenanceRule(rentalId, input),
     onSuccess: (rental) => {
       queryClient.setQueryData<RentalDetail>(queryKeys.rentals.detail(rentalId), (previous) =>
-        previous ? { ...previous, maintenanceRule: rental.maintenanceRule } : previous,
+        previous
+          ? {
+              ...previous,
+              maintenanceRule: rental.maintenanceRule,
+              allowsReimbursement: rental.allowsReimbursement,
+            }
+          : previous,
       );
       void queryClient.invalidateQueries({ queryKey: queryKeys.rentals.careHistory(rentalId) });
       toast.success(
         rental.maintenanceRule === "CUSTOMER_OIL"
-          ? "Regra trocada: o cliente cuida do óleo"
-          : "Regra trocada: a empresa arca com a manutenção",
+          ? `Regra salva: o cliente cuida do óleo, ${rental.allowsReimbursement ? "com" : "sem"} pedido de reembolso`
+          : "Regra salva: a empresa arca com a manutenção",
       );
     },
     onError: (error) => toast.error(errorMessage(error)),

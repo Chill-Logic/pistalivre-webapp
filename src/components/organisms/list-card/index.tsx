@@ -19,6 +19,8 @@ type ListCardProps = {
   footer?: ReactNode;
   /** Buttons on the right of the title (e.g. "Adicionar chave"). */
   actions?: ReactNode;
+  /** Stays in its place even when empty (never joins "Ainda sem registros"). */
+  pinned?: boolean;
   children: ReactNode;
 };
 
@@ -33,11 +35,12 @@ export function ListCard({
   isEmpty,
   footer,
   actions,
+  pinned = false,
   children,
 }: ListCardProps) {
   // On a page with an "Ainda sem registros" group, an empty list moves there.
   const { grouped, anchorRef } = useEmptySection({
-    empty: isEmpty && !footer,
+    empty: isEmpty && !footer && !pinned,
     title,
     description: empty,
     actions,

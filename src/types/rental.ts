@@ -17,10 +17,16 @@ export type RatePeriod = "DAILY" | "WEEKLY" | "MONTHLY" | "YEARLY";
 
 /**
  * Who pays what in the upkeep (05/12/2026). COMPANY = as always (refunds);
- * CUSTOMER_OIL = he pays the oil and corrective work: the portal has no
- * refund and gains "Trocas de óleo".
+ * CUSTOMER_OIL = he pays the oil and corrective work: the portal gains
+ * "Trocas de óleo" and has refunds only with `allowsReimbursement`.
  */
 export type MaintenanceRule = "COMPANY" | "CUSTOMER_OIL";
+
+/** POST /rentals/:id/maintenance-rule. The refund switch only weighs on CUSTOMER_OIL. */
+export type MaintenanceRuleInput = {
+  rule: MaintenanceRule;
+  allowsReimbursement?: boolean;
+};
 
 export type RentalListItem = {
   id: string;
@@ -69,6 +75,8 @@ export type RentalRecord = RentalListItem & {
   /** Caução on automatic: the next parcels go out by themselves. */
   cautionAutoBilling?: boolean;
   maintenanceRule: MaintenanceRule;
+  /** The renter may ask for a refund (always true on COMPANY). */
+  allowsReimbursement: boolean;
   paymentMethod: string | null;
   /** 0 = Sunday … 6 = Saturday. */
   paymentWeekday: number | null;

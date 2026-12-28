@@ -4,7 +4,7 @@ import type { Paginated } from "@/types/api";
 import type {
   CareHistory,
   Charge,
-  MaintenanceRule,
+  MaintenanceRuleInput,
   RentalDetail,
   RentalFilters,
   RentalInput,
@@ -47,8 +47,8 @@ export const rentalsService = {
     return data;
   },
   /** Who pays what in the upkeep: COMPANY | CUSTOMER_OIL (05/12/2026). */
-  async setMaintenanceRule(id: string, rule: MaintenanceRule) {
-    const { data } = await http.post<RentalRecord>(`/rentals/${id}/maintenance-rule`, { rule });
+  async setMaintenanceRule(id: string, input: MaintenanceRuleInput) {
+    const { data } = await http.post<RentalRecord>(`/rentals/${id}/maintenance-rule`, input);
     return data;
   },
   /** Oil changes (km between them), revisions and requests, oldest first. */

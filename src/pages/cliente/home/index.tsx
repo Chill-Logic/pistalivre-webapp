@@ -14,6 +14,7 @@ import {
   ListCardSkeleton,
   ListRowSkeleton,
 } from "@/components/organisms/list-card";
+import { OilChangeBanner } from "@/components/organisms/oil-change-banner";
 import { PortalRentalGroup } from "@/components/organisms/portal-rental-group";
 import { QueryBoundary } from "@/components/organisms/query-boundary";
 import { ReimbursementRequestDialog } from "@/components/organisms/reimbursement-request-dialog";
@@ -51,10 +52,14 @@ export function PortalHomePage() {
   const profile = useMyProfile();
   const sessionEmail = useSession().user?.email;
   const reimbursements = useMyReimbursements();
-  // Refund requests need an active rental (the API also blocks closed ones)
-  // whose rule has refunds: on "cliente cuida do óleo" there are none (05/12/2026).
   const activeRentals = (rentals.data ?? []).filter(
-    (rental) => rental.status === "ACTIVE" && rental.maintenanceRule !== "CUSTOMER_OIL",
+    (rental) => rental.status === "ACTIVE",
+  );
+  // Refund requests need an active rental that has refunds (the API checks both).
+  const refundRentals = activeRentals.filter((rental) => rental.allowsReimbursement);
+  // "Cliente cuida do óleo": the renter registers each change, from the banner.
+  const oilRentals = activeRentals.filter(
+    (rental) => rental.maintenanceRule === "CUSTOMER_OIL",
   );
   const pastRentals = (rentals.data ?? []).filter((rental) =>
     isRentalClosed(rental.status),
@@ -63,6 +68,13 @@ export function PortalHomePage() {
   return (
     <Box className="space-y-6">
       <PageHeader title="Minhas locações" />
+      {oilRentals.map((rental) => (
+        <OilChangeBanner
+          key={rental.id}
+          rental={rental}
+          showVehicle={activeRentals.length > 1}
+        />
+      ))}
       <QueryBoundary
         query={rentals}
         label="Carregando locações…"
@@ -141,7 +153,7 @@ export function PortalHomePage() {
             skeleton={<ListCardSkeleton rows={2} row={<ListRowSkeleton />} />}
           >
             {(items) =>
-              (items.length > 0 || activeRentals.length > 0) && (
+              (items.length > 0 || refundRentals.length > 0) && (
               <ListCard
                 title={reimbursementsTitle(
                   items.filter((item) => item.status === "REJECTED").length,
@@ -149,8 +161,8 @@ export function PortalHomePage() {
                 empty="Nenhum pedido de reembolso."
                 isEmpty={items.length === 0}
                 actions={
-                  activeRentals.length > 0 && (
-                    <ReimbursementRequestDialog rentals={activeRentals} />
+                  refundRentals.length > 0 && (
+                    <ReimbursementRequestDialog rentals={refundRentals} />
                   )
                 }
                 footer={
@@ -164,7 +176,7 @@ export function PortalHomePage() {
                     reimbursement={item}
                     actions={
                       item.status === "REJECTED" &&
-                      activeRentals.some(
+                      refundRentals.some(
                         (rental) => rental.id === item.rental?.id,
                       ) && (
                         <ReimbursementRequestDialog

@@ -62,8 +62,10 @@ export function PortalRentalSections({
   const requests = usePortalMaintenanceRequests(rentalId, !readOnly && sections.operationalVisible);
   const askMaintenance = useRequestMaintenance(rentalId);
   const requestItems = requests.data ?? [];
-  // 05/12/2026: on "cliente cuida do óleo" there is no refund; oil changes have their own card.
+  // "Cliente cuida do óleo": the oil changes have their own card, first on the page.
   const customerOil = sections.maintenanceRule === "CUSTOMER_OIL";
+  // New refunds only when allowed; requests already made stay visible.
+  const canRefund = canWrite && sections.allowsReimbursement;
   const oil = sections.oil;
   const oilIds = new Set(oil?.changes.map((c) => c.id) ?? []);
   const otherMaintenances = sections.maintenances.filter((m) => !oilIds.has(m.id));
@@ -73,6 +75,38 @@ export function PortalRentalSections({
       <Row className="gap-y-6">
         <Col lg={8} className="space-y-6">
           {notice && <Alert variant="info">{notice}</Alert>}
+          {customerOil && oil && (
+            <ListCard
+              title="Trocas de óleo"
+              pinned
+              empty={
+                canWrite
+                  ? "Trocou o óleo? Registre aqui com o km e a foto do painel: fica no histórico de cuidados do veículo."
+                  : "Nenhuma troca de óleo registrada."
+              }
+              isEmpty={oil.changes.length === 0}
+              actions={canWrite && <OilChangeDialog rentalId={rentalId} />}
+            >
+              {oil.kmSinceLastChange !== null && oil.kmSinceLastChange > 0 && (
+                <Text
+                  size="xs"
+                  tone={oil.overdue ? "destructive" : "muted"}
+                  className="py-3 tabular-nums"
+                >
+                  {formatMileage(oil.kmSinceLastChange)} rodados desde a última troca (pelo último km registrado).
+                  {oil.overdue && ` Passou de ${formatMileage(sections.oilIntervalKm)}: hora de trocar.`}
+                </Text>
+              )}
+              {[...oil.changes].reverse().map((change) => (
+                <OilChangeItem
+                  key={change.id}
+                  change={change}
+                  intervalKm={sections.oilIntervalKm}
+                  audience="customer"
+                />
+              ))}
+            </ListCard>
+          )}
           <ListCard
             title="Cobranças"
             empty="Nenhuma cobrança nesta locação."
@@ -147,17 +181,19 @@ export function PortalRentalSections({
           )}
           {sections.operationalVisible ? (
             <>
-              {!customerOil && (
+              {(sections.allowsReimbursement || sections.reimbursements.length > 0) && (
               <ListCard
                 title="Reembolsos"
                 empty={
                   canWrite
-                    ? "Pagou algo do veículo do seu bolso? Peça o reembolso aqui."
+                    ? customerOil
+                      ? "Comprou uma peça que a equipe autorizou? Peça o reembolso aqui. A troca de óleo não entra."
+                      : "Pagou algo do veículo do seu bolso? Peça o reembolso aqui."
                     : "Nenhum pedido de reembolso nesta locação."
                 }
                 isEmpty={sections.reimbursements.length === 0}
                 actions={
-                  canWrite && (
+                  canRefund && (
                     <ReimbursementRequestDialog
                       rentalId={rentalId}
                       triggerVariant="outline"
@@ -170,7 +206,7 @@ export function PortalRentalSections({
                     key={item.id}
                     reimbursement={item}
                     actions={
-                      canWrite &&
+                      canRefund &&
                       item.status === "REJECTED" && (
                         <ReimbursementRequestDialog
                           rentalId={rentalId}
@@ -187,42 +223,11 @@ export function PortalRentalSections({
                 ))}
               </ListCard>
               )}
-              {customerOil && oil && (
-                <ListCard
-                  title="Trocas de óleo"
-                  empty={
-                    canWrite
-                      ? "Trocou o óleo? Registre aqui com o km e a foto do painel: fica no histórico de cuidados do veículo."
-                      : "Nenhuma troca de óleo registrada."
-                  }
-                  isEmpty={oil.changes.length === 0}
-                  actions={canWrite && <OilChangeDialog rentalId={rentalId} />}
-                >
-                  {oil.kmSinceLastChange !== null && oil.kmSinceLastChange > 0 && (
-                    <Text
-                      size="xs"
-                      tone={oil.overdue ? "destructive" : "muted"}
-                      className="py-3 tabular-nums"
-                    >
-                      {formatMileage(oil.kmSinceLastChange)} rodados desde a última troca (pelo último km registrado).
-                      {oil.overdue && ` Passou de ${formatMileage(sections.oilIntervalKm)}: hora de trocar.`}
-                    </Text>
-                  )}
-                  {[...oil.changes].reverse().map((change) => (
-                    <OilChangeItem
-                      key={change.id}
-                      change={change}
-                      intervalKm={sections.oilIntervalKm}
-                      audience="customer"
-                    />
-                  ))}
-                </ListCard>
-              )}
               <ListCard
                 title="Pedidos de manutenção"
                 empty={
                   canWrite
-                    ? "Viu que o veículo precisa de algo (óleo, relação, pneu)? Peça aqui: a equipe é avisada."
+                    ? `Viu que o veículo precisa de algo (${customerOil ? "revisão, relação, freio" : "óleo, relação, pneu"})? Peça aqui: a equipe é avisada.`
                     : "Nenhum pedido de manutenção."
                 }
                 isEmpty={requestItems.length === 0}
