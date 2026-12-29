@@ -19,7 +19,7 @@ import type {
  * and inspections. Files go as multipart; a maintenance or an inspection is
  * one event, so all its files go in the same request.
  */
-/** Multipart: the dashboard photo and the proofs go with the request (all required). */
+/** Multipart: the dashboard photo and the proofs go with the request (all optional). */
 function toReimbursementForm(input: ReimbursementRequestInput) {
   const body = new FormData();
   body.append("rentalId", input.rentalId);
@@ -27,8 +27,8 @@ function toReimbursementForm(input: ReimbursementRequestInput) {
   body.append("reason", input.reason);
   if (input.amount !== undefined) body.append("amount", String(input.amount));
   if (input.maintenanceId) body.append("maintenanceId", input.maintenanceId);
-  body.append("mileage", String(input.mileage));
-  body.append("odometerPhoto", input.odometerPhoto);
+  if (input.mileage) body.append("mileage", String(input.mileage));
+  if (input.odometerPhoto) body.append("odometerPhoto", input.odometerPhoto);
   appendPurchaseProof(body, input.proof);
   return body;
 }
@@ -46,7 +46,7 @@ export const portalWritesService = {
   async submitReimbursement(id: string) {
     await http.post(`/me/reimbursements/${id}/submit`);
   },
-  /** Description, cost, date and the receipts (≥ 1) in one request. */
+  /** Description, cost, date and the receipts in one request. */
   async reportMaintenance(rentalId: string, input: MaintenanceReportInput) {
     const body = new FormData();
     body.append("description", input.description);
@@ -96,13 +96,13 @@ export const portalWritesService = {
     );
     return data;
   },
-  /** "Pedir manutenção": km and the dashboard photo are required. */
+  /** "Pedir manutenção": km and the dashboard photo are optional. */
   async requestMaintenance(rentalId: string, input: PortalMaintenanceRequestInput) {
     const body = new FormData();
     body.append("kind", input.kind);
     body.append("description", input.description);
-    body.append("mileage", String(input.mileage));
-    body.append("odometerPhoto", input.odometerPhoto);
+    if (input.mileage) body.append("mileage", String(input.mileage));
+    if (input.odometerPhoto) body.append("odometerPhoto", input.odometerPhoto);
     for (const photo of input.photos) body.append("photos", photo);
     const { data } = await http.post<{ id: string }>(
       `/me/rentals/${rentalId}/maintenance-requests`,

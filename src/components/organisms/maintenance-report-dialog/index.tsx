@@ -42,8 +42,7 @@ type Errors = {
 
 /**
  * A service the renter paid on the rented vehicle: what was done, how much,
- * when, and the receipt (required: a maintenance without proof cannot be
- * paid back). After saving, the row offers "Pedir reembolso".
+ * when and, if he has it, the receipt. After saving, the row offers "Pedir reembolso".
  */
 export function MaintenanceReportDialog({ rentalId }: { rentalId: string }) {
   const report = useReportMaintenance(rentalId);
@@ -85,11 +84,8 @@ export function MaintenanceReportDialog({ rentalId }: { rentalId: string }) {
     if (performedAt && performedAt > todayInBrasilia()) {
       next.performedAt = "A data não pode ser no futuro";
     }
-    if (files.length === 0) next.files = "Anexe a nota fiscal ou o recibo";
-    if (!fromRequest && !Number(mileage))
-      next.mileage = "Informe o km que está no painel";
-    if (!fromRequest && !odometer[0])
-      next.odometerPhoto = "Envie a foto do painel";
+    if (!fromRequest && mileage && !Number(mileage))
+      next.mileage = "Confira o km do painel";
     setErrors(next);
     if (Object.keys(next).length || !cost) return;
 
@@ -100,7 +96,7 @@ export function MaintenanceReportDialog({ rentalId }: { rentalId: string }) {
         performedAt: performedAt || undefined,
         files,
         maintenanceRequestId: fromRequest ? requestId : undefined,
-        mileage: fromRequest ? undefined : Number(mileage),
+        mileage: fromRequest || !mileage ? undefined : Number(mileage),
         odometerPhoto: fromRequest ? undefined : odometer[0],
       },
       {
@@ -140,8 +136,8 @@ export function MaintenanceReportDialog({ rentalId }: { rentalId: string }) {
       <DialogContent size="lg">
         <DialogTitle>Registrar manutenção</DialogTitle>
         <DialogDescription>
-          Pagou um serviço no veículo do seu bolso? Registre com a nota ou
-          o recibo. O comprovante de pagamento vai no pedido de reembolso.
+          Pagou um serviço no veículo do seu bolso? Registre e, se tiver,
+          anexe a nota ou o recibo.
         </DialogDescription>
         <Form onSubmit={onSubmit} noValidate className="space-y-4">
           <TextareaField
@@ -189,7 +185,7 @@ export function MaintenanceReportDialog({ rentalId }: { rentalId: string }) {
             <Row className="gap-y-4">
               <Col md={4}>
                 <FormField
-                  label="Km no painel"
+                  label="Km no painel (opcional)"
                   inputMode="numeric"
                   placeholder="Ex.: 19130"
                   value={mileage}
@@ -208,7 +204,7 @@ export function MaintenanceReportDialog({ rentalId }: { rentalId: string }) {
               </Col>
               <Col md={8} className="space-y-1">
                 <FilePicker
-                  label="Foto do painel (hodômetro)"
+                  label="Foto do painel (opcional)"
                   accept="image/*"
                   multiple={false}
                   files={odometer}
@@ -226,14 +222,14 @@ export function MaintenanceReportDialog({ rentalId }: { rentalId: string }) {
                   tone={errors.odometerPhoto ? "destructive" : "muted"}
                 >
                   {errors.odometerPhoto ??
-                    "Obrigatória: uma foto em que dê para ler o km."}
+                    "Uma foto em que dê para ler o km."}
                 </Text>
               </Col>
             </Row>
           )}
           <Box className="space-y-1">
             <FilePicker
-              label="Nota fiscal ou recibo"
+              label="Nota fiscal ou recibo (opcional)"
               files={files}
               onChange={(next) => {
                 setFiles(next);

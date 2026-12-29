@@ -161,7 +161,6 @@ export function OilChangeDialog({
             onChange={setProof}
             errors={errors}
             disabled={isPending}
-            optional
           />
           {errors.form && <Alert>{errors.form}</Alert>}
           <DialogFooter>

@@ -46,7 +46,7 @@ export type MaintenanceFormContext = {
   vehicleLabel?: string;
   rentalId?: string;
   /** "Virou manutenção": the request fills what it knows and is closed on save. */
-  request?: { id: string; description: string; services: string[]; mileage: number };
+  request?: { id: string; description: string; services: string[]; mileage: number | null };
 };
 
 export function maintenanceFormDefaults(
@@ -77,7 +77,7 @@ export function maintenanceFormDefaults(
     performedAt: todayInBrasilia(),
     services: context.request?.services ?? [],
     serviceDetails: {},
-    mileage: context.request ? String(context.request.mileage) : "",
+    mileage: context.request?.mileage ? String(context.request.mileage) : "",
     cost: null,
     provider: "",
     description: context.request?.description ?? "",

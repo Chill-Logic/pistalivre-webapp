@@ -119,7 +119,7 @@ export function RentalCareHistoryCard({ rental }: { rental: RuleRental }) {
                   {r.description}
                 </Text>
                 <Text size="xs" tone="muted" className="tabular-nums">
-                  {formatDate(r.createdAt)} · {formatMileage(r.mileage)}
+                  {formatDate(r.createdAt)}{r.mileage !== null && ` · ${formatMileage(r.mileage)}`}
                 </Text>
               </Box>
               <Box className="flex shrink-0 flex-wrap justify-end gap-1">

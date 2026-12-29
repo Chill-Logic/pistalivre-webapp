@@ -32,7 +32,7 @@ export function useLinkRequestMaintenance(id: string) {
       refresh();
       toast.success(
         data.copiedFiles > 0
-          ? "Pedido ligado à manutenção, com o km e a foto do painel"
+          ? "Pedido ligado à manutenção, com os anexos dele"
           : "Pedido ligado à manutenção",
       );
     },

@@ -350,7 +350,7 @@ export function MaintenanceForm({
             )}
             {isNew && context?.request && (
               <Text size="xs" tone="muted">
-                A foto do painel vem do pedido de manutenção.
+                Os anexos do pedido de manutenção vão junto.
               </Text>
             )}
             {isNew && (

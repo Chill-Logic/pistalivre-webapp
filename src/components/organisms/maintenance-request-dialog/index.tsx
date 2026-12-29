@@ -30,8 +30,8 @@ import type {
 export type MaintenanceRequestFormValues = {
   kind: MaintenanceRequestKind;
   description: string;
-  mileage: number;
-  odometerPhoto: File;
+  mileage?: number;
+  odometerPhoto?: File;
   photos: File[];
 };
 
@@ -47,8 +47,8 @@ type MaintenanceRequestDialogProps = {
 };
 
 /**
- * "Registrar pedido" / "Pedir manutenção": what is needed, the dashboard km
- * and its photo (both required) and, optionally, photos of the problem.
+ * "Registrar pedido" / "Pedir manutenção": what is needed and, optionally,
+ * the dashboard km, its photo and photos of the problem.
  * Same form for the team and the portal.
  */
 export function MaintenanceRequestDialog({
@@ -85,14 +85,13 @@ export function MaintenanceRequestDialog({
     const next: MaintenanceRequestFormErrors = {};
     if (!kind) next.kind = "Escolha se é preventiva ou corretiva";
     if (!description.trim()) next.description = "Diga o que precisa ser feito";
-    if (!Number(mileage)) next.mileage = "Informe o km que está no painel";
-    if (!odometer[0]) next.odometerPhoto = "Envie a foto do painel";
+    if (mileage && !Number(mileage)) next.mileage = "Confira o km do painel";
     setErrors(next);
     if (Object.keys(next).length || !kind) return;
     onSubmit({
       kind,
       description: description.trim(),
-      mileage: Number(mileage),
+      mileage: mileage ? Number(mileage) : undefined,
       odometerPhoto: odometer[0],
       photos,
     })
@@ -145,7 +144,7 @@ export function MaintenanceRequestDialog({
           <Row className="gap-y-4">
             <Col md={4}>
               <FormField
-                label="Km no painel"
+                label="Km no painel (opcional)"
                 inputMode="numeric"
                 placeholder="Ex.: 19130"
                 value={mileage}
@@ -156,7 +155,7 @@ export function MaintenanceRequestDialog({
             </Col>
             <Col md={8} className="space-y-1">
               <FilePicker
-                label="Foto do painel (hodômetro)"
+                label="Foto do painel (opcional)"
                 accept="image/*"
                 multiple={false}
                 files={odometer}
@@ -164,7 +163,7 @@ export function MaintenanceRequestDialog({
                 disabled={isPending}
               />
               <Text size="xs" tone={errors.odometerPhoto ? "destructive" : "muted"}>
-                {errors.odometerPhoto ?? "Obrigatória: uma foto em que dê para ler o km."}
+                {errors.odometerPhoto ?? "Uma foto em que dê para ler o km."}
               </Text>
             </Col>
           </Row>

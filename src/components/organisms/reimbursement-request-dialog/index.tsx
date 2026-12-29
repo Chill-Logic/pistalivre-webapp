@@ -23,7 +23,7 @@ import { SelectField } from "@/components/molecules/select-field";
 import { TextareaField } from "@/components/molecules/textarea-field";
 import { PurchaseProofFields } from "@/components/molecules/purchase-proof-fields";
 import { LABEL_MAPS } from "@/constants/label-maps";
-import { NO_PROOF, purchaseProofErrors } from "@/helpers/purchase-proof";
+import { NO_PROOF } from "@/helpers/purchase-proof";
 import { toApiError } from "@/helpers/api-error";
 import { useMyWallet } from "@/hooks/api/cliente/finance/useMyWallet";
 import { useRequestReimbursement } from "@/hooks/api/cliente/finance/useRequestReimbursement";
@@ -110,9 +110,7 @@ export function ReimbursementRequestDialog({
     if (!walletMethodId) next.walletMethodId = "Escolha a chave pix";
     if (!locked && (!amount || amount <= 0)) next.amount = "Informe o valor";
     if (!reason.trim()) next.reason = "Explique o motivo do reembolso";
-    if (!Number(mileage)) next.mileage = "Informe o km que está no painel";
-    if (!odometer[0]) next.odometerPhoto = "Envie a foto do painel";
-    Object.assign(next, purchaseProofErrors(proof, Boolean(maintenanceId)));
+    if (mileage && !Number(mileage)) next.mileage = "Confira o km do painel";
     setErrors(next);
     if (Object.keys(next).length) return;
 
@@ -123,7 +121,7 @@ export function ReimbursementRequestDialog({
         reason: reason.trim(),
         amount: locked ? undefined : (amount ?? undefined),
         maintenanceId,
-        mileage: Number(mileage),
+        mileage: mileage ? Number(mileage) : undefined,
         odometerPhoto: odometer[0],
         proof,
       },
@@ -260,7 +258,7 @@ export function ReimbursementRequestDialog({
             <Row className="gap-y-4">
               <Col md={4}>
                 <FormField
-                  label="Km no painel"
+                  label="Km no painel (opcional)"
                   inputMode="numeric"
                   placeholder="Ex.: 19130"
                   value={mileage}
@@ -273,7 +271,7 @@ export function ReimbursementRequestDialog({
               </Col>
               <Col md={8} className="space-y-1">
                 <FilePicker
-                  label="Foto do painel (hodômetro)"
+                  label="Foto do painel (opcional)"
                   accept="image/*"
                   multiple={false}
                   files={odometer}
@@ -285,7 +283,7 @@ export function ReimbursementRequestDialog({
                   tone={errors.odometerPhoto ? "destructive" : "muted"}
                 >
                   {errors.odometerPhoto ??
-                    "Obrigatória: uma foto em que dê para ler o km."}
+                    "Uma foto em que dê para ler o km."}
                 </Text>
               </Col>
             </Row>

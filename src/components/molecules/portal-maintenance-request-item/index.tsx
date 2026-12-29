@@ -17,7 +17,7 @@ export function PortalMaintenanceRequestItem({ request }: { request: PortalMaint
             {request.description}
           </Text>
           <Text size="xs" tone="muted" className="tabular-nums">
-            Pedido em {formatDate(request.createdAt)} · {formatMileage(request.mileage)}
+            Pedido em {formatDate(request.createdAt)}{request.mileage !== null && ` · ${formatMileage(request.mileage)}`}
           </Text>
         </Box>
         <Box className="flex shrink-0 flex-wrap justify-end gap-1">

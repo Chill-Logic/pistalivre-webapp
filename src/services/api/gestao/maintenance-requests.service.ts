@@ -19,14 +19,14 @@ export const maintenanceRequestsService = {
     const { data } = await http.get<MaintenanceRequest>(`/maintenance-requests/${id}`);
     return data;
   },
-  /** Multipart: the dashboard photo goes with the request (km and photo required). */
+  /** Multipart: the dashboard photo goes with the request (km and photo optional). */
   async create(input: MaintenanceRequestInput) {
     const body = new FormData();
     body.append("vehicleId", input.vehicleId);
     body.append("kind", input.kind);
     body.append("description", input.description);
-    body.append("mileage", String(input.mileage));
-    body.append("odometerPhoto", input.odometerPhoto);
+    if (input.mileage) body.append("mileage", String(input.mileage));
+    if (input.odometerPhoto) body.append("odometerPhoto", input.odometerPhoto);
     for (const photo of input.photos) body.append("photos", photo);
     const { data } = await http.post<MaintenanceRequest>("/maintenance-requests", body);
     return data;

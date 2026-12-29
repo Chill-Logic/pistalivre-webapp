@@ -205,13 +205,13 @@ export type ReimbursementRequestInput = {
   reason: string;
   amount?: number;
   maintenanceId?: string;
-  /** Km on the dashboard — required (with the photo) since 30/11/2026. */
-  mileage: number;
-  odometerPhoto: File;
+  /** Km on the dashboard and its photo: optional since 29/12/2026. */
+  mileage?: number;
+  odometerPhoto?: File;
   proof: PurchaseProof;
 };
 
-/** Required on the refund, optional on the oil change (28/12/2026). */
+/** Optional everywhere (29/12/2026). */
 export type PurchaseProof = {
   /** Invoice or receipt. */
   receipts: File[];
@@ -222,7 +222,7 @@ export type PurchaseProofErrors = { receipt?: string; paymentProof?: string };
 /** What the renter can attach files to (GET /me/document-categories). */
 export type PortalAttachOwner = "MAINTENANCE" | "REIMBURSEMENT";
 
-/** POST /me/rentals/:id/maintenances (multipart; a receipt is required). */
+/** POST /me/rentals/:id/maintenances (multipart). */
 export type MaintenanceReportInput = {
   description: string;
   cost: number;
@@ -231,7 +231,7 @@ export type MaintenanceReportInput = {
   files: File[];
   /** One of his open maintenance requests that this maintenance resolves. */
   maintenanceRequestId?: string;
-  /** Km and dashboard photo: required, unless it resolves a request (its own count). */
+  /** Km and dashboard photo, optional; a request it resolves lends its own. */
   mileage?: number;
   odometerPhoto?: File;
 };

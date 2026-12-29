@@ -235,7 +235,7 @@ export function PortalRentalSections({
                   canWrite && (
                     <MaintenanceRequestDialog
                       title="Pedir manutenção"
-                      description="Conte o que o veículo precisa. O km e a foto do painel são obrigatórios."
+                      description="Conte o que o veículo precisa. Se puder, mande o km e a foto do painel."
                       isPending={askMaintenance.isPending}
                       kindHelp={portalRequestKindHelp(sections.maintenanceRule)}
                       onSubmit={(values) => askMaintenance.mutateAsync(values)}

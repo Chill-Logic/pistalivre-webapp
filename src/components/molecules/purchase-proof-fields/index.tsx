@@ -7,7 +7,7 @@ const ACCEPT = "image/*,application/pdf";
 
 /**
  * What proves something the renter paid: the invoice or receipt and the
- * payment proof. Required on the refund, optional on the oil change.
+ * payment proof. Always optional.
  */
 export function PurchaseProofFields({
   value,
@@ -15,7 +15,6 @@ export function PurchaseProofFields({
   errors,
   disabled,
   receiptOnRecord = false,
-  optional = false,
 }: {
   value: PurchaseProof;
   onChange: (value: PurchaseProof) => void;
@@ -23,7 +22,6 @@ export function PurchaseProofFields({
   disabled?: boolean;
   /** Refund of a maintenance he registered: its receipt already counts. */
   receiptOnRecord?: boolean;
-  optional?: boolean;
 }) {
   return (
     <Row className="gap-y-4">
@@ -37,7 +35,7 @@ export function PurchaseProofFields({
             disabled={disabled}
           />
           <Text size="xs" tone={errors.receipt ? "destructive" : "muted"}>
-            {errors.receipt ?? (optional ? "Opcional: foto ou PDF." : "Obrigatório: foto ou PDF.")}
+            {errors.receipt ?? "Opcional: foto ou PDF."}
           </Text>
         </Col>
       )}
@@ -50,8 +48,7 @@ export function PurchaseProofFields({
           disabled={disabled}
         />
         <Text size="xs" tone={errors.paymentProof ? "destructive" : "muted"}>
-          {errors.paymentProof ??
-            (optional ? "Opcional: do pix ou do cartão, por exemplo." : "Obrigatório: do pix ou do cartão, por exemplo.")}
+          {errors.paymentProof ?? "Opcional: do pix ou do cartão, por exemplo."}
         </Text>
       </Col>
     </Row>

@@ -274,7 +274,7 @@ export type CareHistory = {
     kindLabel: string | null;
     status: "OPEN" | "DONE" | "DISMISSED";
     description: string;
-    mileage: number;
+    mileage: number | null;
     createdAt: string;
     resolvedAt: string | null;
   }[];

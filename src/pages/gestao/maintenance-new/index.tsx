@@ -59,7 +59,7 @@ type FromRequest = {
   id: string;
   description: string;
   services: string[];
-  mileage: number;
+  mileage: number | null;
   vehicleId: string;
   rentalId: string;
 };
@@ -97,7 +97,7 @@ function MaintenanceNewForm({ fromRequest }: { fromRequest?: FromRequest }) {
       <PageHeader title="Registrar manutenção" />
       {fromRequest && (
         <Alert variant="info">
-          Resolve o pedido “{fromRequest.description}”. O km e a foto do painel do pedido vão
+          Resolve o pedido “{fromRequest.description}”. O km e os anexos do pedido vão
           junto, e ele fica como resolvido.
         </Alert>
       )}

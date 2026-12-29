@@ -19,8 +19,8 @@ export type MaintenanceRequest = {
   description: string;
   /** Service codes (MAINTENANCE_SERVICE_LABELS), optional. */
   services: string[];
-  /** Km on the dashboard (required, with its photo). */
-  mileage: number;
+  /** Km on the dashboard (null = not informed). */
+  mileage: number | null;
   createdAt: string;
   vehicle: { id: string; plate: string; label: string };
   /** The rental running when it was asked (= the customer). */
@@ -53,13 +53,13 @@ export type MaintenanceRequestFilters = {
   customerId?: string;
 };
 
-/** Km and the dashboard photo are required. */
+/** Km and the dashboard photo are optional. */
 export type MaintenanceRequestInput = {
   vehicleId: string;
   kind: MaintenanceRequestKind;
   description: string;
-  mileage: number;
-  odometerPhoto: File;
+  mileage?: number;
+  odometerPhoto?: File;
   photos: File[];
 };
 
@@ -69,7 +69,7 @@ export type PortalMaintenanceRequest = {
   status: MaintenanceRequestStatus;
   kind: MaintenanceRequestKind | null;
   description: string;
-  mileage: number;
+  mileage: number | null;
   createdAt: string;
   resolvedAt: string | null;
   resolutionNote: string | null;

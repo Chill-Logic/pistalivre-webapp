@@ -92,7 +92,7 @@ export function MaintenanceRequestItem({
 
         <Text className="whitespace-pre-line break-words">{request.description}</Text>
         <Text size="sm" tone="muted" className="tabular-nums">
-          Km no painel: {formatMileage(request.mileage)}
+          Km no painel: {request.mileage !== null ? formatMileage(request.mileage) : "não informado"}
           {request.services.length > 0 &&
             ` · ${request.services.map((code) => label(LABEL_MAPS.maintenanceService, code)).join(", ")}`}
         </Text>
