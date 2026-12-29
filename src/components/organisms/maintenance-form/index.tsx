@@ -68,8 +68,8 @@ export function MaintenanceForm({
   const vehicles = useVehicleOptions();
   const providers = useMaintenanceProviders();
   const [files, setFiles] = useState<File[]>([]);
-  // Required on create, unless it resolves a request (its photo counts).
-  const needsOdometer = isNew && !context?.request;
+  // Optional; when it resolves a request, the request's photo is copied in.
+  const asksOdometer = isNew && !context?.request;
   const [odometer, setOdometer] = useState<File[]>([]);
   const [odometerError, setOdometerError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -102,16 +102,12 @@ export function MaintenanceForm({
   const onSubmit = handleSubmit(
     (values) => {
       setFormError(null);
-      if (needsOdometer && !odometer[0]) {
-        setOdometerError("Envie a foto do painel");
-        return;
-      }
       setOdometerError(null);
       save.mutate(
         {
           input: toMaintenanceInput(values, isNew, context?.request?.id),
           files: isNew ? files : [],
-          odometerPhoto: needsOdometer ? odometer[0] : undefined,
+          odometerPhoto: asksOdometer ? odometer[0] : undefined,
         },
         {
           onSuccess: ({ record }) => onSaved(record),
@@ -124,10 +120,6 @@ export function MaintenanceForm({
           },
         },
       );
-    },
-    () => {
-      // Say the photo too, in the same pass as the other fields.
-      if (needsOdometer && !odometer[0]) setOdometerError("Envie a foto do painel");
     },
   );
 
@@ -239,7 +231,7 @@ export function MaintenanceForm({
               </Col>
               <Col md={4}>
                 <FormField
-                  label="Km no painel"
+                  label="Km no painel (opcional)"
                   inputMode="numeric"
                   placeholder="Ex.: 19130"
                   {...register("mileage")}
@@ -338,10 +330,10 @@ export function MaintenanceForm({
               {...register("description")}
               error={errors.description?.message}
             />
-            {needsOdometer && (
+            {asksOdometer && (
               <Box className="space-y-1">
                 <FilePicker
-                  label="Foto do painel (hodômetro)"
+                  label="Foto do painel (opcional)"
                   accept="image/*"
                   multiple={false}
                   files={odometer}
@@ -352,7 +344,7 @@ export function MaintenanceForm({
                   disabled={save.isPending}
                 />
                 <Text size="xs" tone={odometerError ? "destructive" : "muted"}>
-                  {odometerError ?? "Obrigatória: uma foto em que dê para ler o km."}
+                  {odometerError ?? "Uma foto em que dê para ler o km."}
                 </Text>
               </Box>
             )}

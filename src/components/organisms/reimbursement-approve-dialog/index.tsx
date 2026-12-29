@@ -185,8 +185,8 @@ export function ReimbursementApproveDialog({
         next.performedAt = "A data não pode ser no futuro";
       }
       if (draft.services.length === 0) next.services = "Marque ao menos um serviço";
-      if (!draft.mileage || !Number(draft.mileage)) next.mileage = "Informe o km do painel";
-      else if (!/^\d+$/.test(draft.mileage)) next.mileage = "Só números";
+      if (draft.mileage && !/^\d+$/.test(draft.mileage)) next.mileage = "Só números";
+      else if (draft.mileage && !Number(draft.mileage)) next.mileage = "Confira o km do painel";
       link = {
         mode,
         maintenance: {
@@ -233,11 +233,6 @@ export function ReimbursementApproveDialog({
             mileage: fields.mileage,
             reason: fields.reason,
           };
-          // The refund request lacks the dashboard photo: say where to put it.
-          if (fields.odometerPhoto) {
-            setErrors({ ...known, form: apiError.message });
-            return;
-          }
           const anyField = Object.values(known).some(Boolean);
           setErrors({ ...known, form: anyField ? undefined : apiError.message });
         },
@@ -376,7 +371,7 @@ export function ReimbursementApproveDialog({
                 </Col>
                 <Col md={6} lg={3}>
                   <FormField
-                    label="Km no painel"
+                    label="Km no painel (opcional)"
                     inputMode="numeric"
                     placeholder="Ex.: 19130"
                     value={draft.mileage}
